@@ -10,6 +10,7 @@ O Luany pode ser escrito em português de ponta a ponta — vistas, API do frame
 | Mensagens da CLI | `LUANY_DEV_LANGUAGE=pt` | luany/cli 1.11 |
 | Comandos da CLI: `luany criar:controlador`… | sempre ativos | luany/cli 1.13 |
 | Código gerado em português | `LUANY_SYNTAX=pt` (+ `luany/pt` para o PHP) | luany/cli 1.13 |
+| Palavras-chave do PHP: `se`, `paracada`, `retornar`… em ficheiros `.lphp` (experimental) | `composer require luany/lphp` — ver [PHP em português](lphp.md) | luany/lphp 0.1, cli 1.14 |
 
 ## Vistas
 

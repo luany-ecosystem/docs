@@ -126,3 +126,19 @@ Se não for encontrada nenhuma CLI, a extensão mostra um aviso, uma única vez,
 ```
 
 Com o `bootApp` desligado (o predefinido), a extensão passa `--no-app`: as diretivas próprias são tratadas como texto simples, mas a estrutura e a sintaxe PHP continuam a ser verificadas. Ative-o se os seus providers registarem diretivas e o seu `.env` permitir que a aplicação arranque.
+
+## Ficheiros .lphp
+
+Desde a 1.4 a extensão também suporta ficheiros `.lphp` — PHP com palavras-chave em português, ver [PHP em português](lphp.md). Precisa do `luany/lphp` no projeto e de uma extensão de servidor de linguagem PHP (Intelephense ou Phpactor).
+
+- **Compila enquanto escreve** para o `.php` ao lado do `.lphp`, incluindo o texto ainda não gravado. Os erros e avisos de compilação aparecem na linha do `.lphp`.
+- **Autocomplete, ir para a definição, referências, hover e assinaturas** vêm do seu servidor de linguagem PHP, através do `.php` gerado, e apontam de volta para o `.lphp`. Os erros que ele indica no `.php` aparecem no `.lphp`.
+- **Explorador:** os `.lphp` mostram o ícone Luany "PT". Os `.php` gerados ficam a cinzento, com um **G**, e aninhados sob o seu `.lphp` — a extensão escreve o `explorer.fileNesting` no `.vscode/settings.json` do projeto, uma vez. Ficam visíveis de propósito: o servidor de linguagem tem de os indexar, e escondê-los com `files.exclude` esconde-os também dele. Gravar uma edição feita à mão num `.php` gerado mostra um aviso.
+- **Breakpoints** postos num `.lphp` são espelhados na mesma linha do `.php`, para o Xdebug parar aí. Quando para, o depurador mostra o `.php`.
+
+| Definição | Predefinição | Descrição |
+|---|---|---|
+| `luanyLphp.phpPath` | `php` | Executável do PHP usado para compilar, por exemplo `C:\xampp\php\php.exe`. |
+| `luanyLphp.compilerPath` | `""` | Caminho do compilador. Vazio: o `vendor/bin/lphp` mais próximo acima do ficheiro. |
+
+Sem o compilador ou sem o PHP, a extensão mostra um único aviso a dizer o que instalar ou definir.

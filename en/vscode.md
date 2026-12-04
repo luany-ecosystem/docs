@@ -126,3 +126,19 @@ If no CLI is found, the extension shows a one-time warning with the install comm
 ```
 
 With `bootApp` off (the default), the extension passes `--no-app`: custom directives are treated as plain text, but structure and PHP syntax are still checked. Turn it on if your providers register directives and your `.env` lets the application boot.
+
+## .lphp files
+
+Since 1.4 the extension also supports `.lphp` files — PHP with Portuguese keywords, see [PHP in Portuguese](lphp.md). It needs `luany/lphp` in the project and a PHP language server extension (Intelephense or Phpactor).
+
+- **Compiles as you type** into the `.php` next to the `.lphp`, unsaved text included. Compile errors and warnings appear on the `.lphp` line.
+- **Completion, go to definition, references, hover and signature help** come from your PHP language server, through the generated `.php`, and point back to the `.lphp`. The errors it reports on the `.php` are shown on the `.lphp`.
+- **Explorer:** `.lphp` files show the Luany "PT" icon. Generated `.php` files are greyed out with a **G** and nested under their `.lphp` — the extension writes `explorer.fileNesting` to the project's `.vscode/settings.json` once. They stay visible on purpose: the language server must index them, and hiding them with `files.exclude` hides them from it too. Saving a hand edit to a generated `.php` shows a warning.
+- **Breakpoints** set in a `.lphp` are mirrored on the same line of the `.php`, so Xdebug stops there. When it stops, the debugger shows the `.php`.
+
+| Setting | Default | Description |
+|---|---|---|
+| `luanyLphp.phpPath` | `php` | PHP executable used to compile, for example `C:\xampp\php\php.exe`. |
+| `luanyLphp.compilerPath` | `""` | Path to the compiler. Empty: the nearest `vendor/bin/lphp` above the file. |
+
+Without the compiler or without PHP, the extension shows a single warning saying what to install or set.
