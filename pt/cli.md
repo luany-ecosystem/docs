@@ -62,6 +62,7 @@ A maioria dos comandos tem de ser executada dentro de um projeto Luany. A CLI so
 | `route:clear` | Apaga a cache de rotas |
 | `view:check` | Valida todas as vistas LTE sem as renderizar |
 | `compile` | Compila os ficheiros `.lphp` ([PHP em português](lphp.md)) para `.php`; `--check` para o CI |
+| `ai:context` | Escreve o `AGENTS.md` para assistentes de código — ver [IA e assistentes](ai.md) |
 | `key:generate` | Gera e define a `APP_KEY` no `.env` |
 | `cache:clear` | Limpa a cache das vistas compiladas |
 | `env:encrypt` | Cifra o `.env` em `.env.{env}.encrypted` |
@@ -346,6 +347,12 @@ Em caso de falha, `ok` é `false`, o código de saída é diferente de zero e `e
 | `migrate:status` | — | `migrations` |
 | `view:check` | — | `views`, `diagnostics` (`file`, `line`, `column`, `message`) |
 | `about` | — | `app`, `versions` |
+| `doctor` | — | `checks` (`group`, `name`, `status` = ok, warning, update, error, skipped, `value`), `healthy`, `in_project` |
+| `migrate`, `migrate:rollback [--step=N]` | lista o que correria / seria revertido; a base de dados não é tocada | `migrations`, `count` |
+| `migrate:fresh [--seed]` | lista as migrações que voltaria a correr; com `--json` exige `--force` (`LUANY-MIGRATE-014`) | `dropped`, `migrations`, `count`, `seeders` |
+| `db:seed` | indica o seeder sem o correr | `seeders` |
+| `compile` | lista os `.lphp` a compilar | `compiled`, ou `stale` com `--check`; `hook` |
+| `ai:context` | diff do `AGENTS.md` / `CLAUDE.md` | `agents`, `claude`, `language`, `syntax`, `packages` |
 
 Os outros comandos recusam as duas flags (`LUANY-CLI-002` / `LUANY-CLI-003`) em vez de correrem a sério.
 
@@ -353,4 +360,4 @@ Cada mensagem tem um código estável (`LUANY-<ÁREA>-<NNN>`) que não muda entr
 
 ## Códigos de saída
 
-Os comandos terminam com `0` em caso de sucesso e com um código diferente de zero em caso de erro: `1` para um comando desconhecido, um nome ou opção inválidos, um comando executado fora de um projeto ou vistas com erros; uma exceção inesperada (por exemplo, uma migration que falha) termina com o código não nulo do próprio PHP. Use-os para fazer falhar jobs de CI.
+Os comandos terminam com `0` em caso de sucesso e com um código diferente de zero em caso de erro: `1` para um comando desconhecido, um nome ou opção inválidos, um comando executado fora de um projeto ou vistas com erros; os problemas da base de dados (sem `.env`, driver em falta, ligação falhada, uma migração ou seeder com erro) terminam com `1` e uma mensagem com código (`LUANY-DB-*`, `LUANY-MIGRATE-015`, `LUANY-SEED-004`). Use-os para fazer falhar jobs de CI.

@@ -62,6 +62,7 @@ Most commands must run inside a Luany project. The CLI walks up from the current
 | `route:clear` | Delete the route cache |
 | `view:check` | Validate all LTE views without rendering |
 | `compile` | Compile the `.lphp` files ([PHP in Portuguese](lphp.md)) into `.php`; `--check` for CI |
+| `ai:context` | Write `AGENTS.md` for coding assistants — see [AI Assistants](ai.md) |
 | `key:generate` | Generate and set `APP_KEY` in `.env` |
 | `cache:clear` | Clear the compiled view cache |
 | `env:encrypt` | Encrypt `.env` into `.env.{env}.encrypted` |
@@ -346,6 +347,12 @@ On failure `ok` is `false`, the exit code is non-zero and `error` holds `code`, 
 | `migrate:status` | — | `migrations` |
 | `view:check` | — | `views`, `diagnostics` (`file`, `line`, `column`, `message`) |
 | `about` | — | `app`, `versions` |
+| `doctor` | — | `checks` (`group`, `name`, `status` = ok, warning, update, error, skipped, `value`), `healthy`, `in_project` |
+| `migrate`, `migrate:rollback [--step=N]` | lists what would run / be rolled back; the database is not touched | `migrations`, `count` |
+| `migrate:fresh [--seed]` | lists the migrations it would re-run; with `--json` it needs `--force` (`LUANY-MIGRATE-014`) | `dropped`, `migrations`, `count`, `seeders` |
+| `db:seed` | names the seeder without running it | `seeders` |
+| `compile` | lists the `.lphp` files to compile | `compiled`, or `stale` with `--check`; `hook` |
+| `ai:context` | diff of `AGENTS.md` / `CLAUDE.md` | `agents`, `claude`, `language`, `syntax`, `packages` |
 
 Other commands refuse both flags (`LUANY-CLI-002` / `LUANY-CLI-003`) instead of running for real.
 
@@ -353,4 +360,4 @@ Every message has a stable code (`LUANY-<AREA>-<NNN>`) that never changes betwee
 
 ## Exit codes
 
-Commands exit with `0` on success and a non-zero code on errors: `1` for an unknown command, an invalid name or option, a command run outside a project or views with errors; an unexpected exception (for example a failing migration) ends with PHP's own non-zero code. Use them to fail CI jobs.
+Commands exit with `0` on success and a non-zero code on errors: `1` for an unknown command, an invalid name or option, a command run outside a project or views with errors; database problems (no `.env`, missing driver, failed connection, a failing migration or seeder) end with `1` and a coded message (`LUANY-DB-*`, `LUANY-MIGRATE-015`, `LUANY-SEED-004`). Use them to fail CI jobs.
