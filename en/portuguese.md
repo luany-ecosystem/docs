@@ -10,6 +10,7 @@ Luany can be written in Portuguese end to end — views, framework API, validati
 | CLI messages | `LUANY_DEV_LANGUAGE=pt` | luany/cli 1.11 |
 | CLI commands: `luany criar:controlador`… | always on | luany/cli 1.13 |
 | Generated code in Portuguese | `LUANY_SYNTAX=pt` (+ `luany/pt` for PHP) | luany/cli 1.13 |
+| PHP keywords: `se`, `paracada`, `retornar`… in `.lphp` files (experimental) | `composer require luany/lphp` — see [PHP in Portuguese](lphp.md) | luany/lphp 0.1, cli 1.14 |
 
 ## Views
 

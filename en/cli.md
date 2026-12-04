@@ -61,6 +61,7 @@ Most commands must run inside a Luany project. The CLI walks up from the current
 | `route:cache` | Cache the route table for production |
 | `route:clear` | Delete the route cache |
 | `view:check` | Validate all LTE views without rendering |
+| `compile` | Compile the `.lphp` files ([PHP in Portuguese](lphp.md)) into `.php`; `--check` for CI |
 | `key:generate` | Generate and set `APP_KEY` in `.env` |
 | `cache:clear` | Clear the compiled view cache |
 | `env:encrypt` | Encrypt `.env` into `.env.{env}.encrypted` |

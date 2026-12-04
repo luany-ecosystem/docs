@@ -61,6 +61,7 @@ A maioria dos comandos tem de ser executada dentro de um projeto Luany. A CLI so
 | `route:cache` | Guarda a tabela de rotas em cache para produção |
 | `route:clear` | Apaga a cache de rotas |
 | `view:check` | Valida todas as vistas LTE sem as renderizar |
+| `compile` | Compila os ficheiros `.lphp` ([PHP em português](lphp.md)) para `.php`; `--check` para o CI |
 | `key:generate` | Gera e define a `APP_KEY` no `.env` |
 | `cache:clear` | Limpa a cache das vistas compiladas |
 | `env:encrypt` | Cifra o `.env` em `.env.{env}.encrypted` |
