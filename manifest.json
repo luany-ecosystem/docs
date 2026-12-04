@@ -55,7 +55,8 @@
       { "slug": "deployment",        "title": { "en": "Deployment",               "pt": "Deploy" } },
       { "slug": "vscode",            "title": { "en": "VS Code Extension",        "pt": "Extensão do VS Code" } },
       { "slug": "portuguese",        "title": { "en": "Programming in Portuguese", "pt": "Programar em português" } },
-      { "slug": "lphp",              "title": { "en": "PHP in Portuguese (.lphp)", "pt": "PHP em português (.lphp)" } }
+      { "slug": "lphp",              "title": { "en": "PHP in Portuguese (.lphp)", "pt": "PHP em português (.lphp)" } },
+      { "slug": "ai",                "title": { "en": "AI Assistants",            "pt": "IA e assistentes" } }
     ]}
   ]
 }
