@@ -73,6 +73,8 @@ Most commands must run inside a Luany project. The CLI walks up from the current
 | `about` | Show project and package versions |
 | `list` | List all available commands |
 
+`luany <command> --help` (or `-h`) shows what a command does and exits without running it — `luany migrate:fresh --help` never touches the database.
+
 ## Creating projects
 
 ```bash

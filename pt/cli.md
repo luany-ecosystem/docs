@@ -73,6 +73,8 @@ A maioria dos comandos tem de ser executada dentro de um projeto Luany. A CLI so
 | `about` | Mostra as versões do projeto e dos pacotes |
 | `list` | Lista todos os comandos disponíveis |
 
+`luany <comando> --help` (ou `-h`) mostra o que o comando faz e sai sem o executar — `luany migrate:fresh --help` nunca toca na base de dados.
+
 ## Criar projetos
 
 ```bash

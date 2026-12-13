@@ -115,7 +115,15 @@ return [
     // Translations live in lang/{locale}.php — use __('key') in code and views.
     'locale'            => env('APP_LOCALE', 'en'),
     'fallback_locale'   => 'en',
-    'supported_locales' => ['en'],
+    // Comma list in APP_SUPPORTED_LOCALES; unset means [locale, fallback_locale].
+    'supported_locales' => env('APP_SUPPORTED_LOCALES'),
+
+    // Template syntax: 'pt' adds Portuguese directive names (@se, @paracada,
+    // @secao…) to the English ones in .lte views.
+    'syntax' => env('LUANY_SYNTAX', 'en'),
+
+    // Language of the messages for developers (CLI, diagnostics): 'en' or 'pt'.
+    'dev_language' => env('LUANY_DEV_LANGUAGE', 'en'),
 ];
 ```
 
@@ -128,6 +136,8 @@ return [
 | `app.asset_url` | `asset()` base (falls back to `ASSET_URL`; empty = root-relative) |
 | `app.timezone` | `date_default_timezone_set()` at boot (invalid names are ignored) |
 | `app.locale`, `app.fallback_locale`, `app.supported_locales` | The [translator](localization.md) |
+| `app.syntax` | Portuguese directive names in views — see [LTE in Portuguese](lte-portuguese.md) |
+| `app.dev_language` | Language of CLI and diagnostic messages — see [Luany in Portuguese](portuguese.md) |
 
 The framework also reads these optional files when they exist:
 

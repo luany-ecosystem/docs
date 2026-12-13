@@ -109,8 +109,8 @@ The `unique` and `exists` rules query the database through the presence verifier
 | `app/Controllers/{Model}Controller.php` | `index`, `show`, `create`, `store`, `edit`, `update`, `destroy` |
 | `views/pages/{table}/index.lte` | Table with View / Edit / Delete actions and an empty state |
 | `views/pages/{table}/show.lte` | Detail card (dates formatted, booleans as Yes/No) |
-| `views/pages/{table}/create.lte` | Form with `@csrf` |
-| `views/pages/{table}/edit.lte` | Pre-filled form with `@csrf` and `@method('PUT')` |
+| `views/pages/{table}/create.lte` | Form with `@csrf`; shows each field's error and keeps what was typed |
+| `views/pages/{table}/edit.lte` | Pre-filled form with `@csrf` and `@method('PUT')`; same errors and typed values |
 | `routes/{table}.php` | `Route::resource('{table}', {Model}Controller::class);` |
 
 Existing files are never overwritten: each one that already exists is skipped with a warning, and the rest are still generated.
@@ -195,6 +195,19 @@ public function store(Request $request): Response
 ```
 
 On failure, `validate()` flashes the errors and old input and redirects back to the form. Only validated fields reach `create()` and `update()`.
+
+The generated forms read them back: each field shows its first error under the input, and keeps what was typed with `old()` (the edit form falls back to the record's value):
+
+```html
+@php($errors = session('errors', []))
+<label for="title">Title</label>
+<input type="text" name="title" id="title" class="form-control" value="{{ old('title') }}" required>
+@if(!empty($errors['title']))
+    <p class="form-error">{{ $errors['title'][0] }}</p>
+@endif
+```
+
+With `luany/pt` installed and `LUANY_SYNTAX=pt`, the same forms use `sessao()`, `valorAnterior()` and `@se`.
 
 ### Routes
 
