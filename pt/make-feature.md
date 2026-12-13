@@ -109,8 +109,8 @@ As regras `unique` e `exists` consultam a base de dados através do presence ver
 | `app/Controllers/{Model}Controller.php` | `index`, `show`, `create`, `store`, `edit`, `update`, `destroy` |
 | `views/pages/{table}/index.lte` | Tabela com as ações View / Edit / Delete e um estado vazio |
 | `views/pages/{table}/show.lte` | Cartão de detalhe (datas formatadas, booleanos como Yes/No) |
-| `views/pages/{table}/create.lte` | Formulário com `@csrf` |
-| `views/pages/{table}/edit.lte` | Formulário pré-preenchido com `@csrf` e `@method('PUT')` |
+| `views/pages/{table}/create.lte` | Formulário com `@csrf`; mostra o erro de cada campo e mantém o que foi escrito |
+| `views/pages/{table}/edit.lte` | Formulário pré-preenchido com `@csrf` e `@method('PUT')`; os mesmos erros e valores escritos |
 | `routes/{table}.php` | `Route::resource('{table}', {Model}Controller::class);` |
 
 Os ficheiros existentes nunca são substituídos: cada um que já exista é ignorado com um aviso, e os restantes são gerados na mesma.
@@ -195,6 +195,19 @@ public function store(Request $request): Response
 ```
 
 Em caso de falha, `validate()` guarda os erros e os dados antigos como mensagens flash e redireciona de volta para o formulário. Só os campos validados chegam a `create()` e `update()`.
+
+Os formulários gerados leem-nos de volta: cada campo mostra o primeiro erro por baixo do input e mantém o que foi escrito com `old()` (o formulário de edição usa o valor do registo quando não há valor anterior):
+
+```html
+@php($errors = session('errors', []))
+<label for="title">Title</label>
+<input type="text" name="title" id="title" class="form-control" value="{{ old('title') }}" required>
+@if(!empty($errors['title']))
+    <p class="form-error">{{ $errors['title'][0] }}</p>
+@endif
+```
+
+Com o `luany/pt` instalado e `LUANY_SYNTAX=pt`, os mesmos formulários usam `sessao()`, `valorAnterior()` e `@se`.
 
 ### Rotas
 
