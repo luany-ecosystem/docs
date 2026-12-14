@@ -27,6 +27,23 @@ class Post extends Model
 }
 ```
 
+```php pt
+namespace App\Models;
+
+use Luany\Pt\Modelo;
+
+class Post extends Modelo
+{
+    protected string $tabela = 'posts';
+
+    protected ?bool $datasAutomaticas = true;
+
+    protected array $preenchiveis = ['title', 'body', 'published_at'];
+
+    protected array $ocultos = [];
+}
+```
+
 | Propriedade | Predefinição | Finalidade |
 | --- | --- | --- |
 | `$table` | `''` | Nome da tabela. Defina-o sempre — não é inferido a partir do nome da classe. |
@@ -51,6 +68,14 @@ $post  = Post::findOrFail(1);           // Post, ou ModelNotFoundException
 $posts = Post::all();                   // array<Post>
 $posts = Post::all('published_at DESC, id DESC');
 $total = Post::count();
+```
+
+```php pt
+$post  = Post::encontrar(1);                 // ?Post
+$post  = Post::encontrarOuFalhar(1);         // Post, ou ModelNotFoundException
+$posts = Post::todos();                      // array<Post>
+$posts = Post::todos('published_at DESC, id DESC');
+$total = Post::contar();
 ```
 
 `all()` só aceita termos `column [ASC|DESC]` separados por vírgulas; tudo o resto lança `\InvalidArgumentException`.
@@ -100,6 +125,12 @@ $user   = User::firstWhere('email = ?', [$email]);                // ?User
 $total  = User::count('active = ?', [1]);
 ```
 
+```php pt
+$admins = User::onde('role = ? AND active = ?', ['admin', 1]);   // array<User>
+$user   = User::primeiroOnde('email = ?', [$email]);             // ?User
+$total  = User::contar('active = ?', [1]);
+```
+
 > **Aviso** `User::where('active', '=', 1)` dá um `TypeError` — o método estático não é o fluente. Use `User::query()->where('active', '=', 1)->get()`. Nunca interpole input na condição em bruto.
 
 ## Inserir e atualizar
@@ -115,6 +146,19 @@ $post->title = 'Final title';
 $post->save();                                                 // UPDATE apenas das colunas alteradas
 
 $post->update(['title' => 'New title']);                       // fill() + save()
+```
+
+```php pt
+$post = Post::criar(['title' => 'Hello', 'body' => '...']);   // INSERT, devolve o modelo recarregado
+
+$post = new Post();
+$post->title = 'Draft';
+$post->guardar();                                             // INSERT
+
+$post->title = 'Final title';
+$post->guardar();                                             // UPDATE apenas das colunas alteradas
+
+$post->atualizar(['title' => 'New title']);                   // preencher() + guardar()
 ```
 
 `save()` devolve `false` quando um listener de eventos o cancelou. Um modelo sem alterações não emite nenhum `UPDATE`. `create()` lança `\InvalidArgumentException` quando nenhuma das chaves indicadas é fillable.
@@ -144,6 +188,12 @@ $tag  = Tag::firstOrCreate(['slug' => 'php'], ['name' => 'PHP']);   // guardado
 $stat = Stat::updateOrCreate(['day' => $today], ['hits' => $hits]);
 ```
 
+```php pt
+$tag  = Tag::primeiroOuNovo(['slug' => 'php'], ['name' => 'PHP']);      // não guardado quando é novo
+$tag  = Tag::primeiroOuCriar(['slug' => 'php'], ['name' => 'PHP']);     // guardado
+$stat = Stat::atualizarOuCriar(['day' => $today], ['hits' => $hits]);
+```
+
 Ambos os arrays passam pela atribuição em massa, por isso as suas chaves têm de ser fillable.
 
 ### Recarregar
@@ -157,6 +207,10 @@ $post->refresh();         // recarrega $post no próprio objeto, descartando alt
 
 ```php
 $post->delete();   // false se não estiver persistido ou se um listener "deleting" o cancelar
+```
+
+```php pt
+$post->apagar();   // false se não estiver persistido ou se um listener "deleting" o cancelar
 ```
 
 ### Soft deletes
@@ -187,6 +241,17 @@ As linhas eliminadas são excluídas de `find()`, `all()`, `query()`, dos métod
 
 ```php
 protected array $casts = [
+    'active'       => 'bool',
+    'qty'          => 'int',
+    'price'        => 'decimal:2',
+    'options'      => 'array',
+    'published_at' => 'datetime',
+    'birthday'     => 'date',
+];
+```
+
+```php pt
+protected array $conversoes = [
     'active'       => 'bool',
     'qty'          => 'int',
     'price'        => 'decimal:2',
@@ -262,6 +327,11 @@ class User extends Model
 ```php
 $user->toArray();   // casts aplicados, $hidden removidos, $appends acrescentados
 $user->toJson();    // JSON_UNESCAPED_UNICODE por predefinição
+```
+
+```php pt
+$user->paraArray();   // casts aplicados, $ocultos removidos, $appends acrescentados
+$user->paraJson();    // JSON_UNESCAPED_UNICODE por predefinição
 ```
 
 ## Deteção de alterações

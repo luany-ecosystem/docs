@@ -20,6 +20,18 @@ class HomeController extends Controller
 }
 ```
 
+```php pt
+use Luany\Core\Http\Request;
+
+class HomeController extends Controller
+{
+    public function index(Request $request): string
+    {
+        return vista('pages.home', ['title' => 'Welcome', 'user' => $user]);
+    }
+}
+```
+
 O framework regista o motor como `app('view')`, com as vistas em `views/`, os ficheiros compilados em `storage/cache/views` e recompilação automática quando `APP_DEBUG=true`. Fora do framework, crie o motor manualmente:
 
 ```php
@@ -84,6 +96,14 @@ return view('pages.about', [
 ]);
 ```
 
+```php pt
+use Luany\Lte\HtmlString;
+
+return vista('pages.about', [
+    'badge' => new HtmlString('<span class="badge">New</span>'),
+]);
+```
+
 ```lte
 <h2>About {{ $badge }}</h2>
 ```
@@ -136,6 +156,20 @@ Os restantes sinais `@` não precisam de escape:
 @endunless
 ```
 
+```lte pt
+@se($user->isAdmin())
+    <a href="/admin">Dashboard</a>
+@senaose($user->isEditor())
+    <a href="/editor">Editor</a>
+@senao
+    <a href="/profile">Profile</a>
+@fimse
+
+@exceto($user->verified)
+    <p>Please verify your email.</p>
+@fimexceto
+```
+
 `@isset`, `@ifempty` e `@empty($x)` testam uma variável; todas aceitam um ramo `@else`:
 
 ```lte
@@ -148,6 +182,18 @@ Os restantes sinais `@` não precisam de escape:
 @else
     <p>{{ count($cart) }} items</p>
 @endifempty
+```
+
+```lte pt
+@definido($subtitle)
+    <h2>{{ $subtitle }}</h2>
+@fimdefinido
+
+@sevazio($cart)
+    <p>Your cart is empty.</p>
+@senao
+    <p>{{ count($cart) }} items</p>
+@fimsevazio
 ```
 
 `@empty($x) … @endempty` equivale a `@ifempty`. Sem argumentos, `@empty` é o ramo vazio de `@forelse`.
@@ -168,6 +214,20 @@ Os restantes sinais `@` não precisam de escape:
 @endwhile
 ```
 
+```lte pt
+@paracada($users as $user)
+    <li>{{ $user->name }}</li>
+@fimparacada
+
+@para($i = 1; $i <= 3; $i++)
+    <span>Step {{ $i }}</span>
+@fimpara
+
+@enquanto($item = array_shift($queue))
+    <p>{{ $item }}</p>
+@fimenquanto
+```
+
 `@forelse` acrescenta um ramo para o caso vazio. Funciona com arrays, `Traversable`s e generators, e pode ser aninhado:
 
 ```lte
@@ -176,6 +236,14 @@ Os restantes sinais `@` não precisam de escape:
 @empty
     <p>No posts yet.</p>
 @endforelse
+```
+
+```lte pt
+@listar($posts as $post)
+    <article>{{ $post->title }}</article>
+@vazio
+    <p>No posts yet.</p>
+@fimlistar
 ```
 
 `@empty` é opcional — `@forelse … @endforelse` sozinho comporta-se como `@foreach`.

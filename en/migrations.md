@@ -52,6 +52,36 @@ return new class extends Migration
 };
 ```
 
+```php pt
+<?php
+
+use Luany\Database\Migration\Migration;
+use Luany\Pt\Esquema;
+use Luany\Pt\Tabela;
+
+return new class extends Migration
+{
+    public function up(\PDO $pdo): void
+    {
+        Esquema::para($pdo)->criar('posts', function (Tabela $t) {
+            $t->id();
+            $t->chaveEstrangeira('user_id')->restrita()->apagarEmCascata();
+            $t->texto('title');
+            $t->texto('slug')->unico();
+            $t->textoLongo('body')->anulavel();
+            $t->booleano('published')->padrao(false);
+            $t->marcasTempo();
+            $t->eliminacaoLogica();
+        });
+    }
+
+    public function down(\PDO $pdo): void
+    {
+        Esquema::para($pdo)->apagarSeExistir('posts');
+    }
+};
+```
+
 Anonymous classes avoid name collisions. Named classes still work: the class name is derived from the file name without its leading digit segments (`2026_11_11_093000_create_posts_table.php` → `CreatePostsTable`); a class declared twice is reported clearly.
 
 `$this->schema($pdo)` is shorthand for `Schema::for($pdo)`, which also accepts a `Connection`. Raw SQL is always possible with `$pdo->exec(…)`.
@@ -157,6 +187,15 @@ $table->string('code')->index();
 $table->json('meta')->default(Schema::raw("'{}'"));
 ```
 
+```php pt
+$t->texto('email', 150)->unico();
+$t->decimal('price', 10, 2)->padrao(0);
+$t->marcaTempo('paid_at')->anulavel();
+$t->marcaTempo('seen_at')->usarAtual();
+$t->texto('code')->indice();
+$t->json('meta')->padrao(Esquema::raw("'{}'"));
+```
+
 | Modifier | Effect |
 | --- | --- |
 | `nullable(bool $value = true)` | Allow `NULL` (columns are `NOT NULL` by default). |
@@ -187,6 +226,14 @@ $table->foreignId('category_id')->nullable()->constrained()->nullOnDelete(); // 
 $table->foreignId('author_id')->constrained('users')->cascadeOnDelete();
 
 $table->foreign('team_id')->references('id')->on('teams')->onDelete('cascade');
+```
+
+```php pt
+$t->chaveEstrangeira('user_id')->restrita();                       // users(id)
+$t->chaveEstrangeira('category_id')->anulavel()->restrita()->anularAoApagar(); // categories(id)
+$t->chaveEstrangeira('author_id')->restrita('users')->apagarEmCascata();
+
+$t->estrangeira('team_id')->referencia('id')->em('teams')->aoApagar('cascade');
 ```
 
 `constrained(?string $table = null, string $column = 'id')` derives the table from the column (`user_id` → `users`, `category_id` → `categories`). Call `nullable()`, `index()`, `unique()` or `default()` **before** `constrained()`.
