@@ -34,6 +34,22 @@ Route::delete('/posts/{id}', [PostController::class, 'destroy']);
 Route::any('/ping', fn () => 'pong');   // every method
 ```
 
+```php pt
+use App\Controllers\PostController;
+use Luany\Core\Http\Request;
+use Luany\Pt\Rota;
+
+Rota::get('/', fn () => 'Hello, Luany!');
+
+Rota::get('/posts', [PostController::class, 'index']);
+Rota::post('/posts', [PostController::class, 'store']);
+Rota::put('/posts/{id}', [PostController::class, 'update']);
+Rota::patch('/posts/{id}', [PostController::class, 'update']);
+Rota::delete('/posts/{id}', [PostController::class, 'destroy']);
+
+Rota::qualquer('/ping', fn () => 'pong');   // every method
+```
+
 An action is a closure or a `[Controller::class, 'method']` pair. See [Controllers](controllers.md).
 
 `HEAD` requests are answered by the matching `GET` route, without a body. Routes are matched in registration order; the first match wins.
@@ -61,6 +77,14 @@ Route::get('/posts/{id}', function (Request $request, string $id) {
 Route::get('/users/{user}/posts/{post}', [UserPostController::class, 'show']);
 ```
 
+```php pt
+Rota::get('/posts/{id}', function (Request $request, string $id) {
+    return "Post {$id}";
+});
+
+Rota::get('/users/{user}/posts/{post}', [UserPostController::class, 'show']);
+```
+
 Parameters are passed to the action **by name**, so their order in the signature does not matter. Parameter names must start with a letter or underscore. Optional parameters and regular-expression constraints are not supported — validate the value in the action and `abort(404)` when it is invalid.
 
 ### Numeric parameters
@@ -69,6 +93,10 @@ A parameter whose action argument is declared `int` or `float` is converted to t
 
 ```php
 Route::get('/posts/{id}', fn (int $id) => "Post #{$id}");   // /posts/7 → 7, /posts/abc → 404
+```
+
+```php pt
+Rota::get('/posts/{id}', fn (int $id) => "Post #{$id}");   // /posts/7 → 7, /posts/abc → 404
 ```
 
 See [Controllers](controllers.md#scalar-types) for the exact rules.
@@ -85,6 +113,11 @@ HTML forms can only send `GET` and `POST`. Add a `_method` field to a `POST` for
 </form>
 ```
 
+```lte pt
+Rota::get('/posts/{id}', [PostController::class, 'show'])->nome('posts.show');
+Rota::get('/about', [PageController::class, 'about'], 'about');
+```
+
 ## Named routes
 
 Name a route with `name()` (or the third argument) and generate its URL with the `route()` helper:
@@ -94,10 +127,34 @@ Route::get('/posts/{id}', [PostController::class, 'show'])->name('posts.show');
 Route::get('/about', [PageController::class, 'about'], 'about');
 ```
 
+```php pt
+rota('posts.show', ['id' => 5]);            // http://localhost:8000/posts/5
+rota('posts.show', ['id' => 5, 'tab' => 'comments']);
+                                            // http://localhost:8000/posts/5?tab=comments
+```
+
 ```php
 route('posts.show', ['id' => 5]);            // http://localhost:8000/posts/5
 route('posts.show', ['id' => 5, 'tab' => 'comments']);
                                              // http://localhost:8000/posts/5?tab=comments
+```
+
+```php pt
+use App\Http\Middleware\AuthMiddleware;
+
+Rota::prefixo('admin')->middleware(AuthMiddleware::class)->grupo(function () {
+    Rota::get('/dashboard', [AdminController::class, 'dashboard']);   // /admin/dashboard
+    Rota::get('/users', [AdminController::class, 'users']);           // /admin/users
+});
+
+Rota::middleware([AuthMiddleware::class, AuditMiddleware::class])->grupo(function () {
+    Rota::get('/account', [AccountController::class, 'show']);
+});
+
+// Array form
+Rota::grupo(['prefixo' => '/api', 'middleware' => [ApiMiddleware::class]], function () {
+    Rota::get('/status', fn () => ['ok' => true]);
+});
 ```
 
 Values are URL-encoded and prefixed with `APP_URL`; parameters that are not in the pattern become the query string. A missing parameter throws an `InvalidArgumentException`; an unknown name throws a `RuntimeException`.
@@ -124,6 +181,10 @@ Route::group(['prefix' => '/api', 'middleware' => [ApiMiddleware::class]], funct
 });
 ```
 
+```php pt
+Rota::recurso('posts', PostController::class);
+```
+
 Groups can be nested: prefixes are joined and middleware lists are merged, outermost first.
 
 > **Note** Calling `middleware()` twice on the same group replaces the first list. Pass all of a group's middleware in one array.
@@ -136,6 +197,12 @@ Group options cover `prefix` and `middleware` only — route names are not prefi
 
 ```php
 Route::resource('posts', PostController::class);
+```
+
+```php pt
+Rota::recurso('photos', PhotoController::class, ['apenas' => ['index', 'show']]);
+Rota::recurso('tags', TagController::class, ['exceto' => ['destroy']]);
+Rota::recursoApi('comments', CommentController::class);
 ```
 
 | Method | URI | Action | Name |
@@ -157,6 +224,11 @@ Route::resource('tags', TagController::class, ['except' => ['destroy']]);
 Route::apiResource('comments', CommentController::class);
 ```
 
+```php pt
+Rota::vista('/about', 'pages.about');
+Rota::vista('/terms', 'pages.legal', ['title' => 'Terms of Service'], 'terms');
+```
+
 Resource routes always use `{id}` as the parameter name.
 
 ## View routes
@@ -166,6 +238,14 @@ When a route only renders a template, skip the controller:
 ```php
 Route::view('/about', 'pages.about');
 Route::view('/terms', 'pages.legal', ['title' => 'Terms of Service'], 'terms');
+```
+
+```php pt
+use App\Models\Post;
+
+Rota::modelo('post', Post::class);
+
+Rota::get('/posts/{post}', [PostController::class, 'show']);
 ```
 
 The view receives exactly the data you pass. Request input is never merged into it.
@@ -184,11 +264,22 @@ Route::model('post', Post::class);
 Route::get('/posts/{post}', [PostController::class, 'show']);
 ```
 
+```php pt
+public function show(Post $post): string
+{
+    return vista('pages.posts.show', compact('post'));
+}
+```
+
 ```php
 public function show(Post $post): string
 {
     return view('pages.posts.show', compact('post'));
 }
+```
+
+```php pt
+Rota::vincular('post', fn (string $slug) => Post::primeiroOnde('slug = ?', [$slug]));
 ```
 
 `Route::bind()` registers any resolver — for example, a lookup by slug:

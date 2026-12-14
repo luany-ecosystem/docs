@@ -52,6 +52,36 @@ return new class extends Migration
 };
 ```
 
+```php pt
+<?php
+
+use Luany\Database\Migration\Migration;
+use Luany\Pt\Esquema;
+use Luany\Pt\Tabela;
+
+return new class extends Migration
+{
+    public function up(\PDO $pdo): void
+    {
+        Esquema::para($pdo)->criar('posts', function (Tabela $t) {
+            $t->id();
+            $t->chaveEstrangeira('user_id')->restrita()->apagarEmCascata();
+            $t->texto('title');
+            $t->texto('slug')->unico();
+            $t->textoLongo('body')->anulavel();
+            $t->booleano('published')->padrao(false);
+            $t->marcasTempo();
+            $t->eliminacaoLogica();
+        });
+    }
+
+    public function down(\PDO $pdo): void
+    {
+        Esquema::para($pdo)->apagarSeExistir('posts');
+    }
+};
+```
+
 As classes anónimas evitam colisões de nomes. As classes com nome continuam a funcionar: o nome da classe é derivado do nome do ficheiro sem os segmentos numéricos iniciais (`2026_11_11_093000_create_posts_table.php` → `CreatePostsTable`); uma classe declarada duas vezes é reportada com uma mensagem clara.
 
 `$this->schema($pdo)` é um atalho para `Schema::for($pdo)`, que também aceita uma `Connection`. Pode sempre executar SQL em bruto com `$pdo->exec(…)`.
@@ -157,6 +187,15 @@ $table->string('code')->index();
 $table->json('meta')->default(Schema::raw("'{}'"));
 ```
 
+```php pt
+$t->texto('email', 150)->unico();
+$t->decimal('price', 10, 2)->padrao(0);
+$t->marcaTempo('paid_at')->anulavel();
+$t->marcaTempo('seen_at')->usarAtual();
+$t->texto('code')->indice();
+$t->json('meta')->padrao(Esquema::raw("'{}'"));
+```
+
 | Modificador | Efeito |
 | --- | --- |
 | `nullable(bool $value = true)` | Permite `NULL` (as colunas são `NOT NULL` por predefinição). |
@@ -187,6 +226,14 @@ $table->foreignId('category_id')->nullable()->constrained()->nullOnDelete(); // 
 $table->foreignId('author_id')->constrained('users')->cascadeOnDelete();
 
 $table->foreign('team_id')->references('id')->on('teams')->onDelete('cascade');
+```
+
+```php pt
+$t->chaveEstrangeira('user_id')->restrita();                       // users(id)
+$t->chaveEstrangeira('category_id')->anulavel()->restrita()->anularAoApagar(); // categories(id)
+$t->chaveEstrangeira('author_id')->restrita('users')->apagarEmCascata();
+
+$t->estrangeira('team_id')->referencia('id')->em('teams')->aoApagar('cascade');
 ```
 
 `constrained(?string $table = null, string $column = 'id')` deduz a tabela a partir da coluna (`user_id` → `users`, `category_id` → `categories`). Chame `nullable()`, `index()`, `unique()` ou `default()` **antes** de `constrained()`.

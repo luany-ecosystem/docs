@@ -20,6 +20,18 @@ class HomeController extends Controller
 }
 ```
 
+```php pt
+use Luany\Core\Http\Request;
+
+class HomeController extends Controller
+{
+    public function index(Request $request): string
+    {
+        return vista('pages.home', ['title' => 'Welcome', 'user' => $user]);
+    }
+}
+```
+
 The framework registers the engine as `app('view')` with views in `views/`, compiled files in `storage/cache/views` and automatic recompilation when `APP_DEBUG=true`. Outside the framework, create the engine yourself:
 
 ```php
@@ -84,6 +96,14 @@ return view('pages.about', [
 ]);
 ```
 
+```php pt
+use Luany\Lte\HtmlString;
+
+return vista('pages.about', [
+    'badge' => new HtmlString('<span class="badge">New</span>'),
+]);
+```
+
 ```lte
 <h2>About {{ $badge }}</h2>
 ```
@@ -136,6 +156,20 @@ Other `@` signs need no escaping:
 @endunless
 ```
 
+```lte pt
+@se($user->isAdmin())
+    <a href="/admin">Dashboard</a>
+@senaose($user->isEditor())
+    <a href="/editor">Editor</a>
+@senao
+    <a href="/profile">Profile</a>
+@fimse
+
+@exceto($user->verified)
+    <p>Please verify your email.</p>
+@fimexceto
+```
+
 `@isset`, `@ifempty` and `@empty($x)` test a variable; all accept an `@else` branch:
 
 ```lte
@@ -148,6 +182,18 @@ Other `@` signs need no escaping:
 @else
     <p>{{ count($cart) }} items</p>
 @endifempty
+```
+
+```lte pt
+@definido($subtitle)
+    <h2>{{ $subtitle }}</h2>
+@fimdefinido
+
+@sevazio($cart)
+    <p>Your cart is empty.</p>
+@senao
+    <p>{{ count($cart) }} items</p>
+@fimsevazio
 ```
 
 `@empty($x) … @endempty` is equivalent to `@ifempty`. Without arguments, `@empty` is the empty branch of `@forelse`.
@@ -168,6 +214,20 @@ Other `@` signs need no escaping:
 @endwhile
 ```
 
+```lte pt
+@paracada($users as $user)
+    <li>{{ $user->name }}</li>
+@fimparacada
+
+@para($i = 1; $i <= 3; $i++)
+    <span>Step {{ $i }}</span>
+@fimpara
+
+@enquanto($item = array_shift($queue))
+    <p>{{ $item }}</p>
+@fimenquanto
+```
+
 `@forelse` adds an empty branch. It works with arrays, `Traversable`s and generators, and may be nested:
 
 ```lte
@@ -176,6 +236,14 @@ Other `@` signs need no escaping:
 @empty
     <p>No posts yet.</p>
 @endforelse
+```
+
+```lte pt
+@listar($posts as $post)
+    <article>{{ $post->title }}</article>
+@vazio
+    <p>No posts yet.</p>
+@fimlistar
 ```
 
 `@empty` is optional — `@forelse … @endforelse` alone behaves like `@foreach`.
