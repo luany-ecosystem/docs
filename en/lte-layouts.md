@@ -30,6 +30,30 @@ A layout is an ordinary view that prints sections with `@yield`. The skeleton sh
 </html>
 ```
 
+```lte pt
+<!DOCTYPE html>
+<html lang="{{ locale() }}">
+<head>
+    <meta charset="UTF-8">
+    <title>@exibir('title', configuracao('app.name'))</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    @styles
+    @stack('head')
+</head>
+<body>
+    @incluir('components.flash')
+
+    <main>
+        @exibir('content')
+    </main>
+
+    <script src="{{ asset('js/app.js') }}" defer></script>
+    @scripts
+    @stack('scripts')
+</body>
+</html>
+```
+
 `@yield('name', $default)` prints a section, or the default when the section is not defined. The default is HTML-escaped (wrap trusted markup in [`HtmlString`](lte-syntax.md#trusted-html-htmlable-and-htmlstring)).
 
 `@styles`, `@scripts` and `@stack` are covered in [Assets & Stacks](lte-assets.md).
@@ -47,6 +71,17 @@ A page declares its layout with `@extends` and fills sections:
     <h1>Dashboard</h1>
     <p>Welcome back, {{ $user->name }}.</p>
 @endsection
+```
+
+```lte pt
+@estende('layouts.main')
+
+@secao('title', 'Dashboard')
+
+@secao('content')
+    <h1>Dashboard</h1>
+    <p>Welcome back, {{ $user->name }}.</p>
+@fimsecao
 ```
 
 | Form | Behaviour |
@@ -76,6 +111,20 @@ A layout may extend another layout. When the same section is defined at several 
 @endsection
 ```
 
+```lte pt
+{{-- views/layouts/admin.lte --}}
+@estende('layouts.main')
+
+@secao('title', 'Admin')
+
+@secao('content')
+    <div class="admin">
+        <aside>@incluir('admin.sidebar')</aside>
+        <section>@exibir('admin-content')</section>
+    </div>
+@fimsecao
+```
+
 ```lte
 {{-- views/admin/users.lte --}}
 @extends('layouts.admin')
@@ -85,6 +134,17 @@ A layout may extend another layout. When the same section is defined at several 
 @section('admin-content')
     <h1>Users</h1>
 @endsection
+```
+
+```lte pt
+{{-- views/admin/users.lte --}}
+@estende('layouts.admin')
+
+@secao('title', 'Users')   {{-- overrides "Admin" --}}
+
+@secao('admin-content')
+    <h1>Users</h1>
+@fimsecao
 ```
 
 A circular chain (`a` extends `b` extends `a`) throws a `TemplateSyntaxException`. Only the rendered page and its layouts may use `@extends`; an `@extends` inside an included partial or component is ignored so it cannot hijack the page layout.
@@ -101,6 +161,14 @@ Names can be dynamic: `@extends($layout)`, `@section($name)`, `@yield($name)`.
 @foreach($posts as $post)
     @include('posts.card', ['post' => $post, 'compact' => true])
 @endforeach
+```
+
+```lte pt
+@incluir('components.navbar')
+
+@paracada($posts as $post)
+    @incluir('posts.card', ['post' => $post, 'compact' => true])
+@fimparacada
 ```
 
 Variables whose names start with `__` are internal and are not passed. The view name may be any expression: `@include($widget)`, `@include('widgets.' . $type)`.
@@ -120,6 +188,15 @@ Component file `views/components/alert.lte`:
 </div>
 ```
 
+```lte pt
+<div class="alert alert-{{ $type }}" role="alert">
+    @definido($title)
+        <strong>{{ $title }}</strong>
+    @fimdefinido
+    {{ $slot }}
+</div>
+```
+
 Using it:
 
 ```lte
@@ -130,6 +207,16 @@ Using it:
 
     Please check the form and try again.
 @endcomponent
+```
+
+```lte pt
+@componente('components.alert', ['type' => 'error'])
+    @slot('title')
+        Something went wrong
+    @endslot
+
+    Please check the form and try again.
+@fimcomponente
 ```
 
 | Variable in the component | Source |
@@ -152,6 +239,17 @@ An object is always truthy, so `@if($slot)` is true even when the slot is empty.
     @if($slot->isNotEmpty())
         <div class="card-body">{{ $slot }}</div>
     @endif
+</div>
+```
+
+```lte pt
+<div class="card">
+    @definido($header)
+        <header>{{ $header }}</header>
+    @fimdefinido
+    @se($slot->isNotEmpty())
+        <div class="card-body">{{ $slot }}</div>
+    @fimse
 </div>
 ```
 

@@ -39,11 +39,45 @@ class PostController extends Controller
 }
 ```
 
+```php pt
+namespace App\Controllers;
+
+use App\Models\Post;
+use Luany\Core\Http\Request;
+use Luany\Core\Http\Response;
+
+class PostController extends Controller
+{
+    public function index(): string
+    {
+        return vista('pages.posts.index', ['posts' => Post::todos()]);
+    }
+
+    public function store(Request $request): Response
+    {
+        $data = validar($request->body(), [
+            'title' => 'obrigatorio|texto|max:255',
+            'body'  => 'obrigatorio|texto',
+        ]);
+
+        Post::criar($data);
+        flash('success', 'Post criado.');
+
+        return redirecionar('/posts');
+    }
+}
+```
+
 Registe os métodos como ações de rota:
 
 ```php
 Route::get('/posts', [PostController::class, 'index']);
 Route::post('/posts', [PostController::class, 'store']);
+```
+
+```php pt
+Rota::get('/posts', [PostController::class, 'index']);
+Rota::post('/posts', [PostController::class, 'store']);
 ```
 
 Um nome de controller sem namespace (`['PostController', 'index']`) é procurado primeiro em `App\Controllers\` e depois em `App\Http\Controllers\`. Prefira `PostController::class` com uma instrução `use`, para que o editor e a análise estática consigam seguir a referência.
@@ -90,6 +124,10 @@ Assim, a ordem dos parâmetros não importa quando os nomes coincidem:
 Route::get('/users/{user}/posts/{post}', [UserPostController::class, 'show']);
 ```
 
+```php pt
+Rota::get('/users/{user}/posts/{post}', [UserPostController::class, 'show']);
+```
+
 ```php
 public function show(string $post, Request $request, PostRepository $posts, string $user): string
 {
@@ -107,6 +145,10 @@ Os parâmetros de rota chegam como strings. Quando a ação declara `int` ou `fl
 
 ```php
 Route::get('/posts/{id}', [PostController::class, 'show']);
+```
+
+```php pt
+Rota::get('/posts/{id}', [PostController::class, 'show']);
 ```
 
 ```php
@@ -127,6 +169,11 @@ Route::model('post', Post::class);
 Route::get('/posts/{post}', [PostController::class, 'show']);
 ```
 
+```php pt
+Rota::modelo('post', Post::class);
+Rota::get('/posts/{post}', [PostController::class, 'show']);
+```
+
 ```php
 public function show(Post $post): string    // 404 automático quando não é encontrado
 public function show(?Post $post): string   // recebe null quando não é encontrado
@@ -140,6 +187,10 @@ As ações com closures beneficiam da mesma resolução de argumentos:
 
 ```php
 Route::get('/hello/{name}', fn (string $name) => "Hello, {$name}");
+```
+
+```php pt
+Rota::get('/hello/{name}', fn (string $name) => "Hello, {$name}");
 ```
 
 As closures não podem ser guardadas na [cache de rotas](routing.md#cache-de-rotas); prefira controllers para tudo o que vá além de rotas pequenas.

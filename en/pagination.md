@@ -33,6 +33,27 @@ class PostController extends Controller
 }
 ```
 
+```php pt
+use App\Models\Post;
+use Luany\Core\Http\Request;
+
+class PostController extends Controller
+{
+    public function index(Request $request): string
+    {
+        $page  = max(1, (int) $request->query('page', 1));
+
+        $posts = Post::consulta()
+            ->onde('published', '=', 1)
+            ->orderByDesc('published_at')
+            ->com('author')
+            ->paginar(10, $page);
+
+        return vista('pages.posts.index', ['posts' => $posts]);
+    }
+}
+```
+
 With a model query, `$posts->data` holds models (eager loads applied); with the query builder it holds arrays:
 
 ```php
@@ -89,6 +110,28 @@ All properties are `readonly`.
 @endif
 ```
 
+```lte pt
+@se($paginator->lastPage > 1)
+<nav class="pagination" aria-label="Pagination">
+    @se($paginator->hasPrev())
+        <a href="?page={{ $paginator->currentPage - 1 }}" rel="prev">&laquo; Previous</a>
+    @fimse
+
+    @para($p = 1; $p <= $paginator->lastPage; $p++)
+        @se($p === $paginator->currentPage)
+            <span aria-current="page">{{ $p }}</span>
+        @senao
+            <a href="?page={{ $p }}">{{ $p }}</a>
+        @fimse
+    @fimpara
+
+    @se($paginator->hasMore())
+        <a href="?page={{ $paginator->currentPage + 1 }}" rel="next">Next &raquo;</a>
+    @fimse
+</nav>
+@fimse
+```
+
 Use it from a page:
 
 ```lte
@@ -110,6 +153,25 @@ Use it from a page:
 @endsection
 ```
 
+```lte pt
+@estende('layouts.main')
+
+@secao('content')
+    <p>Showing {{ $posts->from ?? 0 }}–{{ $posts->to ?? 0 }} of {{ $posts->total }} posts</p>
+
+    @listar($posts->data as $post)
+        <article>
+            <h2>{{ $post->title }}</h2>
+            <small>by {{ $post->author?->name }}</small>
+        </article>
+    @vazio
+        <p>No posts yet.</p>
+    @fimlistar
+
+    @incluir('components.pagination', ['paginator' => $posts])
+@fimsecao
+```
+
 To keep other query parameters (filters, search terms), build each link with `http_build_query()`:
 
 ```lte
@@ -128,5 +190,14 @@ $posts = Post::query()->orderByDesc('id')->paginate(20, $page);
 return Response::json([
     ...$posts->toArray(),
     'data' => array_map(fn (Post $post) => $post->toArray(), $posts->data),
+]);
+```
+
+```php pt
+$posts = Post::consulta()->orderByDesc('id')->paginar(20, $page);
+
+return Response::json([
+    ...$posts->toArray(),
+    'data' => array_map(fn (Post $post) => $post->paraArray(), $posts->data),
 ]);
 ```

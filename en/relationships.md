@@ -19,6 +19,23 @@ class User extends Model
 $user->posts;   // array<Post> — queried once, then cached on the instance
 ```
 
+```php pt
+use Luany\Database\Relations\HasMany;
+use Luany\Pt\Modelo;
+
+class User extends Modelo
+{
+    protected string $tabela = 'users';
+
+    public function posts(): HasMany
+    {
+        return $this->temMuitos(Post::class);
+    }
+}
+
+$user->posts;   // array<Post> — queried once, then cached on the instance
+```
+
 > **Note** Relation methods must be `public`, take no required arguments and declare a relation return type (or none). The helper methods (`hasMany()`, `belongsTo()`, …) are `protected` on `Model`.
 
 Relation objects are descriptors, not query builders: `$user->posts()->where(…)` does not exist. Filter with [constrained eager loading](#constraining-eager-loads) or a model query (`Post::query()->where('user_id', '=', $user->id)`).
@@ -46,6 +63,30 @@ class Profile extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);   // profiles.user_id → users.id
+    }
+}
+
+$user->profile;    // ?Profile
+$profile->user;    // ?User
+```
+
+```php pt
+use Luany\Database\Relations\HasOne;
+use Luany\Database\Relations\BelongsTo;
+
+class User extends Modelo
+{
+    public function profile(): HasOne
+    {
+        return $this->temUm(Profile::class);   // profiles.user_id → users.id
+    }
+}
+
+class Profile extends Modelo
+{
+    public function user(): BelongsTo
+    {
+        return $this->pertenceA(User::class);   // profiles.user_id → users.id
     }
 }
 
@@ -82,6 +123,28 @@ foreach ($user->posts as $post) {
 }
 ```
 
+```php pt
+class User extends Modelo
+{
+    public function posts(): HasMany
+    {
+        return $this->temMuitos(Post::class, 'author_id');   // explicit FK
+    }
+}
+
+class Post extends Modelo
+{
+    public function author(): BelongsTo
+    {
+        return $this->pertenceA(User::class, 'author_id');
+    }
+}
+
+foreach ($user->posts as $post) {
+    echo $post->title;
+}
+```
+
 `hasMany(string $related, ?string $foreignKey = null, ?string $localKey = null)` returns an array (empty when there are no rows).
 
 ## Many to many
@@ -96,6 +159,22 @@ class User extends Model
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class)->withPivot('granted_at');
+    }
+}
+
+foreach ($user->roles as $role) {
+    echo $role->name, ' since ', $role->pivot['granted_at'];
+}
+```
+
+```php pt
+use Luany\Database\Relations\BelongsToMany;
+
+class User extends Modelo
+{
+    public function roles(): BelongsToMany
+    {
+        return $this->pertenceAMuitos(Role::class)->withPivot('granted_at');
     }
 }
 
@@ -233,10 +312,20 @@ $users = User::with('posts', 'profile')->all();
 $user  = User::with('roles')->find(1);
 ```
 
+```php pt
+$posts = Post::com('author')->obter();                 // 2 queries, not N + 1
+$users = User::com('posts', 'profile')->obter();
+$user  = User::com('roles')->onde('id', '=', 1)->primeiro();
+```
+
 `Model::with()` returns a `ModelQuery`, so it combines with any query method:
 
 ```php
 $posts = Post::with('author')->where('published', '=', 1)->paginate(20, $page);
+```
+
+```php pt
+$posts = Post::com('author')->onde('published', '=', 1)->paginar(20, $page);
 ```
 
 ### Nested relations
@@ -245,6 +334,10 @@ Dot notation loads relations of relations, one query per level:
 
 ```php
 $users = User::with('posts.comments.author')->get();
+```
+
+```php pt
+$users = User::com('posts.comments.author')->obter();
 ```
 
 Nesting works through `morphTo`: children are grouped by class.
@@ -294,6 +387,29 @@ User::query()->whereDoesntHave('roles', fn (ModelQuery $q) => $q->where('name', 
 User::query()->where('vip', '=', 1)->orWhereHas('orders')->get();
 ```
 
+```php pt
+// Users with at least one post
+User::consulta()->tem('posts')->obter();
+
+// Users with at least 3 posts
+User::consulta()->tem('posts', '>=', 3)->obter();
+
+// Users with a published post with 100+ views
+User::consulta()->ondeTem('posts', fn (ModelQuery $q) => $q
+    ->where('published', '=', 1)
+    ->where('views', '>=', 100))->obter();
+
+// Nested
+User::consulta()->ondeTem('posts.comments', fn (ModelQuery $q) => $q->where('flagged', '=', 1))->obter();
+
+// Without (these methods have no Portuguese name)
+User::consulta()->doesntHave('posts')->obter();
+User::consulta()->whereDoesntHave('roles', fn (ModelQuery $q) => $q->where('name', '=', 'admin'))->obter();
+
+// OR
+User::consulta()->onde('vip', '=', 1)->orWhereHas('orders')->obter();
+```
+
 | Method | Signature |
 | --- | --- |
 | `whereHas` | `whereHas(string $relation, ?\Closure $callback = null, string $operator = '>=', int $count = 1)` |
@@ -315,6 +431,17 @@ $users = User::query()
     ])
     ->orderByDesc('posts_count')
     ->get();
+
+echo $users[0]->posts_count, ' / ', $users[0]->published_posts;
+```
+
+```php pt
+$users = User::consulta()
+    ->comContagem('posts', [
+        'posts as published_posts' => fn (ModelQuery $q) => $q->where('published', '=', 1),
+    ])
+    ->orderByDesc('posts_count')
+    ->obter();
 
 echo $users[0]->posts_count, ' / ', $users[0]->published_posts;
 ```

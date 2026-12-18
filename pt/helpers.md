@@ -50,6 +50,13 @@ config(['app.debug' => false]);       // escrita (devolve null)
 config();                             // o repositório Config
 ```
 
+```php pt
+configuracao('app.name');                   // ler
+configuracao('app.missing', 'fallback');    // com valor por omissão
+configuracao(['app.debug' => false]);       // definir (devolve null)
+configuracao();                             // o repositório Config
+```
+
 Consulte [Configuração](configuration.md#aceder-à-configuração).
 
 ### `env`
@@ -72,6 +79,12 @@ abort(403, 'Forbidden');
 abort(429, 'Slow down', ['Retry-After' => '60']);
 ```
 
+```php pt
+abortar(404);
+abortar(403, 'Forbidden');
+abortar(429, 'Slow down', ['Retry-After' => '60']);
+```
+
 ### `redirect`
 
 `redirect(string $url, int $status = 302): Response`
@@ -82,6 +95,12 @@ return redirect(route('posts.show', ['id' => $post->id]));
 return redirect('/new-url', 301);
 ```
 
+```php pt
+return redirecionar('/dashboard');
+return redirecionar(rota('posts.show', ['id' => $post->id]));
+return redirecionar('/new-url', 301);
+```
+
 ### `response`
 
 `response(string $body = '', int $status = 200): Response`
@@ -89,6 +108,11 @@ return redirect('/new-url', 301);
 ```php
 return response('<h1>Created</h1>', 201);
 return response()->status(204);
+```
+
+```php pt
+return resposta('<h1>Created</h1>', 201);
+return resposta()->status(204);
 ```
 
 Para JSON, use `Response::json()` ou devolva um array. Consulte [Pedidos e respostas](requests.md#criar-respostas).
@@ -115,6 +139,11 @@ route('posts.show', ['id' => 5]);           // http://localhost:8000/posts/5
 route('posts.index', ['page' => 2]);        // http://localhost:8000/posts?page=2
 ```
 
+```php pt
+rota('posts.show', ['id' => 5]);           // http://localhost:8000/posts/5
+rota('posts.index', ['page' => 2]);        // http://localhost:8000/posts?page=2
+```
+
 ### `asset`
 
 `asset(string $path): string` — caminho de um ficheiro em `public/assets`, relativo à raiz do site: `asset('css/app.css')` dá `/assets/css/app.css` (ou `/app/assets/css/app.css` quando o `APP_URL` tem uma subpasta). As páginas mantêm o CSS e o JavaScript em qualquer host ou porta — um segundo `luany serve`, um endereço da rede local, um proxy.
@@ -133,6 +162,10 @@ Defina `ASSET_URL` (ou `app.asset_url`) para uma base absoluta, por exemplo uma 
 
 ```php
 return view('pages.posts.index', ['posts' => $posts]);
+```
+
+```php pt
+return vista('pages.posts.index', ['posts' => $posts]);
 ```
 
 ### `e`
@@ -155,6 +188,12 @@ session('theme', 'light');
 session()->set('theme', 'dark');
 ```
 
+```php pt
+sessao('user_id');
+sessao('theme', 'light');
+sessao()->set('theme', 'dark');
+```
+
 Consulte [Sessão e mensagens flash](session.md).
 
 ### `flash`
@@ -175,6 +214,10 @@ flash('success', 'Post saved.');
 
 ```lte
 <input name="title" value="{{ old('title', $post->title) }}">
+```
+
+```lte pt
+<input name="title" value="{{ valorAnterior('title', $post->title) }}">
 ```
 
 ## Segurança
@@ -209,6 +252,12 @@ $data = validate($request->body(), [
 ]);
 ```
 
+```php pt
+$data = validar($request->body(), [
+    'title' => 'obrigatorio|texto|max:255',
+]);
+```
+
 Consulte [Validação](validation.md).
 
 ## Localização
@@ -219,6 +268,10 @@ Consulte [Validação](validation.md).
 
 ```php
 __('welcome.title', ['name' => 'Ana']);
+```
+
+```php pt
+traduzir('welcome.title', ['name' => 'Ana']);
 ```
 
 ### `locale`
@@ -237,6 +290,12 @@ Consulte [Localização](localization.md).
 logger('Import started');
 logger('Low stock for {sku}', ['sku' => 'A-1'], 'warning');
 logger()->error('Payment failed', ['order' => 7]);
+```
+
+```php pt
+registo('Import started');
+registo('Low stock for {sku}', ['sku' => 'A-1'], 'warning');
+registo()->error('Payment failed', ['order' => 7]);
 ```
 
 Consulte [Logging](logging.md).

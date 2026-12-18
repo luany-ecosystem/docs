@@ -30,6 +30,30 @@ Um layout é uma vista normal que imprime secções com `@yield`. O skeleton inc
 </html>
 ```
 
+```lte pt
+<!DOCTYPE html>
+<html lang="{{ locale() }}">
+<head>
+    <meta charset="UTF-8">
+    <title>@exibir('title', configuracao('app.name'))</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    @styles
+    @stack('head')
+</head>
+<body>
+    @incluir('components.flash')
+
+    <main>
+        @exibir('content')
+    </main>
+
+    <script src="{{ asset('js/app.js') }}" defer></script>
+    @scripts
+    @stack('scripts')
+</body>
+</html>
+```
+
 `@yield('name', $default)` imprime uma secção, ou o valor predefinido quando a secção não está definida. O valor predefinido é escapado (envolva markup de confiança em [`HtmlString`](lte-syntax.md#html-de-confiança-htmlable-e-htmlstring)).
 
 `@styles`, `@scripts` e `@stack` são explicados em [Assets e stacks](lte-assets.md).
@@ -47,6 +71,17 @@ Uma página declara o seu layout com `@extends` e preenche as secções:
     <h1>Dashboard</h1>
     <p>Welcome back, {{ $user->name }}.</p>
 @endsection
+```
+
+```lte pt
+@estende('layouts.main')
+
+@secao('title', 'Dashboard')
+
+@secao('content')
+    <h1>Dashboard</h1>
+    <p>Bem-vindo de volta, {{ $user->name }}.</p>
+@fimsecao
 ```
 
 | Forma | Comportamento |
@@ -76,6 +111,20 @@ Um layout pode estender outro layout. Quando a mesma secção é definida em vá
 @endsection
 ```
 
+```lte pt
+{{-- views/layouts/admin.lte --}}
+@estende('layouts.main')
+
+@secao('title', 'Admin')
+
+@secao('content')
+    <div class="admin">
+        <aside>@incluir('admin.sidebar')</aside>
+        <section>@exibir('admin-content')</section>
+    </div>
+@fimsecao
+```
+
 ```lte
 {{-- views/admin/users.lte --}}
 @extends('layouts.admin')
@@ -85,6 +134,17 @@ Um layout pode estender outro layout. Quando a mesma secção é definida em vá
 @section('admin-content')
     <h1>Users</h1>
 @endsection
+```
+
+```lte pt
+{{-- views/admin/users.lte --}}
+@estende('layouts.admin')
+
+@secao('title', 'Users')   {{-- substitui "Admin" --}}
+
+@secao('admin-content')
+    <h1>Users</h1>
+@fimsecao
 ```
 
 Uma cadeia circular (`a` estende `b`, que estende `a`) lança uma `TemplateSyntaxException`. Só a página renderizada e os seus layouts podem usar `@extends`; um `@extends` dentro de um partial incluído ou de um componente é ignorado, para que não possa sequestrar o layout da página.
@@ -101,6 +161,14 @@ Os nomes podem ser dinâmicos: `@extends($layout)`, `@section($name)`, `@yield($
 @foreach($posts as $post)
     @include('posts.card', ['post' => $post, 'compact' => true])
 @endforeach
+```
+
+```lte pt
+@incluir('components.navbar')
+
+@paracada($posts as $post)
+    @incluir('posts.card', ['post' => $post, 'compact' => true])
+@fimparacada
 ```
 
 As variáveis cujo nome começa por `__` são internas e não são passadas. O nome da vista pode ser qualquer expressão: `@include($widget)`, `@include('widgets.' . $type)`.
@@ -120,6 +188,15 @@ Ficheiro do componente `views/components/alert.lte`:
 </div>
 ```
 
+```lte pt
+<div class="alert alert-{{ $type }}" role="alert">
+    @definido($title)
+        <strong>{{ $title }}</strong>
+    @fimdefinido
+    {{ $slot }}
+</div>
+```
+
 Utilização:
 
 ```lte
@@ -130,6 +207,16 @@ Utilização:
 
     Please check the form and try again.
 @endcomponent
+```
+
+```lte pt
+@componente('components.alert', ['type' => 'error'])
+    @slot('title')
+        Algo correu mal
+    @endslot
+
+    Verifique o formulário e tente novamente.
+@fimcomponente
 ```
 
 | Variável no componente | Origem |
@@ -152,6 +239,17 @@ Um objeto é sempre verdadeiro, por isso `@if($slot)` é verdadeiro mesmo quando
     @if($slot->isNotEmpty())
         <div class="card-body">{{ $slot }}</div>
     @endif
+</div>
+```
+
+```lte pt
+<div class="card">
+    @definido($header)
+        <header>{{ $header }}</header>
+    @fimdefinido
+    @se($slot->isNotEmpty())
+        <div class="card-body">{{ $slot }}</div>
+    @fimse
 </div>
 ```
 
