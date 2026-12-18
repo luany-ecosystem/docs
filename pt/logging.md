@@ -15,6 +15,15 @@ logger()->error('Payment failed', ['order' => 7]);
 logger()->info('Import finished');
 ```
 
+```php pt
+registo('Cache warmed');                                   // nível: debug
+registo('User {id} logged in', ['id' => $user->id]);       // debug, com contexto
+registo('Disk almost full', ['free' => '2GB'], 'warning'); // nível explícito
+
+registo()->error('Payment failed', ['order' => 7]);
+registo()->info('Import finished');
+```
+
 Sem argumentos, o `logger()` devolve o `Psr\Log\LoggerInterface`, com os oito métodos PSR-3: `emergency`, `alert`, `critical`, `error`, `warning`, `notice`, `info` e `debug`. Um nível desconhecido lança `Psr\Log\InvalidArgumentException`.
 
 O logger está registado como `log` e como `Psr\Log\LoggerInterface`, pelo que também o pode injetar:

@@ -16,6 +16,16 @@ session()->has('cart_id');               // true
 session()->forget('cart_id');
 ```
 
+```php pt
+sessao()->set('cart_id', 42);
+
+$cartId = sessao('cart_id');            // 42
+$theme  = sessao('theme', 'light');     // default when missing
+
+sessao()->has('cart_id');               // true
+sessao()->forget('cart_id');
+```
+
 The session is bound in the container as `session` and as `Luany\Framework\Contracts\SessionInterface`, so it can also be injected:
 
 ```php
@@ -53,9 +63,20 @@ session()->flash('status', 'Profile updated.');
 return redirect('/profile');
 ```
 
+```php pt
+sessao()->flash('status', 'Profile updated.');
+return redirecionar('/profile');
+```
+
 ```php
 // next request
 session('status');   // 'Profile updated.'
+// the request after that: null
+```
+
+```php pt
+// next request
+sessao('status');   // 'Profile updated.'
 // the request after that: null
 ```
 
@@ -66,6 +87,11 @@ For the usual one-message-per-redirect case, use `flash()` and `get_flash()`:
 ```php
 flash('success', 'Post created.');
 return redirect('/posts');
+```
+
+```php pt
+flash('success', 'Post created.');
+return redirecionar('/posts');
 ```
 
 `get_flash()` returns `['type' => 'success', 'message' => 'Post created.']`, or `null`. The skeleton's layout includes `views/components/flash.lte`, which renders it:
@@ -86,6 +112,11 @@ When [validation](validation.md) fails, `validate()` flashes the submitted input
 ```lte
 <input name="email" value="{{ old('email') }}">
 <input name="name" value="{{ old('name', $user->name) }}">
+```
+
+```lte pt
+<input name="email" value="{{ valorAnterior('email') }}">
+<input name="name" value="{{ valorAnterior('name', $user->name) }}">
 ```
 
 ## Configuration
@@ -146,6 +177,35 @@ public function logout(): Response
     app('csrf')->regenerate();
 
     return redirect('/');
+}
+```
+
+```php pt
+public function login(Request $request): Response
+{
+    $data = validar($request->body(), ['email' => 'obrigatorio|email', 'password' => 'obrigatorio']);
+
+    // Assumes a hashed "password" column on the users table.
+    $user = User::primeiroOnde('email = ?', [$data['email']]);
+    if (!$user || !password_verify($data['password'], $user->password)) {
+        flash('error', 'Invalid credentials.');
+        return redirecionar('/login');
+    }
+
+    sessao()->regenerate();
+    app('csrf')->regenerate();
+    sessao()->set('user_id', $user->id);
+
+    return redirecionar('/dashboard');
+}
+
+public function logout(): Response
+{
+    sessao()->forget('user_id');
+    sessao()->regenerate();
+    app('csrf')->regenerate();
+
+    return redirecionar('/');
 }
 ```
 

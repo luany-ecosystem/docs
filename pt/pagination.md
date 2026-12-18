@@ -33,6 +33,27 @@ class PostController extends Controller
 }
 ```
 
+```php pt
+use App\Models\Post;
+use Luany\Core\Http\Request;
+
+class PostController extends Controller
+{
+    public function index(Request $request): string
+    {
+        $page  = max(1, (int) $request->query('page', 1));
+
+        $posts = Post::consulta()
+            ->onde('published', '=', 1)
+            ->orderByDesc('published_at')
+            ->com('author')
+            ->paginar(10, $page);
+
+        return vista('pages.posts.index', ['posts' => $posts]);
+    }
+}
+```
+
 Com uma query de modelo, `$posts->data` contém modelos (com o eager loading aplicado); com o query builder, contém arrays:
 
 ```php
@@ -89,6 +110,28 @@ O `PaginationResult` não gera HTML; construa os links numa vista. Um partial re
 @endif
 ```
 
+```lte pt
+@se($paginator->lastPage > 1)
+<nav class="pagination" aria-label="Pagination">
+    @se($paginator->hasPrev())
+        <a href="?page={{ $paginator->currentPage - 1 }}" rel="prev">&laquo; Anterior</a>
+    @fimse
+
+    @para($p = 1; $p <= $paginator->lastPage; $p++)
+        @se($p === $paginator->currentPage)
+            <span aria-current="page">{{ $p }}</span>
+        @senao
+            <a href="?page={{ $p }}">{{ $p }}</a>
+        @fimse
+    @fimpara
+
+    @se($paginator->hasMore())
+        <a href="?page={{ $paginator->currentPage + 1 }}" rel="next">Seguinte &raquo;</a>
+    @fimse
+</nav>
+@fimse
+```
+
 Utilize-o a partir de uma página:
 
 ```lte
@@ -110,6 +153,25 @@ Utilize-o a partir de uma página:
 @endsection
 ```
 
+```lte pt
+@estende('layouts.main')
+
+@secao('content')
+    <p>A mostrar {{ $posts->from ?? 0 }}–{{ $posts->to ?? 0 }} de {{ $posts->total }} posts</p>
+
+    @listar($posts->data as $post)
+        <article>
+            <h2>{{ $post->title }}</h2>
+            <small>por {{ $post->author?->name }}</small>
+        </article>
+    @vazio
+        <p>Ainda não há posts.</p>
+    @fimlistar
+
+    @incluir('components.pagination', ['paginator' => $posts])
+@fimsecao
+```
+
 Para manter outros parâmetros da query string (filtros, termos de pesquisa), construa cada link com `http_build_query()`:
 
 ```lte
@@ -128,5 +190,14 @@ $posts = Post::query()->orderByDesc('id')->paginate(20, $page);
 return Response::json([
     ...$posts->toArray(),
     'data' => array_map(fn (Post $post) => $post->toArray(), $posts->data),
+]);
+```
+
+```php pt
+$posts = Post::consulta()->orderByDesc('id')->paginar(20, $page);
+
+return Response::json([
+    ...$posts->toArray(),
+    'data' => array_map(fn (Post $post) => $post->paraArray(), $posts->data),
 ]);
 ```
