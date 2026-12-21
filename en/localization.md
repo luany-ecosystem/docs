@@ -33,12 +33,24 @@ __('welcome.title', ['name' => 'Ana']);             // 'Welcome, Ana!'
 __('footer.copyright', ['year' => date('Y'), 'name' => 'Luany']);
 ```
 
+```php pt
+traduzir('nav.home');                                     // 'Home'
+traduzir('welcome.title', ['name' => 'Ana']);             // 'Welcome, Ana!'
+traduzir('footer.copyright', ['year' => date('Y'), 'name' => 'Luany']);
+```
+
 In LTE views:
 
 ```lte
 <html lang="{{ locale() }}">
 ...
 <a href="{{ route('home') }}">{{ __('nav.home') }}</a>
+```
+
+```lte pt
+<html lang="{{ locale() }}">
+...
+<a href="{{ rota('home') }}">{{ traduzir('nav.home') }}</a>
 ```
 
 Lookup order: the active locale, then the fallback locale, then the **key itself** — a missing translation shows `nav.home` rather than an empty string. Placeholders are written `:name` in the string and passed without the colon.
@@ -108,8 +120,28 @@ Route::get('/locale/{locale}', function (Request $request, string $locale) {
 })->name('locale');
 ```
 
+```php pt
+use Luany\Core\Http\Request;
+use Luany\Framework\Support\Url;
+use Luany\Pt\Rota;
+
+Rota::get('/locale/{locale}', function (Request $request, string $locale) {
+    if (!app('translator')->isSupported($locale)) {
+        abortar(404);
+    }
+
+    $back = Url::sameHostOrFallback($request->header('Referer'), $request->header('Host'));
+
+    return redirecionar($back)->cookie('app_locale', $locale, time() + 60 * 60 * 24 * 365, secure: $request->isSecure());
+})->nome('locale');
+```
+
 ```lte
 <a href="{{ route('locale', ['locale' => 'pt']) }}">Português</a>
+```
+
+```lte pt
+<a href="{{ rota('locale', ['locale' => 'pt']) }}">Português</a>
 ```
 
 ## Regional locales
@@ -125,6 +157,11 @@ Validation messages follow the same chain. The framework ships them in Portugues
 ```lte
 {{ format_date($post->created_at) }}            {{-- 23/11/2026 --}}
 {{ format_date($post->created_at, 'long') }}    {{-- 23 de novembro de 2026 --}}
+```
+
+```lte pt
+{{ data($post->created_at) }}            {{-- 23/11/2026 --}}
+{{ data($post->created_at, 'long') }}    {{-- 23 de novembro de 2026 --}}
 ```
 
 | Style | Portuguese | English |

@@ -19,6 +19,23 @@ class User extends Model
 $user->posts;   // array<Post> — consultado uma vez e depois guardado em cache na instância
 ```
 
+```php pt
+use Luany\Database\Relations\HasMany;
+use Luany\Pt\Modelo;
+
+class User extends Modelo
+{
+    protected string $tabela = 'users';
+
+    public function posts(): HasMany
+    {
+        return $this->temMuitos(Post::class);
+    }
+}
+
+$user->posts;   // array<Post> — consultado uma vez e guardado na instância
+```
+
 > **Nota** Os métodos de relação têm de ser `public`, não podem ter argumentos obrigatórios e devem declarar como tipo de retorno uma relação (ou nenhum tipo). Os métodos auxiliares (`hasMany()`, `belongsTo()`, …) são `protected` em `Model`.
 
 Os objetos de relação são descritores, não query builders: `$user->posts()->where(…)` não existe. Filtre com [eager loading com restrições](#restringir-o-eager-loading) ou com uma query de modelo (`Post::query()->where('user_id', '=', $user->id)`).
@@ -46,6 +63,30 @@ class Profile extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);   // profiles.user_id → users.id
+    }
+}
+
+$user->profile;    // ?Profile
+$profile->user;    // ?User
+```
+
+```php pt
+use Luany\Database\Relations\HasOne;
+use Luany\Database\Relations\BelongsTo;
+
+class User extends Modelo
+{
+    public function profile(): HasOne
+    {
+        return $this->temUm(Profile::class);   // profiles.user_id → users.id
+    }
+}
+
+class Profile extends Modelo
+{
+    public function user(): BelongsTo
+    {
+        return $this->pertenceA(User::class);   // profiles.user_id → users.id
     }
 }
 
@@ -82,6 +123,28 @@ foreach ($user->posts as $post) {
 }
 ```
 
+```php pt
+class User extends Modelo
+{
+    public function posts(): HasMany
+    {
+        return $this->temMuitos(Post::class, 'author_id');   // chave estrangeira explícita
+    }
+}
+
+class Post extends Modelo
+{
+    public function author(): BelongsTo
+    {
+        return $this->pertenceA(User::class, 'author_id');
+    }
+}
+
+foreach ($user->posts as $post) {
+    echo $post->title;
+}
+```
+
 `hasMany(string $related, ?string $foreignKey = null, ?string $localKey = null)` devolve um array (vazio quando não há linhas).
 
 ## Muitos para muitos
@@ -96,6 +159,22 @@ class User extends Model
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(Role::class)->withPivot('granted_at');
+    }
+}
+
+foreach ($user->roles as $role) {
+    echo $role->name, ' since ', $role->pivot['granted_at'];
+}
+```
+
+```php pt
+use Luany\Database\Relations\BelongsToMany;
+
+class User extends Modelo
+{
+    public function roles(): BelongsToMany
+    {
+        return $this->pertenceAMuitos(Role::class)->withPivot('granted_at');
     }
 }
 
@@ -233,10 +312,20 @@ $users = User::with('posts', 'profile')->all();
 $user  = User::with('roles')->find(1);
 ```
 
+```php pt
+$posts = Post::com('author')->obter();                 // 2 queries, não N + 1
+$users = User::com('posts', 'profile')->obter();
+$user  = User::com('roles')->onde('id', '=', 1)->primeiro();
+```
+
 `Model::with()` devolve uma `ModelQuery`, por isso combina-se com qualquer método de query:
 
 ```php
 $posts = Post::with('author')->where('published', '=', 1)->paginate(20, $page);
+```
+
+```php pt
+$posts = Post::com('author')->onde('published', '=', 1)->paginar(20, $page);
 ```
 
 ### Relações aninhadas
@@ -245,6 +334,10 @@ A notação de pontos carrega relações de relações, com uma query por nível
 
 ```php
 $users = User::with('posts.comments.author')->get();
+```
+
+```php pt
+$users = User::com('posts.comments.author')->obter();
 ```
 
 O aninhamento também funciona através de `morphTo`: os filhos são agrupados por classe.
@@ -294,6 +387,29 @@ User::query()->whereDoesntHave('roles', fn (ModelQuery $q) => $q->where('name', 
 User::query()->where('vip', '=', 1)->orWhereHas('orders')->get();
 ```
 
+```php pt
+// Utilizadores com pelo menos um post
+User::consulta()->tem('posts')->obter();
+
+// Utilizadores com pelo menos 3 posts
+User::consulta()->tem('posts', '>=', 3)->obter();
+
+// Utilizadores com um post publicado com 100+ visualizações
+User::consulta()->ondeTem('posts', fn (ModelQuery $q) => $q
+    ->where('published', '=', 1)
+    ->where('views', '>=', 100))->obter();
+
+// Encadeado
+User::consulta()->ondeTem('posts.comments', fn (ModelQuery $q) => $q->where('flagged', '=', 1))->obter();
+
+// Sem (estes métodos não têm nome em português)
+User::consulta()->doesntHave('posts')->obter();
+User::consulta()->whereDoesntHave('roles', fn (ModelQuery $q) => $q->where('name', '=', 'admin'))->obter();
+
+// OU
+User::consulta()->onde('vip', '=', 1)->orWhereHas('orders')->obter();
+```
+
 | Método | Assinatura |
 | --- | --- |
 | `whereHas` | `whereHas(string $relation, ?\Closure $callback = null, string $operator = '>=', int $count = 1)` |
@@ -315,6 +431,17 @@ $users = User::query()
     ])
     ->orderByDesc('posts_count')
     ->get();
+
+echo $users[0]->posts_count, ' / ', $users[0]->published_posts;
+```
+
+```php pt
+$users = User::consulta()
+    ->comContagem('posts', [
+        'posts as published_posts' => fn (ModelQuery $q) => $q->where('published', '=', 1),
+    ])
+    ->orderByDesc('posts_count')
+    ->obter();
 
 echo $users[0]->posts_count, ' / ', $users[0]->published_posts;
 ```
