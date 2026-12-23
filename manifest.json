@@ -58,5 +58,35 @@
       { "slug": "lphp",              "title": { "en": "PHP in Portuguese (.lphp)", "pt": "PHP em português (.lphp)" } },
       { "slug": "ai",                "title": { "en": "AI Assistants",            "pt": "IA e assistentes" } }
     ]}
+  ],
+  "paths": [
+    { "id": "crud",
+      "title": {"en": "From zero to a CRUD", "pt": "Do zero a um CRUD"},
+      "desc": {
+        "en": "Install Luany and build a working create / read / update / delete feature: routes, controllers, models, migrations, views and validation.",
+        "pt": "Instale o Luany e construa uma funcionalidade completa de criar, ler, atualizar e apagar: rotas, controllers, modelos, migrations, vistas e validação."
+      },
+      "steps": ["installation", "directory-structure", "routing", "controllers", "database", "migrations", "models", "lte-syntax", "lte-layouts", "validation", "make-feature"] },
+    { "id": "accounts",
+      "title": {"en": "Accounts and sign-in", "pt": "Contas e autenticação"},
+      "desc": {
+        "en": "Sessions, CSRF, sign-up and login, protected routes and email — everything a site with user accounts needs.",
+        "pt": "Sessões, CSRF, registo e login, rotas protegidas e email — tudo o que um site com contas de utilizador precisa."
+      },
+      "steps": ["session", "csrf", "validation", "authentication", "middleware", "mail", "security"] },
+    { "id": "portuguese",
+      "title": {"en": "Luany in Portuguese", "pt": "Luany em português"},
+      "desc": {
+        "en": "Write the whole application in Portuguese: the PHP API, the LTE directives, validation rules, translations and dates.",
+        "pt": "Escreva a aplicação inteira em português: a API PHP, as diretivas LTE, as regras de validação, as traduções e as datas."
+      },
+      "steps": ["portuguese", "lte-portuguese", "validation", "localization"] },
+    { "id": "production",
+      "title": {"en": "Ready for production", "pt": "Pronto para produção"},
+      "desc": {
+        "en": "Configuration and secrets, error pages, logs, security headers and deploying to a server.",
+        "pt": "Configuração e segredos, páginas de erro, logs, cabeçalhos de segurança e publicação num servidor."
+      },
+      "steps": ["configuration", "errors", "logging", "security", "deployment"] }
   ]
 }

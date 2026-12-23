@@ -17,7 +17,8 @@ Portuguese: same file names under [`pt/`](pt/).
 ## Layout
 
 ```
-manifest.json      sections, page order and titles (en / pt)
+manifest.json      sections, page order and titles (en / pt);
+                   "paths": learning paths — ordered page slugs with a title and description
 en/{slug}.md       English pages
 pt/{slug}.md       Portuguese pages
 STYLE.md           how pages are written
