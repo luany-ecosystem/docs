@@ -39,7 +39,7 @@ O `Worker::active()` só é verdadeiro quando o FrankenPHP corre o script como w
 luany serve --worker
 ```
 
-Corre o FrankenPHP em modo worker e reinicia os workers quando um ficheiro `.php` ou `.env` muda, por isso basta gravar. Precisa do binário `frankenphp` no `PATH` (`curl https://frankenphp.dev/install.sh | sh`), ou do seu caminho em `FRANKENPHP_BINARY`.
+Corre o FrankenPHP em modo worker e reinicia os workers quando muda um ficheiro em `app/`, `bootstrap/`, `config/`, `routes/` ou `lang/`, o `.env` ou o `composer.lock`, por isso basta gravar. Os templates não precisam de reinício: o LTE recompila uma view quando o código-fonte muda. Use a luany/cli 1.18.1 ou posterior: a 1.18.0 vigiava também os templates compilados em `storage/`, e cada página nova reiniciava os workers. Precisa do binário `frankenphp` no `PATH` (`curl https://frankenphp.dev/install.sh | sh`), ou do seu caminho em `FRANKENPHP_BINARY`.
 
 ### Em produção
 
