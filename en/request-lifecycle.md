@@ -108,14 +108,17 @@ See [Error Handling](errors.md).
 
 ## 6. Sending and terminating
 
-`Response::send()` writes the status line, headers, cookies and body. Finally `Kernel::terminate()` is called — an empty hook you can override in `App\Http\Kernel` for work after the response is sent:
+`Response::send()` writes the status line, headers, cookies and body. Finally `Kernel::terminate()` is called. Since framework 1.16 it closes the session (written now, not at process exit) and runs the jobs queued with `AfterResponse::run()`. Override it in `App\Http\Kernel` for more work after the response is sent, and call the parent:
 
 ```php
 public function terminate(Request $request, Response $response): void
 {
+    parent::terminate($request, $response);
     logger('Handled {method} {uri}', ['method' => $request->method(), 'uri' => $request->uri()]);
 }
 ```
+
+In [worker mode](worker-mode.md) the same process then calls `Kernel::reset()` and waits for the next request.
 
 ## Handling requests in tests
 

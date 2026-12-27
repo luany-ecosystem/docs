@@ -108,14 +108,17 @@ Consulte [Tratamento de erros](errors.md).
 
 ## 6. Envio e terminação
 
-`Response::send()` escreve a linha de status, os cabeçalhos, os cookies e o corpo. Por fim, é chamado o `Kernel::terminate()` — um hook vazio que pode sobrepor em `App\Http\Kernel` para fazer trabalho depois de a resposta ser enviada:
+`Response::send()` escreve a linha de status, os cabeçalhos, os cookies e o corpo. Por fim, é chamado o `Kernel::terminate()`. Desde a framework 1.16, fecha a sessão (gravada logo, não no fim do processo) e corre as tarefas agendadas com `AfterResponse::run()`. Sobreponha-o em `App\Http\Kernel` para fazer mais trabalho depois de a resposta ser enviada, e chame o pai:
 
 ```php
 public function terminate(Request $request, Response $response): void
 {
+    parent::terminate($request, $response);
     logger('Handled {method} {uri}', ['method' => $request->method(), 'uri' => $request->uri()]);
 }
 ```
+
+No [modo worker](worker-mode.md), o mesmo processo chama depois o `Kernel::reset()` e espera pelo pedido seguinte.
 
 ## Tratar pedidos em testes
 
