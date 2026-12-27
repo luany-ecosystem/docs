@@ -60,6 +60,8 @@ A maioria dos comandos tem de ser executada dentro de um projeto Luany. A CLI so
 | `route:list` | Lista todas as rotas registadas |
 | `route:cache` | Guarda a tabela de rotas em cache para produção |
 | `route:clear` | Apaga a cache de rotas |
+| `optimize` | Caches de produção: env, config, rotas e lista de preload (`--allow-decrypted`) |
+| `optimize:clear` | Apaga as caches escritas pelo `optimize` |
 | `view:check` | Valida todas as vistas LTE sem as renderizar |
 | `compile` | Compila os ficheiros `.lphp` ([PHP em português](lphp.md)) para `.php`; `--check` para o CI |
 | `ai:context` | Escreve o `AGENTS.md` para assistentes de código — ver [IA e assistentes](ai.md) |
@@ -262,6 +264,16 @@ luany key:generate
 ```
 
 Cria o `.env` a partir do `.env.example`, se necessário, e escreve uma nova `APP_KEY` aleatória (`base64:` + 32 bytes aleatórios). O comando substitui uma chave existente sem perguntar. Os projetos criados com `luany new` ou `composer create-project` já têm uma chave.
+
+### optimize / optimize:clear
+
+```bash
+luany optimize
+luany optimize --allow-decrypted
+luany optimize:clear
+```
+
+O `optimize` (luany/cli 1.17, luany/framework 1.15) grava `env.php`, `config.php`, `routes.php` e `preload.php` em `storage/cache/`, depois de apagar os antigos, e mantém-nos fora do git com `storage/cache/.gitignore`. Com um ambiente encriptado e sem `.env`, as caches do env e da config não são escritas, a não ser que passe `--allow-decrypted`. Termina com o código 1 quando a config tem uma closure ou uma ação de rota é uma closure. O `optimize:clear` apaga os quatro ficheiros. Consulte [Deploy](deployment.md#tudo-de-uma-vez-luany-optimize).
 
 ### cache:clear
 
