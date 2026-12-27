@@ -130,6 +130,10 @@ Regras:
 
 `luany optimize:clear` apaga os quatro ficheiros, e a aplicação volta a ler o `.env`, o `config/` e o `routes/`.
 
+### Páginas
+
+A partir do luany/cli 1.19, `luany optimize`, `luany migrate*`, `luany db:seed` e `luany cache:clear` esquecem todas as páginas guardadas pela [cache de páginas](page-cache.md), por isso um deploy ou uma migração nunca deixam páginas antigas para trás. Com vários servidores, ponha `PAGE_CACHE_PATH` num armazenamento partilhado (consulte [Vários servidores](page-cache.md#vários-servidores)).
+
 ## Permissões de ficheiros
 
 O utilizador do servidor web (por exemplo, `www-data`) tem de conseguir escrever em:
@@ -251,7 +255,7 @@ Defina `APP_URL` com o URL público `https://`, para que `url()` e `route()` ger
 - [ ] `storage/` (e `database/` no caso do SQLite) com permissão de escrita para o servidor web.
 - [ ] `luany migrate` executado.
 - [ ] `luany cache:clear` executado; OPcache ativo.
-- [ ] `luany optimize` corrido com o utilizador do servidor web (ou a cache de rotas gerada de novo, se for só essa a cache que usa).
+- [ ] `luany optimize` corrido com o utilizador do servidor web (ou a cache de rotas gerada de novo, se for só essa a cache que usa). Também esquece as páginas em cache (luany/cli 1.19).
 - [ ] HTTPS obrigatório; proxies de confiança e cookie de sessão `secure` configurados quando atrás de um proxy.
 - [ ] `luany doctor` passa sem erros.
 - [ ] Logs em `storage/logs` monitorizados e com rotação.
