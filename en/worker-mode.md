@@ -39,7 +39,7 @@ if (class_exists(Worker::class) && Worker::active()) {
 luany serve --worker
 ```
 
-It runs FrankenPHP in worker mode and restarts the workers when a `.php` or `.env` file changes, so saving a file is enough. It needs the `frankenphp` binary on `PATH` (`curl https://frankenphp.dev/install.sh | sh`), or its path in `FRANKENPHP_BINARY`.
+It runs FrankenPHP in worker mode and restarts the workers when a file in `app/`, `bootstrap/`, `config/`, `routes/` or `lang/`, `.env` or `composer.lock` changes, so saving a file is enough. Templates need no restart: LTE recompiles a view when its source changes. Use luany/cli 1.18.1 or later: 1.18.0 also watched the compiled templates in `storage/`, so every new page restarted the workers. It needs the `frankenphp` binary on `PATH` (`curl https://frankenphp.dev/install.sh | sh`), or its path in `FRANKENPHP_BINARY`.
 
 ### In production
 
