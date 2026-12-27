@@ -97,6 +97,39 @@ luany route:cache
 
 A cache exige ações de controller ou `Route::view()` — o `Route::cache()` lança uma exceção com a lista de todas as rotas com closures. Uma cache desatualizada continua a servir as rotas antigas, por isso volte a gerá-la em **cada** deploy e nunca publique uma cache criada a partir de outros ficheiros de rotas. Mantenha-a fora do controlo de versões — o `.gitignore` do skeleton exclui `/storage/cache/routes.php` desde a 1.4.3 (acrescente a linha em projetos mais antigos).
 
+### Tudo de uma vez: `luany optimize`
+
+Desde a luany/cli 1.17 e a luany/framework 1.15, um só comando escreve todas as caches de produção em `storage/cache/`:
+
+```bash
+luany optimize
+```
+
+| Ficheiro | Conteúdo |
+|---|---|
+| `env.php` | o `.env` já interpretado (permissões 0600) |
+| `config.php` | todos os `config/*.php` juntos |
+| `routes.php` | a tabela de rotas, como o `route:cache` |
+| `preload.php` | as classes que um pedido carrega, para o `opcache.preload` (opcional) |
+
+As caches do env e da config tiram de cada pedido a leitura do `.env` e de todos os ficheiros de configuração. No [benchmark público](https://github.com/luany-ecosystem/luany-benchmarks), juntamente com o início preguiçoso da sessão da 1.15, levam uma rota JSON de cerca de 960 para cerca de 3 300 pedidos por segundo.
+
+Regras:
+
+- **Corra-o em cada deploy, depois do `composer install`.** Com `APP_ENV=production` o framework confia nas caches sem comparar datas, por isso uma cache antiga continua a servir valores antigos. Nos outros ambientes, uma cache mais antiga do que o `.env` ou o `config/` é ignorada.
+- **Corra-o com o utilizador que serve a aplicação.** Só o dono consegue ler o `env.php`.
+- **Os valores da config têm de poder ir para cache**: texto, números, booleanos, `null` e arrays. Uma closure em `config/` faz o comando falhar e indica a chave.
+- **Ambientes encriptados**: sem `.env` (consulte [Ambiente](#ambiente)), as caches do env e da config guardariam os segredos desencriptados no disco, por isso não são escritas. `luany optimize --allow-decrypted` escreve-as na mesma. As rotas e o preload vão sempre para cache.
+- O comando mantém os ficheiros fora do git através de `storage/cache/.gitignore`.
+- **O preload** só é usado quando o PHP é configurado para isso, e o PHP tem de reiniciar depois de cada deploy:
+
+  ```ini
+  opcache.preload=/var/www/app/storage/cache/preload.php
+  opcache.preload_user=www-data
+  ```
+
+`luany optimize:clear` apaga os quatro ficheiros, e a aplicação volta a ler o `.env`, o `config/` e o `routes/`.
+
 ## Permissões de ficheiros
 
 O utilizador do servidor web (por exemplo, `www-data`) tem de conseguir escrever em:
@@ -218,7 +251,7 @@ Defina `APP_URL` com o URL público `https://`, para que `url()` e `route()` ger
 - [ ] `storage/` (e `database/` no caso do SQLite) com permissão de escrita para o servidor web.
 - [ ] `luany migrate` executado.
 - [ ] `luany cache:clear` executado; OPcache ativo.
-- [ ] Cache de rotas gerada de novo (ou apagada), se a usar.
+- [ ] `luany optimize` corrido com o utilizador do servidor web (ou a cache de rotas gerada de novo, se for só essa a cache que usa).
 - [ ] HTTPS obrigatório; proxies de confiança e cookie de sessão `secure` configurados quando atrás de um proxy.
 - [ ] `luany doctor` passa sem erros.
 - [ ] Logs em `storage/logs` monitorizados e com rotação.

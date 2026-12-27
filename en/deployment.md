@@ -97,6 +97,39 @@ luany route:cache
 
 The cache requires controller or `Route::view()` actions — `Route::cache()` throws and lists any closure route. A stale cache keeps serving the old routes, so regenerate it on **every** deploy and never ship one built from different route files. Keep it out of version control — the skeleton's `.gitignore` excludes `/storage/cache/routes.php` since 1.4.3 (add the line in older projects).
 
+### Everything at once: `luany optimize`
+
+Since luany/cli 1.17 and luany/framework 1.15, one command writes every production cache to `storage/cache/`:
+
+```bash
+luany optimize
+```
+
+| File | Contents |
+|---|---|
+| `env.php` | the parsed `.env` (mode 0600) |
+| `config.php` | every `config/*.php` merged |
+| `routes.php` | the route table, as `route:cache` |
+| `preload.php` | the classes a request loads, for `opcache.preload` (optional) |
+
+The env and config caches remove the `.env` parsing and the reading of every config file from each request. On the [public benchmark](https://github.com/luany-ecosystem/luany-benchmarks), they bring a JSON route from about 960 to about 3 300 requests per second, together with the lazy session start of 1.15.
+
+Rules:
+
+- **Run it on every deploy, after `composer install`.** With `APP_ENV=production` the framework trusts the caches without comparing dates, so an old cache keeps serving old values. In other environments a cache older than `.env` or `config/` is ignored.
+- **Run it as the user that serves the app.** `env.php` is readable only by its owner.
+- **Config values must be cacheable**: strings, numbers, booleans, `null` and arrays. A closure in `config/` makes the command fail and name the key.
+- **Encrypted environments**: with no `.env` (see [Environment](#environment)), the env and config caches would store the secrets decrypted on disk, so they are skipped. `luany optimize --allow-decrypted` writes them anyway. Routes and preload are still cached.
+- The command keeps the files out of git through `storage/cache/.gitignore`.
+- **Preload** is used only when PHP is told about it, and PHP must restart after each deploy:
+
+  ```ini
+  opcache.preload=/var/www/app/storage/cache/preload.php
+  opcache.preload_user=www-data
+  ```
+
+`luany optimize:clear` deletes the four files, so the app reads `.env`, `config/` and `routes/` again.
+
 ## File permissions
 
 The web server user (for example `www-data`) must be able to write to:
@@ -218,7 +251,7 @@ Set `APP_URL` to the public `https://` URL so `url()` and `route()` generate cor
 - [ ] `storage/` (and `database/` for SQLite) writable by the web server.
 - [ ] `luany migrate` run.
 - [ ] `luany cache:clear` run; OPcache enabled.
-- [ ] Route cache regenerated (or deleted) if you use one.
+- [ ] `luany optimize` run as the web user (or the route cache regenerated, if that is all you cache).
 - [ ] HTTPS enforced; trusted proxies and `secure` session cookie configured when behind a proxy.
 - [ ] `luany doctor` passes.
 - [ ] Logs in `storage/logs` monitored and rotated.
