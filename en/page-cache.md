@@ -56,7 +56,7 @@ A page is stored only when nothing makes it personal:
 | Nothing written to the database during the request | the page is the result of an action |
 | No `Authorization` header | API clients see their own data |
 | The visitor's session holds nothing but the CSRF token | see below |
-| The action reads no cookie, header or address of the visitor, except those named in `vary` | the page could depend on it |
+| The action reads no cookie, header or address of the visitor, nor an attribute set by middleware that read one, except those named in `vary` | the page could depend on it |
 
 Pages vary by scheme, host, path, query string, locale (the [Localization](localization.md) rules: the `app_locale` cookie, then `Accept-Language`) and HTML vs JSON (`Accept: application/json`).
 
@@ -69,7 +69,20 @@ Route::get('/prices', [PriceController::class, 'index'])
     ->cache(ttl: 600, vary: ['cookie:currency', 'header:X-Country']);
 ```
 
-> **Note** Only reads through the `Request` are noticed. A page that reads `$_COOKIE` or `$_SERVER` directly is stored as if it were the same for everyone.
+The same goes for middleware. When it reads a cookie, a header or the address, and the action uses a request attribute, the page is not stored: the attribute may come from what was read. Name the attribute, or the cookie it comes from:
+
+```php
+// The middleware does $request->setAttribute('currency', $request->cookie('currency', 'EUR'));
+Route::get('/prices', [PriceController::class, 'index'])
+    ->middleware(CurrencyMiddleware::class)
+    ->cache(ttl: 600, vary: ['attribute:currency']);
+```
+
+> **Warning** Two things are not noticed, and the page is stored as if it were the same for everyone:
+> - reading `$_COOKIE` or `$_SERVER` directly;
+> - middleware that passes on what it read in another way: `config()`, a service of the container, a value shared with the views.
+>
+> Name the cookie or header in `vary`, or do not cache the page.
 
 ### Visitors with a session
 

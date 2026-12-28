@@ -56,7 +56,7 @@ Uma página só é guardada quando nada a torna pessoal:
 | Nada foi escrito na base de dados durante o pedido | a página é o resultado de uma ação |
 | Sem cabeçalho `Authorization` | os clientes de API veem os seus próprios dados |
 | A sessão do visitante só tem o token CSRF | ver abaixo |
-| A ação não lê nenhum cookie, cabeçalho ou endereço do visitante, exceto os indicados em `vary` | a página podia depender dele |
+| A ação não lê nenhum cookie, cabeçalho ou endereço do visitante, nem um atributo definido por middleware que leu um deles, exceto os indicados em `vary` | a página podia depender dele |
 
 As páginas variam por esquema, host, caminho, query string, locale (as regras da [Localização](localization.md): o cookie `app_locale`, depois `Accept-Language`) e HTML ou JSON (`Accept: application/json`).
 
@@ -69,7 +69,20 @@ Route::get('/precos', [PrecoController::class, 'index'])
     ->cache(ttl: 600, vary: ['cookie:moeda', 'header:X-Pais']);
 ```
 
-> **Nota** Só são notadas as leituras feitas através do `Request`. Uma página que leia `$_COOKIE` ou `$_SERVER` diretamente é guardada como se fosse igual para todos.
+O mesmo vale para o middleware. Quando este lê um cookie, um cabeçalho ou o endereço, e a ação usa um atributo do pedido, a página não é guardada: o atributo pode vir do que foi lido. Indique o atributo, ou o cookie de onde vem:
+
+```php
+// O middleware faz $request->setAttribute('moeda', $request->cookie('moeda', 'EUR'));
+Route::get('/precos', [PrecoController::class, 'index'])
+    ->middleware(MoedaMiddleware::class)
+    ->cache(ttl: 600, vary: ['attribute:moeda']);
+```
+
+> **Aviso** Há duas coisas que não são detetadas, e a página é guardada como se fosse igual para todos:
+> - ler `$_COOKIE` ou `$_SERVER` diretamente;
+> - middleware que passa o que leu de outra forma: `config()`, um serviço do contentor, um valor partilhado com as views.
+>
+> Indique o cookie ou cabeçalho em `vary`, ou não ponha a página em cache.
 
 ### Visitantes com sessão
 
