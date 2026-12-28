@@ -50,10 +50,8 @@ What is carried across:
 | Body stream | JSON requests are decoded when the parsed body is empty | Yes |
 | Cookies | Cookie params | `Set-Cookie` headers, one per cookie |
 | Server params | Yes | — |
-| Uploaded files | Single-file inputs | — |
+| Uploaded files | Yes, including `photos[]` (core 1.6) | — |
 | Status and protocol version | — | Yes |
-
-> **Note** Multi-file inputs (`name="photos[]"`) are not converted to PSR-7 uploaded files.
 
 ## PSR-15 middleware in routes
 
@@ -72,7 +70,7 @@ Route::middleware(\Middlewares\ResponseTime::class)->group(function () {
 
 Class names are built through the container, so their constructor dependencies are injected. Changes the PSR-15 middleware makes to the request's headers, query, parsed body, cookies and server params reach the next middleware and the controller; its response comes back as a Luany `Response`.
 
-> **Note** PSR-7 request *attributes* (`withAttribute()`) are not carried over to the Luany `Request`, so middleware that communicates through attributes (for example authentication middleware storing a user) cannot pass that value to your controller.
+> **Note** Attributes set with `withAttribute()` reach your controller through `$request->attribute('name')` (core 1.6).
 
 ## PSR-15 middleware in the Kernel
 

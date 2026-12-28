@@ -141,7 +141,7 @@ All generators validate names before writing anything. Class names accept Studly
 | `make:middleware Auth` | `app/Http/Middleware/AuthMiddleware.php` | `Middleware` | Yes |
 | `make:provider Mail` | `app/Providers/MailServiceProvider.php` | `ServiceProvider` | No |
 | `make:request StoreUser` | `app/Http/Requests/StoreUserRequest.php` | `Request` | Yes |
-| `make:test UserController` | `tests/UserControllerTest.php` | `Test` | Yes |
+| `make:test Feature/Home` | `tests/Feature/HomeTest.php` ([HTTP test](testing.md) with framework 1.18) | `Test` | Yes |
 | `make:seeder User` | `database/seeders/UserSeeder.php` | `Seeder` | No |
 
 If the target file already exists, the generator leaves it untouched and prints a warning (`make:seeder` exits with an error instead).
@@ -205,6 +205,8 @@ luany migrate:rollback --step=2
 luany db:seed --class=UserSeeder
 ```
 
+An option a database command does not know stops it: `luany migrate --pretend` changes nothing (luany/cli 1.20).
+
 ### Connection settings
 
 Database commands read the same settings as the application, **without booting it**:
@@ -219,7 +221,7 @@ Database commands read the same settings as the application, **without booting i
 Values are resolved in this order:
 
 1. Real environment variables (`$_ENV`, `$_SERVER`, `getenv()`) — Docker, CI and PaaS settings win.
-2. The project's `.env` file.
+2. The project's `.env` file, or the [encrypted one](configuration.md#encrypted-environment-files) when there is no `.env` (luany/cli 1.20).
 3. The defaults above.
 
 This is the same precedence the application uses (its `.env` loader never overwrites existing variables), so the CLI always talks to the same database as the app.

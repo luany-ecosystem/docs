@@ -48,6 +48,7 @@
       { "slug": "view-check",        "title": { "en": "view:check",               "pt": "view:check" } }
     ]},
     { "id": "advanced", "title": { "en": "Advanced", "pt": "Avançado" }, "pages": [
+      { "slug": "testing",           "title": { "en": "Testing",                  "pt": "Testes" } },
       { "slug": "container",         "title": { "en": "Service Container",        "pt": "Container de serviços" } },
       { "slug": "providers",         "title": { "en": "Service Providers",        "pt": "Service providers" } },
       { "slug": "psr",               "title": { "en": "PSR Interoperability",     "pt": "Interoperabilidade PSR" } },

@@ -248,6 +248,8 @@ $t->estrangeira('team_id')->referencia('id')->em('teams')->aoApagar('cascade');
 Defaults are `ON DELETE RESTRICT ON UPDATE CASCADE`.
 
 > **Note** On SQLite, `Connection::make()` and the `luany` commands turn on `PRAGMA foreign_keys = ON`, so constraints and `ON DELETE` actions are enforced as on MySQL and PostgreSQL. Opt out with `'foreign_keys' => false` (see [Creating a connection](database.md#creating-a-connection)). `migrate:fresh` switches the pragma off while it drops the tables.
+>
+> While a migration runs, SQLite's foreign keys are off: rebuilding a table must not delete its child rows (database 1.13). References are checked before the commit, so a migration that leaves orphans fails and changes nothing. Delete child rows yourself; `ON DELETE CASCADE` does not run there.
 
 ## Altering tables
 

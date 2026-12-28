@@ -118,6 +118,8 @@ public function terminate(Request $request, Response $response): void
 }
 ```
 
+> **Nota** A sessão já está fechada quando as tarefas depois da resposta correm: podem lê-la, mas o que lá escreverem perde-se. Guarde esses dados antes da resposta, ou na base de dados.
+
 No [modo worker](worker-mode.md), o mesmo processo chama depois o `Kernel::reset()` e espera pelo pedido seguinte.
 
 ## Tratar pedidos em testes

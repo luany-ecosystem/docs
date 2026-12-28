@@ -94,7 +94,7 @@ Not created by default. Add `lang/{locale}.php` files when you need [translation
 
 ## `tests`
 
-PHPUnit tests under the `Tests\` namespace. The skeleton includes a feature test that boots the real Kernel and requests the home page:
+PHPUnit tests under the `Tests\` namespace. The skeleton's example requests the home page through the whole application, without a server. See [Testing](testing.md).
 
 ```bash
 composer test

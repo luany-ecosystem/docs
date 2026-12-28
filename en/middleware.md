@@ -220,7 +220,10 @@ class ApiThrottle extends RateLimitMiddleware
 
     protected function keyFor(Request $request): string
     {
-        return 'api:' . ($request->header('Authorization') ?? $request->ip());
+        // Never the raw header: a client could send a new one each time to avoid the limit.
+        $user = auth()->user();
+
+        return $user !== null ? "api:user:{$user->id}" : 'api:ip:' . $request->ip();
     }
 }
 ```

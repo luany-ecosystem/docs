@@ -85,7 +85,7 @@ Rota::get('/posts/{id}', function (Request $request, string $id) {
 Rota::get('/users/{user}/posts/{post}', [UserPostController::class, 'show']);
 ```
 
-Os parâmetros são passados à ação **pelo nome**, por isso a ordem em que aparecem na assinatura não importa. Os nomes dos parâmetros têm de começar por uma letra ou um underscore. Parâmetros opcionais e restrições com expressões regulares não são suportados — valide o valor na ação e use `abort(404)` quando for inválido.
+Os parâmetros são passados à ação **pelo nome**, por isso a ordem em que aparecem na assinatura não importa. Os nomes dos parâmetros têm de começar por uma letra ou um underscore, e cada um só pode aparecer uma vez na rota. Os valores chegam descodificados (core 1.6): `/tags/S%C3%A3o%20Tom%C3%A9` dá `São Tomé`; uma `/` codificada continua codificada. Parâmetros opcionais e restrições com expressões regulares não são suportados — valide o valor na ação e use `abort(404)` quando for inválido.
 
 ### Parâmetros numéricos
 
@@ -114,8 +114,11 @@ Os formulários HTML só conseguem enviar `GET` e `POST`. Adicione um campo `_me
 ```
 
 ```lte pt
-Rota::get('/posts/{id}', [PostController::class, 'show'])->nome('posts.show');
-Rota::get('/about', [PageController::class, 'about'], 'about');
+<form method="POST" action="/posts/{{ $post->id }}">
+    @csrf
+    @metodo('DELETE')
+    <button>Apagar</button>
+</form>
 ```
 
 ## Rotas com nome
@@ -128,9 +131,8 @@ Route::get('/about', [PageController::class, 'about'], 'about');
 ```
 
 ```php pt
-rota('posts.show', ['id' => 5]);            // http://localhost:8000/posts/5
-rota('posts.show', ['id' => 5, 'tab' => 'comments']);
-                                            // http://localhost:8000/posts/5?tab=comments
+Rota::get('/posts/{id}', [PostController::class, 'show'])->nome('posts.show');
+Rota::get('/about', [PageController::class, 'about'], 'about');
 ```
 
 ```php
@@ -140,21 +142,9 @@ route('posts.show', ['id' => 5, 'tab' => 'comments']);
 ```
 
 ```php pt
-use App\Http\Middleware\AuthMiddleware;
-
-Rota::prefixo('admin')->middleware(AuthMiddleware::class)->grupo(function () {
-    Rota::get('/dashboard', [AdminController::class, 'dashboard']);   // /admin/dashboard
-    Rota::get('/users', [AdminController::class, 'users']);           // /admin/users
-});
-
-Rota::middleware([AuthMiddleware::class, AuditMiddleware::class])->grupo(function () {
-    Rota::get('/account', [AccountController::class, 'show']);
-});
-
-// Forma com array
-Rota::grupo(['prefixo' => '/api', 'middleware' => [ApiMiddleware::class]], function () {
-    Rota::get('/status', fn () => ['ok' => true]);
-});
+rota('posts.show', ['id' => 5]);            // http://localhost:8000/posts/5
+rota('posts.show', ['id' => 5, 'tab' => 'comments']);
+                                            // http://localhost:8000/posts/5?tab=comments
 ```
 
 Os valores são codificados para URL e prefixados com `APP_URL`; os parâmetros que não constam do padrão passam para a query string. Um parâmetro em falta lança uma `InvalidArgumentException`; um nome desconhecido lança uma `RuntimeException`.
@@ -182,7 +172,21 @@ Route::group(['prefix' => '/api', 'middleware' => [ApiMiddleware::class]], funct
 ```
 
 ```php pt
-Rota::recurso('posts', PostController::class);
+use App\Http\Middleware\AuthMiddleware;
+
+Rota::prefixo('admin')->middleware(AuthMiddleware::class)->grupo(function () {
+    Rota::get('/dashboard', [AdminController::class, 'dashboard']);   // /admin/dashboard
+    Rota::get('/users', [AdminController::class, 'users']);           // /admin/users
+});
+
+Rota::middleware([AuthMiddleware::class, AuditMiddleware::class])->grupo(function () {
+    Rota::get('/account', [AccountController::class, 'show']);
+});
+
+// Forma com array
+Rota::grupo(['prefixo' => '/api', 'middleware' => [ApiMiddleware::class]], function () {
+    Rota::get('/status', fn () => ['ok' => true]);
+});
 ```
 
 Os grupos podem ser aninhados: os prefixos são concatenados e as listas de middleware são combinadas, começando pela mais exterior.
@@ -200,9 +204,7 @@ Route::resource('posts', PostController::class);
 ```
 
 ```php pt
-Rota::recurso('photos', PhotoController::class, ['apenas' => ['index', 'show']]);
-Rota::recurso('tags', TagController::class, ['exceto' => ['destroy']]);
-Rota::recursoApi('comments', CommentController::class);
+Rota::recurso('posts', PostController::class);
 ```
 
 | Método | URI | Ação | Nome |
@@ -225,11 +227,12 @@ Route::apiResource('comments', CommentController::class);
 ```
 
 ```php pt
-Rota::vista('/about', 'pages.about');
-Rota::vista('/terms', 'pages.legal', ['title' => 'Terms of Service'], 'terms');
+Rota::recurso('photos', PhotoController::class, ['apenas' => ['index', 'show']]);
+Rota::recurso('tags', TagController::class, ['exceto' => ['destroy']]);
+Rota::recursoApi('comments', CommentController::class);
 ```
 
-As rotas de recurso usam sempre `{id}` como nome do parâmetro.
+As rotas de recurso usam `{id}` como nome do parâmetro. Num recurso aninhado, indique o seu (core 1.6): `Route::resource('posts/{post}/comments', CommentController::class, ['parameter' => 'comment'])`.
 
 ## Rotas de vista
 
@@ -241,11 +244,8 @@ Route::view('/terms', 'pages.legal', ['title' => 'Terms of Service'], 'terms');
 ```
 
 ```php pt
-use App\Models\Post;
-
-Rota::modelo('post', Post::class);
-
-Rota::get('/posts/{post}', [PostController::class, 'show']);
+Rota::vista('/about', 'pages.about');
+Rota::vista('/terms', 'pages.legal', ['title' => 'Terms of Service'], 'terms');
 ```
 
 A vista recebe exatamente os dados que lhe passar. Os dados do pedido nunca são incluídos.
@@ -265,10 +265,11 @@ Route::get('/posts/{post}', [PostController::class, 'show']);
 ```
 
 ```php pt
-public function show(Post $post): string
-{
-    return vista('pages.posts.show', compact('post'));
-}
+use App\Models\Post;
+
+Rota::modelo('post', Post::class);
+
+Rota::get('/posts/{post}', [PostController::class, 'show']);
 ```
 
 ```php
@@ -279,13 +280,20 @@ public function show(Post $post): string
 ```
 
 ```php pt
-Rota::vincular('post', fn (string $slug) => Post::primeiroOnde('slug = ?', [$slug]));
+public function show(Post $post): string
+{
+    return vista('pages.posts.show', compact('post'));
+}
 ```
 
 `Route::bind()` regista qualquer resolver — por exemplo, uma pesquisa por slug:
 
 ```php
 Route::bind('post', fn (string $slug) => Post::firstWhere('slug = ?', [$slug]));
+```
+
+```php pt
+Rota::vincular('post', fn (string $slug) => Post::primeiroOnde('slug = ?', [$slug]));
 ```
 
 Um binding aplica-se a **todas** as rotas que tenham um parâmetro com esse nome. Quando o resolver devolve `null`:

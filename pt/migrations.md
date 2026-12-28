@@ -248,6 +248,8 @@ $t->estrangeira('team_id')->referencia('id')->em('teams')->aoApagar('cascade');
 Os valores predefinidos são `ON DELETE RESTRICT ON UPDATE CASCADE`.
 
 > **Nota** No SQLite, `Connection::make()` e os comandos `luany` ativam `PRAGMA foreign_keys = ON`, pelo que as restrições e as ações `ON DELETE` são aplicadas tal como no MySQL e no PostgreSQL. Para desativar, use `'foreign_keys' => false` (ver [Criar uma ligação](database.md#criar-uma-ligação)). O `migrate:fresh` desliga o pragma enquanto elimina as tabelas.
+>
+> Enquanto uma migration corre, as chaves estrangeiras do SQLite estão desligadas: reconstruir uma tabela não pode apagar as linhas filhas (database 1.13). As referências são verificadas antes do commit, por isso uma migration que deixe órfãos falha e não altera nada. Apague as linhas filhas explicitamente; o `ON DELETE CASCADE` não corre aí.
 
 ## Alterar tabelas
 

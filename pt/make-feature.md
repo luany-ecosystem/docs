@@ -37,6 +37,8 @@ O nome da funcionalidade é convertido para StudlyCase (`product`, `Product` e `
 
 A pluralização segue um pequeno conjunto de regras do inglês: consoante + `y` → `ies`, `s`/`sh`/`ch`/`x`/`z` → `es`, caso contrário `s`. Os nomes compostos usam `snake_case` na tabela (`blog_posts`, também no modelo e nas regras de validação) e `kebab-case` nos URLs, no ficheiro de rotas e na pasta de vistas (`/blog-posts`, `routes/blog-posts.php`, `views/pages/blog-posts/`); as variáveis nas vistas ficam em minúsculas, sem separador (`$blogpost`). Antes da luany/cli 1.6, todos usavam `blogposts`.
 
+Alguns nomes são recusados porque o código gerado não funcionaria: palavras do PHP (`Class`, `List`, `Match`) e nomes que esse código já usa (`Request`, `Model`). Escolha um mais específico, como `CustomerRequest`.
+
 ## Campos
 
 Os campos escrevem-se como `name:type`. Os nomes têm de estar em `snake_case` (letras minúsculas, dígitos e `_`); `id`, `created_at` e `updated_at` são reservados, porque todas as migrations já os definem. Nomes repetidos são rejeitados.
@@ -180,14 +182,14 @@ Cada ação recebe o parâmetro de rota `$id` pelo nome. Registos inexistentes c
 ```php
 public function store(Request $request): Response
 {
-    $data = validate($request->body(), [
+    $validated = validate($request->body(), [
         'name' => ['required', 'string', 'max:255'],
         'price' => ['required', 'numeric'],
         'description' => ['nullable', 'string'],
         'category_id' => ['required', 'integer', 'exists:categories,id'],
     ], '/products/create');
 
-    Product::create($data);
+    Product::create($validated);
     flash('success', 'Product created successfully.');
 
     return redirect('/products');
@@ -208,6 +210,21 @@ Os formulários gerados leem-nos de volta: cada campo mostra o primeiro erro por
 ```
 
 Com o `luany/pt` instalado e `LUANY_SYNTAX=pt`, os mesmos formulários usam `sessao()`, `valorAnterior()` e `@se`.
+
+A listagem é paginada, com 15 linhas por página e as mais recentes primeiro, e a vista tem ligações para a página anterior e a seguinte (luany/cli 1.20):
+
+```php
+public function index(Request $request): string
+{
+    $products = Product::query()
+        ->orderByDesc('id')
+        ->paginate(15, (int) $request->query('page', 1));
+
+    return view('pages.products.index', compact('products'));
+}
+```
+
+Ver [Paginação](pagination.md).
 
 ### Rotas
 

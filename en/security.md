@@ -119,7 +119,6 @@ return redirect($target);
 Both are opt-in middleware from `luany/core`:
 
 ```php
-use Luany\Core\Middleware\CorsMiddleware;
 use Luany\Core\Middleware\RateLimitMiddleware;
 use Luany\Core\RateLimit\FileRateLimiter;
 
@@ -129,14 +128,9 @@ Route::post('/login', [AuthController::class, 'login'])
         maxAttempts: 5,
         decaySeconds: 60,
     ));
-
-Route::middleware(new CorsMiddleware(
-    allowedOrigins:   ['https://app.example.com'],
-    allowCredentials: true,
-))->group(function () {
-    Route::get('/api/me', [ApiController::class, 'me']);
-});
 ```
+
+Register `CorsMiddleware` globally, in `App\Http\Kernel`, not on a route group: browsers first send an `OPTIONS` request, which matches no route of the group (see [Middleware](middleware.md#cors)).
 
 `CorsMiddleware` refuses the unsafe combination of `['*']` with `allowCredentials: true`. Rate-limited requests receive `429` with `Retry-After`.
 

@@ -19,9 +19,11 @@ use Luany\Core\Http\Response;
 
 class PostController extends Controller
 {
-    public function index(): string
+    public function index(Request $request): string
     {
-        return view('pages.posts.index', ['posts' => Post::all()]);
+        $posts = Post::query()->orderByDesc('id')->paginate(15, (int) $request->query('page', 1));
+
+        return view('pages.posts.index', compact('posts'));
     }
 
     public function store(Request $request): Response
@@ -48,9 +50,11 @@ use Luany\Core\Http\Response;
 
 class PostController extends Controller
 {
-    public function index(): string
+    public function index(Request $request): string
     {
-        return vista('pages.posts.index', ['posts' => Post::todos()]);
+        $posts = Post::consulta()->ordenarPor('id', 'DESC')->paginar(15, (int) $request->query('page', 1));
+
+        return vista('pages.posts.index', compact('posts'));
     }
 
     public function store(Request $request): Response

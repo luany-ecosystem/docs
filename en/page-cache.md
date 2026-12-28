@@ -2,23 +2,27 @@
 
 Mark a route with `->cache()` and its page is stored the first time it is rendered, then served from the cache until the data it shows changes. There are no cache keys to manage: the framework knows what each page read from the database, and a write forgets exactly the pages it affects. Available since framework 1.17 (with core 1.5 and database 1.12).
 
+> **Warning** Use framework 1.18 or later. In 1.17, a cached page skipped the middleware of its route (API keys, rate limits), and one visitor's CSRF token could reach another. If you cannot update yet, set `PAGE_CACHE=false`.
+
 ```php
 Route::get('/products/{id}', [ProductController::class, 'show'])->cache(ttl: 3600);
 ```
 
 ## Why
 
-A page served from the cache skips the controller, the queries and the template. In the application it costs about 20 µs, or about 100 µs when the page contains a CSRF token, because the visitor's session has to be opened:
+A page served from the cache skips the controller, the queries and the template. How much that saves depends on what the page costs to render:
 
-| Page (in-process, p50) | Rendered | From the cache | |
+| Page | Rendered | From the cache | |
 |---|---:|---:|---:|
-| A listing with 3 queries, with a CSRF token in the layout | 3.0 ms | 100 µs | about 30× |
-| The same listing without the token | 2.8 ms | 20 µs | about 140× |
-| 20 rows from one query, no layout | 130 µs | 18 µs | about 6–7× |
+| A listing with 3 indexed queries | 129–216 µs | 30–46 µs | 4–5× |
+| The same with a form (its CSRF token opens the visitor's session) | 278–568 µs | 106–200 µs | about 2.7× |
+| 20 rows from one query, no layout | 66–130 µs | 30–45 µs | 2–3× |
 
-Measured with [`bin/page-cache.sh`](https://github.com/luany-ecosystem/luany-benchmarks) on a laptop: compare the ratios, not the absolute times. Projects created with skeleton 1.9 or starter 1.2 and earlier have a token in the layout (`<meta name="csrf-token">`); if your JavaScript does not read it, remove that line and pages are served without a session (see [CSRF](csrf.md#javascript-requests)).
+Those are times inside the application. Over HTTP the listing served 2.4–3.2× more requests per second in classic mode, and 1.1–1.3× more in [worker mode](worker-mode.md), where rendering it is already fast. Measured with [`bin/page-cache.sh`](https://github.com/luany-ecosystem/luany-benchmarks#page-cache) on a laptop: compare the ratios, not the absolute times.
 
-The cheaper the page is to render, the smaller the gain. Pages with several queries, relations or heavy templates gain the most.
+Pages with many or slow queries, relations or heavy templates gain the most. If one slow query is the problem, add its index first.
+
+Projects created with skeleton 1.9 or starter 1.2 and earlier have a CSRF token in the layout (`<meta name="csrf-token">`). If your JavaScript does not read it, remove that line and pages are served without a session (see [CSRF](csrf.md#javascript-requests)).
 
 ## Turning it on
 
@@ -31,9 +35,12 @@ Route::get('/menu', [MenuController::class, 'show'])->cache(ttl: 600, tags: ['me
 ```
 
 - **`ttl`** (seconds, required, at least 1) is a safety net. Pages are normally forgotten long before it, when their data changes.
+- **`vary`** keeps one page for each value of a cookie or header the page uses (see [Pages that depend on the visitor](#pages-that-depend-on-the-visitor)).
 - **`tags`** are tags of your own, for data the database cannot see (see [Data the cache cannot see](#data-the-cache-cannot-see)).
 
-The settings survive `luany route:cache` and `luany optimize`. In Portuguese ([luany/pt](portuguese.md)): `Rota::get(...)->cache(3600)` or `->cache(ttl: 600, etiquetas: ['menu'])`.
+The settings survive `luany route:cache` and `luany optimize`. In Portuguese ([luany/pt](portuguese.md)): `Rota::get(...)->cache(3600)` or `->cache(ttl: 600, etiquetas: ['menu'], variar: ['cookie:moeda'])`.
+
+Middleware runs on every request, cached or not. The cache only replaces the route's action (the controller, its queries and the template).
 
 The application's `connection` (luany/database 1.12 or later) is observed automatically. Without luany/database, pages are only forgotten by their TTL, their own tags and the commands below.
 
@@ -43,14 +50,39 @@ A page is stored only when nothing makes it personal:
 
 | Condition | Why |
 |---|---|
-| `GET` or `HEAD` | other methods change things |
+| `GET` | other methods change things; `HEAD` is answered from the stored page |
 | Status 200 | errors and redirects are not pages to share |
 | No cookie set by the response | a cookie is meant for one visitor |
 | Nothing written to the database during the request | the page is the result of an action |
 | No `Authorization` header | API clients see their own data |
 | The visitor's session holds nothing but the CSRF token | see below |
+| The action reads no cookie, header or address of the visitor, nor an attribute set by middleware that read one, except those named in `vary` | the page could depend on it |
 
-Pages vary by scheme, host, path, query string, locale (the [Localization](localization.md) rules: the `app_locale` cookie, then `Accept-Language`) and HTML vs JSON (`Accept: application/json`). `HEAD` is served from the `GET` page, without the body.
+Pages vary by scheme, host, path, query string, locale (the [Localization](localization.md) rules: the `app_locale` cookie, then `Accept-Language`) and HTML vs JSON (`Accept: application/json`).
+
+### Pages that depend on the visitor
+
+A page whose action reads `$request->cookie()`, `$request->header()` or `$request->ip()` is not stored, because the next visitor may have another value. Name the ones it depends on, and one page is kept for each value:
+
+```php
+Route::get('/prices', [PriceController::class, 'index'])
+    ->cache(ttl: 600, vary: ['cookie:currency', 'header:X-Country']);
+```
+
+The same goes for middleware. When it reads a cookie, a header or the address, and the action uses a request attribute, the page is not stored: the attribute may come from what was read. Name the attribute, or the cookie it comes from:
+
+```php
+// The middleware does $request->setAttribute('currency', $request->cookie('currency', 'EUR'));
+Route::get('/prices', [PriceController::class, 'index'])
+    ->middleware(CurrencyMiddleware::class)
+    ->cache(ttl: 600, vary: ['attribute:currency']);
+```
+
+> **Warning** Two things are not noticed, and the page is stored as if it were the same for everyone:
+> - reading `$_COOKIE` or `$_SERVER` directly;
+> - middleware that passes on what it read in another way: `config()`, a service of the container, a value shared with the views.
+>
+> Name the cookie or header in `vary`, or do not cache the page.
 
 ### Visitors with a session
 
@@ -58,7 +90,7 @@ Signed-in visitors, and visitors with flash messages, old form input, a cart or 
 
 ### CSRF tokens
 
-Pages may contain forms. While a page is being stored, `csrf_token()` and `csrf_field()` return a placeholder and touch no session. Every response, the one that stores the page and each one served from it, carries the visitor's own token in its place. A visitor without a session gets one, exactly as if the page had been rendered.
+Pages may contain forms. While a page is being stored, `csrf_token()` and `csrf_field()` return a placeholder, random for each page, and touch no session. Every response, the one that stores the page and each one served from it, carries the visitor's own token in its place. A visitor without a session gets one, exactly as if the page had been rendered.
 
 ## How pages are forgotten
 
@@ -119,7 +151,7 @@ With `APP_DEBUG=true`, pages are checked but always rendered: templates change w
 |---|---|
 | `X-Luany-Cache: miss` | the page was rendered and stored |
 | `X-Luany-Cache: hit (rendered anyway: debug mode)` | a valid stored page exists |
-| `X-Luany-Cache: bypass` with `X-Luany-Cache-Reason` | not stored, and why: `status 404`, `sets a cookie`, `session holds data`, `wrote to the database`, `authorization header`… |
+| `X-Luany-Cache: bypass` with `X-Luany-Cache-Reason` | not stored, and why: `status 404`, `sets a cookie`, `session holds data`, `wrote to the database`, `authorization header`, `reads cookie:currency`… |
 | `X-Luany-Cache-Tags` | what the page depends on, e.g. `row:products:1, table:categories` |
 
 ```bash
@@ -135,6 +167,8 @@ curl -sI http://localhost:8000/products/1 | grep -i x-luany
 | `PAGE_CACHE_MAX_MB` | `pages.max_mb` | `256` | expired pages, then the oldest, are pruned above it |
 
 In [worker mode](worker-mode.md), page bodies are also kept in memory (256 per process); whether they are still valid is always checked against the files.
+
+If the directory cannot be written, the application goes on without the cache and the error is logged once. The CLI and the web server often run as different users: both must be able to write to it.
 
 ## Several servers
 

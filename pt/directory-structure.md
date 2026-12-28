@@ -94,7 +94,7 @@ Não é criada por predefinição. Adicione ficheiros `lang/{locale}.php` quando
 
 ## `tests`
 
-Testes PHPUnit sob o namespace `Tests\`. O skeleton inclui um teste funcional que arranca o Kernel real e pede a página inicial:
+Testes PHPUnit sob o namespace `Tests\`. O exemplo do skeleton pede a página inicial através da aplicação inteira, sem servidor. Ver [Testes](testing.md).
 
 ```bash
 composer test

@@ -41,11 +41,11 @@ $db->table('orders')
 
 ## Cláusulas where
 
-`where()` recebe sempre **três** argumentos — coluna, operador, valor:
+`where()` recebe uma coluna, um operador e um valor. Com dois argumentos, o operador é `=`:
 
 ```php
 $db->table('posts')
-    ->where('published', '=', 1)
+    ->where('published', 1)
     ->where('views', '>=', 100)
     ->orWhere('featured', '=', 1)
     ->get();
@@ -74,6 +74,21 @@ $db->table('users')
         ->orWhere('role', '=', 'editor'))
     ->get();
 ```
+
+### Condições que se aplicam sempre
+
+Um `orWhere()` pode anular uma condição anterior: `where(a)->orWhere(b)` também devolve linhas sem `a`. Para uma regra que tem de valer seja o que for acrescentado depois, como o cliente atual, use `scope()` (database 1.13):
+
+```php
+// WHERE tenant_id = ? AND (status = ? OR urgent = ?)
+$db->table('orders')
+    ->scope('tenant', fn (QueryBuilder $q) => $q->where('tenant_id', '=', $tenant))
+    ->where('status', '=', 'open')
+    ->orWhere('urgent', '=', 1)
+    ->get();
+```
+
+`withoutScope('tenant')` retira-a. Os soft deletes e as relações usam o mesmo mecanismo.
 
 ### Condições em SQL bruto
 
@@ -197,7 +212,7 @@ $affected = $db->table('users')->where('id', '=', 7)->update(['name' => 'Ana Sil
 $deleted  = $db->table('sessions')->where('expires_at', '<', date('Y-m-d H:i:s'))->delete();
 ```
 
-Ambos devolvem o número de linhas afetadas. Lançam `\LogicException` numa query com joins — filtre antes com `whereIn()`.
+Ambos devolvem o número de linhas afetadas. Lançam `\LogicException` numa query com joins, `limit()`, `offset()`, `groupBy()` ou `having()` — obtenha primeiro os ids e filtre com `whereIn()`.
 
 > **Aviso** `update()` e `delete()` sem `where` afetam todas as linhas da tabela.
 

@@ -235,7 +235,7 @@ class Post extends Model
 | `Post::withTrashed(string $orderBy = '')` | `array` com todas as linhas, incluindo as eliminadas. |
 | `Post::onlyTrashed(string $orderBy = '')` | `array` apenas com as linhas eliminadas. |
 
-As linhas eliminadas são excluídas de `find()`, `all()`, `query()`, dos métodos estáticos em SQL bruto, das relações e de `whereHas()`. `withTrashed()` e `onlyTrashed()` devolvem arrays, não queries. Redefina `protected string $deletedAtColumn` para usar outra coluna.
+As linhas eliminadas são excluídas de `find()`, `all()`, `query()`, dos métodos estáticos em SQL bruto, das relações e de `whereHas()`. Os métodos estáticos `withTrashed()` e `onlyTrashed()` devolvem arrays; para filtrar ou paginar, use a query (database 1.13): `Post::query()->onlyTrashed()->where('author_id', '=', 7)->paginate(15)`. `Post::query()->…->delete()` também preenche `deleted_at`; `->forceDelete()` remove as linhas. Redefina `protected string $deletedAtColumn` para usar outra coluna.
 
 ## Casts de atributos
 

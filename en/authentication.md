@@ -53,6 +53,8 @@ public function logout(Request $request): Response
 
 On login and logout the session id is regenerated and the CSRF token replaced. An unknown email takes as long to check as a wrong password, so the response time does not reveal which emails exist. Old password hashes are upgraded automatically on login.
 
+Changing or resetting a password ends the sessions opened with the old one (framework 1.18). When users change their own password, call `auth()->login($user)` after saving, to keep them signed in. `auth()->logout()` clears the whole session.
+
 Limit login attempts with the rate limiter middleware of luany/core on the `POST /login` route.
 
 ## Protecting routes

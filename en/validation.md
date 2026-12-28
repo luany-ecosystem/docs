@@ -55,12 +55,12 @@ validate($request->body(), $rules, '/users/create');
 validar($request->body(), $rules, '/users/create');
 ```
 
-Old input never includes `password*` fields, `_token`, `csrf_token` or `_method`. Add your own keys at boot:
+Old input never includes passwords, tokens or secrets: any field whose name contains `password`, `senha`, `token`, `secret` or `api_key`, and `_method` (framework 1.18; before, only names starting with `password`). Add your own keys at boot; `*` matches a part of the name:
 
 ```php
 use Luany\Framework\Exceptions\ValidationException;
 
-ValidationException::$dontFlash[] = 'credit_card';
+ValidationException::$dontFlash[] = '*card*';
 ```
 
 ## Displaying errors
@@ -153,7 +153,8 @@ An unknown rule name throws an `InvalidArgumentException` — a typo never silen
 | `numeric` | A number or numeric string |
 | `boolean` | `true`, `false`, `1`, `0`, `"1"`, `"0"`, `"true"`, `"false"`, `"on"`, `"off"`, `"yes"`, `"no"` |
 | `array` | An array |
-| `date` | A date `strtotime()` understands |
+| `date` | A complete date that exists, such as `2026-12-28` or `2026-12-28 14:30` |
+| `date_format:{format}` | A date in exactly this format, e.g. `d/m/Y` (framework 1.18) |
 | `after:{date\|field}` | A date after the given date or another field's value |
 | `before:{date\|field}` | A date before the given date or field |
 | `after_or_equal:{date\|field}` / `before_or_equal:{date\|field}` | Inclusive versions |
@@ -208,6 +209,21 @@ Form input always arrives as strings, so add `numeric` or `integer` to compare a
 'pin'  => 'required|string|min:4',       // "1234" passes: 4 characters
 ```
 
+### Lists and nested data
+
+A dot reaches into arrays, and `*` stands for every item (framework 1.18):
+
+```php
+validate($request->body(), [
+    'address.city'  => 'required|string',
+    'items'         => 'required|array',
+    'items.*.sku'   => 'required|string',
+    'items.*.qty'   => 'required|integer|min:1',
+]);
+```
+
+Errors use the full name, such as `items.2.qty`. The validated data keeps the same shape as the input, with only the fields that have rules: an `items.0.is_admin` nobody listed is left out.
+
 ### Dates
 
 `after`, `before` and their `_or_equal` variants accept a date string or the name of another field:
@@ -220,6 +236,12 @@ Form input always arrives as strings, so add `numeric` or `integer` to compare a
 ```php pt
 'starts_at' => 'obrigatorio|data|depois:today',
 'ends_at'   => 'obrigatorio|data|depois:starts_at',
+```
+
+`date` accepts complete dates that exist: `2024-02-30`, `+1 week` and `a` fail (framework 1.18). For a fixed format use `date_format`:
+
+```php
+'birthday' => 'required|date_format:d/m/Y',
 ```
 
 ## Portuguese rule names

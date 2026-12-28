@@ -119,7 +119,6 @@ return redirect($target);
 Ambos são middleware opcional do `luany/core`:
 
 ```php
-use Luany\Core\Middleware\CorsMiddleware;
 use Luany\Core\Middleware\RateLimitMiddleware;
 use Luany\Core\RateLimit\FileRateLimiter;
 
@@ -129,14 +128,9 @@ Route::post('/login', [AuthController::class, 'login'])
         maxAttempts: 5,
         decaySeconds: 60,
     ));
-
-Route::middleware(new CorsMiddleware(
-    allowedOrigins:   ['https://app.example.com'],
-    allowCredentials: true,
-))->group(function () {
-    Route::get('/api/me', [ApiController::class, 'me']);
-});
 ```
+
+Registe o `CorsMiddleware` globalmente, em `App\Http\Kernel`, e não num grupo de rotas: os browsers enviam primeiro um pedido `OPTIONS`, que não corresponde a nenhuma rota do grupo (ver [Middleware](middleware.md#cors)).
 
 O `CorsMiddleware` recusa a combinação insegura de `['*']` com `allowCredentials: true`. Os pedidos limitados recebem `429` com `Retry-After`.
 

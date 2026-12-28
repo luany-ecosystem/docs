@@ -20,7 +20,8 @@ O Kernel cria-o com `Request::fromGlobals()`, que:
 
 - aplica o **method spoofing**: um `POST` com um campo `_method` igual a `PUT`, `PATCH` ou `DELETE` passa a usar esse método;
 - remove do caminho a pasta do front controller, para que as aplicações numa subpasta vejam `/posts` e não `/myapp/posts`;
-- descodifica **corpos JSON** quando o `Content-Type` contém `application/json`.
+- descodifica **corpos JSON** (`application/json` e os tipos terminados em `+json`); um corpo malformado recebe um **400**;
+- lê os campos de formulários `PUT`, `PATCH` e `DELETE` reais (com ficheiros, a partir do PHP 8.4).
 
 ## Método e URI
 
@@ -47,6 +48,7 @@ O Kernel cria-o com `Request::fromGlobals()`, que:
 | `only(['a', 'b'])` / `except(['c'])` | Subconjunto de `all()` |
 | `has($key)` | Chave presente e diferente de `null`, no corpo ou na query string |
 | `filled($key)` | Presente e diferente de `''` |
+| `rawBody()` | O corpo tal como foi enviado, para verificar a assinatura de um webhook (core 1.6) |
 
 ```php
 $page   = (int) $request->query('page', 1);
@@ -64,7 +66,7 @@ if ($request->filled('search')) {
 | Método | Descrição |
 | --- | --- |
 | `file($key)` | A entrada de `$_FILES` (array) ou `null` |
-| `hasFile($key)` | Existe um upload e não tem erros |
+| `hasFile($key)` | Existe um upload e não tem erros; em `photos[]`, pelo menos um |
 | `files()` | Todos os ficheiros enviados |
 
 ```php

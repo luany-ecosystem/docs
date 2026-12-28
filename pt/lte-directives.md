@@ -128,7 +128,7 @@ public function boot(Application $app): void
 
 ### `@json`
 
-Codifica um valor como JSON seguro para incorporar em HTML e em tags `<script>`:
+Codifica um valor como JSON para blocos `<script>` e atributos:
 
 ```lte
 <script>
@@ -137,7 +137,15 @@ Codifica um valor como JSON seguro para incorporar em HTML e em tags `<script>`:
 </script>
 ```
 
-As flags `JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE` são sempre aplicadas, pelo que `</script>` é emitido como `<\/script>`. As flags adicionais passadas no segundo argumento são combinadas com estas por OR. O resultado não é envolvido em aspas nem em `<pre>`.
+Num atributo entre aspas duplas, as aspas do JSON são escritas como `&quot;`, e o browser lê o JSON intacto (lte 1.5). Antes do lte 1.5, use aí aspas simples: `data-user='@json($user)'`.
+
+```lte
+<div data-user="@json($user)"></div>
+```
+
+> **Nota** O LTE olha para o HTML do próprio ficheiro. Num parcial que só tenha o interior de um atributo aberto noutro ficheiro, escreva `{{ json_encode($value) }}`.
+
+As flags `JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE` são sempre aplicadas, pelo que `</script>` é emitido como `\u003C\/script\u003E`. As flags adicionais passadas no segundo argumento são combinadas com estas por OR. O UTF-8 inválido é substituído, e um valor que o JSON não consegue representar (como `NAN`) lança uma exceção.
 
 ### `@class`
 

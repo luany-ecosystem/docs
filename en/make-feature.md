@@ -37,6 +37,8 @@ The feature name is converted to StudlyCase (`product`, `Product` and `blog-post
 
 Pluralization is a small English rule set: consonant + `y` → `ies`, `s`/`sh`/`ch`/`x`/`z` → `es`, otherwise `s`. Multi-word names use `snake_case` for the table (`blog_posts`, also in the model and the validation rules) and `kebab-case` for URLs, the routes file and the views folder (`/blog-posts`, `routes/blog-posts.php`, `views/pages/blog-posts/`); view variables stay lower-cased without a separator (`$blogpost`). Before luany/cli 1.6 all of them used `blogposts`.
 
+Some names are refused because the generated code could not work: PHP words (`Class`, `List`, `Match`) and names it already uses (`Request`, `Model`). Choose a more specific one, such as `CustomerRequest`.
+
 ## Fields
 
 Fields are written as `name:type`. Names must be `snake_case` (lowercase letters, digits and `_`); `id`, `created_at` and `updated_at` are reserved because every migration already defines them. Duplicate names are rejected.
@@ -180,14 +182,14 @@ Each action receives the route parameter `$id` by name. Missing records call `ab
 ```php
 public function store(Request $request): Response
 {
-    $data = validate($request->body(), [
+    $validated = validate($request->body(), [
         'name' => ['required', 'string', 'max:255'],
         'price' => ['required', 'numeric'],
         'description' => ['nullable', 'string'],
         'category_id' => ['required', 'integer', 'exists:categories,id'],
     ], '/products/create');
 
-    Product::create($data);
+    Product::create($validated);
     flash('success', 'Product created successfully.');
 
     return redirect('/products');
@@ -208,6 +210,21 @@ The generated forms read them back: each field shows its first error under the i
 ```
 
 With `luany/pt` installed and `LUANY_SYNTAX=pt`, the same forms use `sessao()`, `valorAnterior()` and `@se`.
+
+The list is paginated, 15 rows a page and newest first, and the view links to the previous and next pages (luany/cli 1.20):
+
+```php
+public function index(Request $request): string
+{
+    $products = Product::query()
+        ->orderByDesc('id')
+        ->paginate(15, (int) $request->query('page', 1));
+
+    return view('pages.products.index', compact('products'));
+}
+```
+
+See [Pagination](pagination.md).
 
 ### Routes
 
