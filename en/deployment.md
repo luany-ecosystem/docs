@@ -130,6 +130,10 @@ Rules:
 
 `luany optimize:clear` deletes the four files, so the app reads `.env`, `config/` and `routes/` again.
 
+### Pages
+
+With luany/cli 1.19 and later, `luany optimize`, `luany migrate*`, `luany db:seed` and `luany cache:clear` forget every page stored by the [page cache](page-cache.md), so a deploy or a migration never leaves old pages behind. Behind several servers, put `PAGE_CACHE_PATH` on shared storage (see [Several servers](page-cache.md#several-servers)).
+
 ## File permissions
 
 The web server user (for example `www-data`) must be able to write to:
@@ -251,7 +255,7 @@ Set `APP_URL` to the public `https://` URL so `url()` and `route()` generate cor
 - [ ] `storage/` (and `database/` for SQLite) writable by the web server.
 - [ ] `luany migrate` run.
 - [ ] `luany cache:clear` run; OPcache enabled.
-- [ ] `luany optimize` run as the web user (or the route cache regenerated, if that is all you cache).
+- [ ] `luany optimize` run as the web user (or the route cache regenerated, if that is all you cache). It also forgets cached pages (luany/cli 1.19).
 - [ ] HTTPS enforced; trusted proxies and `secure` session cookie configured when behind a proxy.
 - [ ] `luany doctor` passes.
 - [ ] Logs in `storage/logs` monitored and rotated.
