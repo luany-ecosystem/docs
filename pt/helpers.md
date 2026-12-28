@@ -224,7 +224,7 @@ flash('success', 'Post saved.');
 
 ### `csrf_token`
 
-`csrf_token(): string` — o token CSRF da sessão.
+`csrf_token(): string` — o token CSRF da sessão. Abre a sessão, por isso use-o só nas páginas que precisam dele.
 
 ```lte
 <meta name="csrf-token" content="{{ csrf_token() }}">
