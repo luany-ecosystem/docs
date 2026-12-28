@@ -235,7 +235,7 @@ class Post extends Model
 | `Post::withTrashed(string $orderBy = '')` | `array` of all rows, including trashed. |
 | `Post::onlyTrashed(string $orderBy = '')` | `array` of trashed rows only. |
 
-Trashed rows are excluded from `find()`, `all()`, `query()`, the static raw methods, relationships and `whereHas()`. `withTrashed()` and `onlyTrashed()` return arrays, not queries. Override `protected string $deletedAtColumn` to use another column.
+Trashed rows are excluded from `find()`, `all()`, `query()`, the static raw methods, relationships and `whereHas()`. The static `withTrashed()` and `onlyTrashed()` return arrays; to filter or paginate, use the query (database 1.13): `Post::query()->onlyTrashed()->where('author_id', '=', 7)->paginate(15)`. `Post::query()->…->delete()` also sets `deleted_at`; `->forceDelete()` removes the rows. Override `protected string $deletedAtColumn` to use another column.
 
 ## Attribute casting
 

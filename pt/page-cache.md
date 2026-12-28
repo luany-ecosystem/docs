@@ -2,23 +2,27 @@
 
 Marque uma rota com `->cache()`. A página é guardada da primeira vez que é gerada e servida da cache até os dados que mostra mudarem. Não há chaves de cache para gerir: o framework sabe o que cada página leu da base de dados, e cada escrita esquece exatamente as páginas que afeta. Disponível desde o framework 1.17 (com core 1.5 e database 1.12).
 
+> **Aviso** Use o framework 1.18 ou posterior. No 1.17, uma página em cache saltava o middleware da sua rota (chaves de API, limites de pedidos), e o token CSRF de um visitante podia chegar a outro. Se ainda não pode atualizar, defina `PAGE_CACHE=false`.
+
 ```php
 Route::get('/produtos/{id}', [ProdutoController::class, 'show'])->cache(ttl: 3600);
 ```
 
 ## Porquê
 
-Uma página servida da cache não passa pelo controlador, pelas consultas nem pelo template. Na aplicação custa cerca de 20 µs, ou cerca de 100 µs quando a página tem um token CSRF, porque é preciso abrir a sessão do visitante:
+Uma página servida da cache não passa pelo controlador, pelas consultas nem pelo template. O que isso poupa depende de quanto a página custa a gerar:
 
-| Página (no processo, p50) | Gerada | Da cache | |
+| Página | Gerada | Da cache | |
 |---|---:|---:|---:|
-| Uma listagem com 3 consultas, com um token CSRF no layout | 3,0 ms | 100 µs | cerca de 30× |
-| A mesma listagem sem o token | 2,8 ms | 20 µs | cerca de 140× |
-| 20 linhas de uma consulta, sem layout | 130 µs | 18 µs | cerca de 6–7× |
+| Uma listagem com 3 consultas com índice | 129–216 µs | 30–46 µs | 4–5× |
+| A mesma com um formulário (o token CSRF abre a sessão do visitante) | 278–568 µs | 106–200 µs | cerca de 2,7× |
+| 20 linhas de uma consulta, sem layout | 66–130 µs | 30–45 µs | 2–3× |
 
-Medido com [`bin/page-cache.sh`](https://github.com/luany-ecosystem/luany-benchmarks) num portátil: compare as proporções, não os tempos absolutos. Os projetos criados com o esqueleto 1.9 ou o starter 1.2 e anteriores têm um token no layout (`<meta name="csrf-token">`); se o seu JavaScript não o lê, retire essa linha e as páginas são servidas sem sessão (ver [CSRF](csrf.md#pedidos-em-javascript)).
+São tempos dentro da aplicação. Por HTTP, a listagem serviu 2,4–3,2× mais pedidos por segundo em modo clássico, e 1,1–1,3× mais em [modo worker](worker-mode.md), onde gerá-la já é rápido. Medido com [`bin/page-cache.sh`](https://github.com/luany-ecosystem/luany-benchmarks#page-cache) num portátil: compare as proporções, não os tempos absolutos.
 
-Quanto mais barata for a página de gerar, menor é o ganho. Páginas com várias consultas, relações ou templates pesados são as que mais ganham.
+As páginas com muitas consultas, ou consultas lentas, relações ou templates pesados são as que mais ganham. Se o problema é uma única consulta lenta, crie primeiro o índice.
+
+Os projetos criados com o esqueleto 1.9 ou o starter 1.2 e anteriores têm um token CSRF no layout (`<meta name="csrf-token">`). Se o seu JavaScript não o lê, retire essa linha e as páginas são servidas sem sessão (ver [CSRF](csrf.md#pedidos-em-javascript)).
 
 ## Ativar
 
@@ -31,9 +35,12 @@ Route::get('/menu', [MenuController::class, 'show'])->cache(ttl: 600, tags: ['me
 ```
 
 - **`ttl`** (segundos, obrigatório, pelo menos 1) é uma rede de segurança. Normalmente as páginas são esquecidas muito antes, quando os seus dados mudam.
+- **`vary`** guarda uma página para cada valor de um cookie ou cabeçalho que a página use (ver [Páginas que dependem do visitante](#páginas-que-dependem-do-visitante)).
 - **`tags`** são etiquetas próprias, para dados que a base de dados não vê (ver [Dados que a cache não vê](#dados-que-a-cache-não-vê)).
 
-As definições sobrevivem a `luany route:cache` e `luany optimize`. Em português ([luany/pt](portuguese.md)): `Rota::get(...)->cache(3600)` ou `->cache(ttl: 600, etiquetas: ['menu'])`.
+As definições sobrevivem a `luany route:cache` e `luany optimize`. Em português ([luany/pt](portuguese.md)): `Rota::get(...)->cache(3600)` ou `->cache(ttl: 600, etiquetas: ['menu'], variar: ['cookie:moeda'])`.
+
+O middleware corre em todos os pedidos, com ou sem cache. A cache só substitui a ação da rota (o controlador, as suas consultas e o template).
 
 A `connection` da aplicação (luany/database 1.12 ou posterior) é observada automaticamente. Sem luany/database, as páginas só são esquecidas pelo TTL, pelas etiquetas próprias e pelos comandos abaixo.
 
@@ -43,14 +50,26 @@ Uma página só é guardada quando nada a torna pessoal:
 
 | Condição | Porquê |
 |---|---|
-| `GET` ou `HEAD` | os outros métodos alteram coisas |
+| `GET` | os outros métodos alteram coisas; o `HEAD` é respondido a partir da página guardada |
 | Estado 200 | erros e redirecionamentos não são páginas para partilhar |
 | A resposta não define nenhum cookie | um cookie destina-se a um visitante |
 | Nada foi escrito na base de dados durante o pedido | a página é o resultado de uma ação |
 | Sem cabeçalho `Authorization` | os clientes de API veem os seus próprios dados |
 | A sessão do visitante só tem o token CSRF | ver abaixo |
+| A ação não lê nenhum cookie, cabeçalho ou endereço do visitante, exceto os indicados em `vary` | a página podia depender dele |
 
-As páginas variam por esquema, host, caminho, query string, locale (as regras da [Localização](localization.md): o cookie `app_locale`, depois `Accept-Language`) e HTML ou JSON (`Accept: application/json`). O `HEAD` é servido a partir da página do `GET`, sem o corpo.
+As páginas variam por esquema, host, caminho, query string, locale (as regras da [Localização](localization.md): o cookie `app_locale`, depois `Accept-Language`) e HTML ou JSON (`Accept: application/json`).
+
+### Páginas que dependem do visitante
+
+Uma página cuja ação lê `$request->cookie()`, `$request->header()` ou `$request->ip()` não é guardada, porque o visitante seguinte pode ter outro valor. Indique aqueles de que depende, e fica guardada uma página para cada valor:
+
+```php
+Route::get('/precos', [PrecoController::class, 'index'])
+    ->cache(ttl: 600, vary: ['cookie:moeda', 'header:X-Pais']);
+```
+
+> **Nota** Só são notadas as leituras feitas através do `Request`. Uma página que leia `$_COOKIE` ou `$_SERVER` diretamente é guardada como se fosse igual para todos.
 
 ### Visitantes com sessão
 
@@ -58,7 +77,7 @@ Visitantes com sessão iniciada, ou com mensagens flash, dados antigos de formul
 
 ### Tokens CSRF
 
-As páginas podem ter formulários. Enquanto uma página está a ser guardada, `csrf_token()` e `csrf_field()` devolvem um marcador e não tocam em nenhuma sessão. Cada resposta, tanto a que guarda a página como cada uma servida a partir dela, leva no lugar do marcador o token do próprio visitante. Um visitante sem sessão recebe uma, exatamente como se a página tivesse sido gerada.
+As páginas podem ter formulários. Enquanto uma página está a ser guardada, `csrf_token()` e `csrf_field()` devolvem um marcador, aleatório em cada página, e não tocam em nenhuma sessão. Cada resposta, tanto a que guarda a página como cada uma servida a partir dela, leva no lugar do marcador o token do próprio visitante. Um visitante sem sessão recebe uma, exatamente como se a página tivesse sido gerada.
 
 ## Como as páginas são esquecidas
 
@@ -119,7 +138,7 @@ Com `APP_DEBUG=true`, as páginas são verificadas mas sempre geradas, porque os
 |---|---|
 | `X-Luany-Cache: miss` | a página foi gerada e guardada |
 | `X-Luany-Cache: hit (rendered anyway: debug mode)` | existe uma página guardada válida |
-| `X-Luany-Cache: bypass` com `X-Luany-Cache-Reason` | não foi guardada, e porquê: `status 404`, `sets a cookie`, `session holds data`, `wrote to the database`, `authorization header`… |
+| `X-Luany-Cache: bypass` com `X-Luany-Cache-Reason` | não foi guardada, e porquê: `status 404`, `sets a cookie`, `session holds data`, `wrote to the database`, `authorization header`, `reads cookie:moeda`… |
 | `X-Luany-Cache-Tags` | aquilo de que a página depende, por exemplo `row:produtos:1, table:categorias` |
 
 ```bash
@@ -135,6 +154,8 @@ curl -sI http://localhost:8000/produtos/1 | grep -i x-luany
 | `PAGE_CACHE_MAX_MB` | `pages.max_mb` | `256` | acima disto são removidas as páginas expiradas e depois as mais antigas |
 
 Em [modo worker](worker-mode.md), os corpos das páginas ficam também em memória (256 por processo); a validade é sempre confirmada nos ficheiros.
+
+Se não for possível escrever na pasta, a aplicação continua sem a cache e o erro fica registado uma vez no log. A CLI e o servidor web correm muitas vezes com utilizadores diferentes: ambos têm de poder escrever nela.
 
 ## Vários servidores
 

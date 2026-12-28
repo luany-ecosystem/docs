@@ -41,11 +41,11 @@ $db->table('orders')
 
 ## Where clauses
 
-`where()` always takes **three** arguments — column, operator, value:
+`where()` takes a column, an operator and a value. With two arguments the operator is `=`:
 
 ```php
 $db->table('posts')
-    ->where('published', '=', 1)
+    ->where('published', 1)
     ->where('views', '>=', 100)
     ->orWhere('featured', '=', 1)
     ->get();
@@ -74,6 +74,21 @@ $db->table('users')
         ->orWhere('role', '=', 'editor'))
     ->get();
 ```
+
+### Conditions that always apply
+
+`orWhere()` can undo a condition added before it: `where(a)->orWhere(b)` also returns rows without `a`. For a rule that must hold whatever is added later, such as the current customer, use `scope()` (database 1.13):
+
+```php
+// WHERE tenant_id = ? AND (status = ? OR urgent = ?)
+$db->table('orders')
+    ->scope('tenant', fn (QueryBuilder $q) => $q->where('tenant_id', '=', $tenant))
+    ->where('status', '=', 'open')
+    ->orWhere('urgent', '=', 1)
+    ->get();
+```
+
+`withoutScope('tenant')` removes it. Soft deletes and relations use the same mechanism.
 
 ### Raw conditions
 
@@ -197,7 +212,7 @@ $affected = $db->table('users')->where('id', '=', 7)->update(['name' => 'Ana Sil
 $deleted  = $db->table('sessions')->where('expires_at', '<', date('Y-m-d H:i:s'))->delete();
 ```
 
-Both return the number of affected rows. They throw `\LogicException` on a query with joins — filter with `whereIn()` instead.
+Both return the number of affected rows. They throw `\LogicException` on a query with joins, `limit()`, `offset()`, `groupBy()` or `having()` — select the ids first and filter with `whereIn()`.
 
 > **Warning** `update()` and `delete()` without a `where` affect every row of the table.
 

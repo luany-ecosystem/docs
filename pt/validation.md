@@ -55,12 +55,12 @@ validate($request->body(), $rules, '/users/create');
 validar($request->body(), $rules, '/users/create');
 ```
 
-Os dados antigos nunca incluem campos `password*`, `_token`, `csrf_token` nem `_method`. Adicione as suas próprias chaves no arranque:
+Os dados antigos nunca incluem palavras-passe, tokens nem segredos: qualquer campo cujo nome contenha `password`, `senha`, `token`, `secret` ou `api_key`, e o `_method` (framework 1.18; antes, só os nomes começados por `password`). Adicione as suas próprias chaves no arranque; `*` corresponde a uma parte do nome:
 
 ```php
 use Luany\Framework\Exceptions\ValidationException;
 
-ValidationException::$dontFlash[] = 'credit_card';
+ValidationException::$dontFlash[] = '*card*';
 ```
 
 ## Mostrar os erros
@@ -153,7 +153,8 @@ Um nome de regra desconhecido lança uma `InvalidArgumentException` — um erro 
 | `numeric` | Um número ou uma string numérica |
 | `boolean` | `true`, `false`, `1`, `0`, `"1"`, `"0"`, `"true"`, `"false"`, `"on"`, `"off"`, `"yes"`, `"no"` |
 | `array` | Um array |
-| `date` | Uma data que o `strtotime()` entenda |
+| `date` | Uma data completa que exista, como `2026-12-28` ou `2026-12-28 14:30` |
+| `date_format:{format}` | Uma data exatamente neste formato, por exemplo `d/m/Y` (framework 1.18) |
 | `after:{date\|field}` | Uma data posterior à data indicada ou ao valor de outro campo |
 | `before:{date\|field}` | Uma data anterior à data ou ao campo indicados |
 | `after_or_equal:{date\|field}` / `before_or_equal:{date\|field}` | Versões inclusivas |
@@ -208,6 +209,21 @@ Os dados de formulário chegam sempre como strings, por isso acrescente `numeric
 'pin'  => 'required|string|min:4',       // "1234" passa: 4 caracteres
 ```
 
+### Listas e dados aninhados
+
+Um ponto entra dentro dos arrays, e `*` representa cada elemento (framework 1.18):
+
+```php
+validate($request->body(), [
+    'address.city'  => 'required|string',
+    'items'         => 'required|array',
+    'items.*.sku'   => 'required|string',
+    'items.*.qty'   => 'required|integer|min:1',
+]);
+```
+
+Os erros usam o nome completo, como `items.2.qty`. Os dados validados mantêm a forma dos recebidos, só com os campos que têm regras: um `items.0.is_admin` que ninguém indicou fica de fora.
+
 ### Datas
 
 `after`, `before` e as variantes `_or_equal` aceitam uma string de data ou o nome de outro campo:
@@ -220,6 +236,12 @@ Os dados de formulário chegam sempre como strings, por isso acrescente `numeric
 ```php pt
 'starts_at' => 'obrigatorio|data|depois:today',
 'ends_at'   => 'obrigatorio|data|depois:starts_at',
+```
+
+`date` aceita datas completas que existam: `2024-02-30`, `+1 week` e `a` falham (framework 1.18). Para um formato fixo, use `date_format` (em português, `formato_data`):
+
+```php
+'birthday' => 'required|date_format:d/m/Y',
 ```
 
 ## Regras em português

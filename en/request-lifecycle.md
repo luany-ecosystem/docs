@@ -118,6 +118,8 @@ public function terminate(Request $request, Response $response): void
 }
 ```
 
+> **Note** The session is already closed when the after-response jobs run: they can read it, but what they write to it is lost. Store it before the response, or in the database.
+
 In [worker mode](worker-mode.md) the same process then calls `Kernel::reset()` and waits for the next request.
 
 ## Handling requests in tests

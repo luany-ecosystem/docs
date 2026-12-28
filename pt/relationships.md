@@ -208,7 +208,9 @@ $user->roles()->detach(2);       // devolve o número de linhas removidas
 $user->roles()->detach();        // remove todas
 
 $changes = $user->roles()->sync([1, 3]);
-// ['attached' => [3], 'detached' => [2]]
+// ['attached' => [3], 'detached' => [2], 'updated' => []]
+
+$user->roles()->sync([1 => ['level' => 'boss'], 3]);   // também atualiza as colunas de um id já associado
 
 $user->roles()->sync([4], detaching: false);   // apenas acrescenta
 ```

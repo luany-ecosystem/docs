@@ -136,7 +136,7 @@ return [
 | --- | --- | --- |
 | `save_path` | `storage/sessions` | Directory for session files |
 | `name` | PHP's `session.name` | Cookie name |
-| `lifetime` | `0` | Cookie lifetime in seconds |
+| `lifetime` | `0` | Seconds the cookie lasts. Above 0, the server also refuses a session unused for that long |
 | `path` | `'/'` | Cookie path |
 | `domain` | `''` | Cookie domain (`''` = current host only) |
 | `secure` | `null` | `true` / `false`, or `null` to enable automatically on HTTPS |

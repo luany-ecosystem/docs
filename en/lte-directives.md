@@ -128,7 +128,7 @@ public function boot(Application $app): void
 
 ### `@json`
 
-Encodes a value as JSON that is safe to embed in HTML and `<script>` tags:
+Encodes a value as JSON for `<script>` blocks and attributes:
 
 ```lte
 <script>
@@ -137,7 +137,15 @@ Encodes a value as JSON that is safe to embed in HTML and `<script>` tags:
 </script>
 ```
 
-The flags `JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE` are always applied, so `</script>` is emitted as `<\/script>`. Extra flags in the second argument are OR-ed with them. The output is not wrapped in quotes or `<pre>`.
+In a double-quoted attribute its quotes are written as `&quot;`, so the browser reads the JSON back intact (lte 1.5). Before lte 1.5, use single quotes there: `data-user='@json($user)'`.
+
+```lte
+<div data-user="@json($user)"></div>
+```
+
+> **Note** LTE looks at the HTML of the same file. In a partial that holds only the inside of an attribute opened elsewhere, write `{{ json_encode($value) }}`.
+
+The flags `JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE` are always applied, so `</script>` is emitted as `\u003C\/script\u003E`. Extra flags in the second argument are OR-ed with them. Invalid UTF-8 is replaced, and a value JSON cannot hold (such as `NAN`) throws.
 
 ### `@class`
 

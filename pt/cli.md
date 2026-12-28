@@ -141,7 +141,7 @@ Todos os geradores validam os nomes antes de escreverem o que quer que seja. Os 
 | `make:middleware Auth` | `app/Http/Middleware/AuthMiddleware.php` | `Middleware` | Sim |
 | `make:provider Mail` | `app/Providers/MailServiceProvider.php` | `ServiceProvider` | Não |
 | `make:request StoreUser` | `app/Http/Requests/StoreUserRequest.php` | `Request` | Sim |
-| `make:test UserController` | `tests/UserControllerTest.php` | `Test` | Sim |
+| `make:test Feature/Home` | `tests/Feature/HomeTest.php` ([teste HTTP](testing.md) com a framework 1.18) | `Test` | Sim |
 | `make:seeder User` | `database/seeders/UserSeeder.php` | `Seeder` | Não |
 
 Se o ficheiro de destino já existir, o gerador não lhe toca e mostra um aviso (`make:seeder`, em vez disso, termina com erro).
@@ -205,6 +205,8 @@ luany migrate:rollback --step=2
 luany db:seed --class=UserSeeder
 ```
 
+Uma opção que um comando de base de dados não conhece faz o comando parar: `luany migrate --pretend` não altera nada (luany/cli 1.20).
+
 ### Definições de ligação
 
 Os comandos de base de dados leem as mesmas definições que a aplicação, **sem a arrancar**:
@@ -219,7 +221,7 @@ Os comandos de base de dados leem as mesmas definições que a aplicação, **se
 Os valores são resolvidos por esta ordem:
 
 1. Variáveis de ambiente reais (`$_ENV`, `$_SERVER`, `getenv()`) — as definições de Docker, CI e PaaS prevalecem.
-2. O ficheiro `.env` do projeto.
+2. O ficheiro `.env` do projeto ou, se não existir, o [cifrado](configuration.md#ficheiros-de-ambiente-cifrados) (luany/cli 1.20).
 3. As predefinições acima.
 
 É a mesma precedência que a aplicação usa (o seu carregador de `.env` nunca sobrepõe variáveis existentes), pelo que a CLI comunica sempre com a mesma base de dados que a aplicação.

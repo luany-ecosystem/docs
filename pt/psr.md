@@ -50,10 +50,8 @@ O que é transportado:
 | Stream do corpo | Os pedidos JSON são descodificados quando o corpo interpretado está vazio | Sim |
 | Cookies | Cookie params | Cabeçalhos `Set-Cookie`, um por cookie |
 | Server params | Sim | — |
-| Ficheiros carregados | Campos de ficheiro único | — |
+| Ficheiros carregados | Sim, incluindo `photos[]` (core 1.6) | — |
 | Estado e versão do protocolo | — | Sim |
-
-> **Nota** Os campos de ficheiros múltiplos (`name="photos[]"`) não são convertidos em ficheiros carregados PSR-7.
 
 ## Middleware PSR-15 nas rotas
 
@@ -72,7 +70,7 @@ Route::middleware(\Middlewares\ResponseTime::class)->group(function () {
 
 Os nomes de classe são construídos através do container, pelo que as dependências do construtor são injetadas. As alterações que o middleware PSR-15 faz aos cabeçalhos, à query, ao corpo interpretado, aos cookies e aos server params do pedido chegam ao middleware seguinte e ao controller; a sua resposta regressa como uma `Response` do Luany.
 
-> **Nota** Os *atributos* do pedido PSR-7 (`withAttribute()`) não passam para a `Request` do Luany, pelo que um middleware que comunique através de atributos (por exemplo, um middleware de autenticação que guarda um utilizador) não consegue passar esse valor ao seu controller.
+> **Nota** Os atributos definidos com `withAttribute()` chegam ao seu controller através de `$request->attribute('nome')` (core 1.6).
 
 ## Middleware PSR-15 no Kernel
 

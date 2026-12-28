@@ -20,7 +20,8 @@ The Kernel creates it with `Request::fromGlobals()`, which:
 
 - applies **method spoofing**: a `POST` with a `_method` field of `PUT`, `PATCH` or `DELETE` becomes that method;
 - strips the front controller's directory from the path, so apps in a sub-directory see `/posts`, not `/myapp/posts`;
-- decodes **JSON bodies** when `Content-Type` contains `application/json`.
+- decodes **JSON bodies** (`application/json`, and types ending in `+json`); a malformed one gets a **400**;
+- reads the fields of real `PUT`, `PATCH` and `DELETE` forms (with files, on PHP 8.4 or later).
 
 ## Method and URI
 
@@ -47,6 +48,7 @@ The Kernel creates it with `Request::fromGlobals()`, which:
 | `only(['a', 'b'])` / `except(['c'])` | Subset of `all()` |
 | `has($key)` | Key present and not `null`, in body or query |
 | `filled($key)` | Present and not `''` |
+| `rawBody()` | The body as it was sent, to check the signature of a webhook (core 1.6) |
 
 ```php
 $page   = (int) $request->query('page', 1);
@@ -64,7 +66,7 @@ if ($request->filled('search')) {
 | Method | Description |
 | --- | --- |
 | `file($key)` | The `$_FILES` entry (array) or `null` |
-| `hasFile($key)` | An upload exists and has no error |
+| `hasFile($key)` | An upload exists and has no error; for `photos[]`, at least one |
 | `files()` | All uploaded files |
 
 ```php

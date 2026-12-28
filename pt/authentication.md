@@ -53,6 +53,8 @@ public function logout(Request $request): Response
 
 No login e no logout o id da sessão é regenerado e o token CSRF substituído. Um email desconhecido demora tanto a verificar como uma palavra-passe errada, por isso o tempo de resposta não revela que emails existem. Os hashes antigos são atualizados automaticamente no login.
 
+Mudar ou repor uma palavra-passe termina as sessões abertas com a antiga (framework 1.18). Quando é o próprio utilizador a mudá-la, chame `auth()->login($user)` depois de guardar, para manter a sessão dele. `auth()->logout()` limpa a sessão inteira.
+
 Limite as tentativas de login com o middleware de rate limit do luany/core na rota `POST /login`.
 
 ## Proteger rotas
