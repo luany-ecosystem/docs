@@ -8,12 +8,15 @@ Route::get('/products/{id}', [ProductController::class, 'show'])->cache(ttl: 360
 
 ## Why
 
-A page served from the cache skips the controller, the queries and the template. In the application it costs about 15–45 µs, whatever the page:
+A page served from the cache skips the controller, the queries and the template. In the application it costs about 20 µs, or about 250 µs when the page contains a CSRF token, because the visitor's session has to be opened:
 
 | Page (in-process, p50) | Rendered | From the cache | |
 |---|---:|---:|---:|
-| A listing with 3 queries and the skeleton layout | 2.1 ms | 45 µs | about 50× |
-| 20 rows from one query, with the skeleton layout | 240 µs | 35 µs | about 7× |
+| A listing with 3 queries, with a CSRF token in the layout | 3.1 ms | 250 µs | about 12× |
+| The same listing without the token | 2.8 ms | 20 µs | about 140× |
+| 20 rows from one query, no layout | 130 µs | 18 µs | about 7× |
+
+Measured with [`bin/page-cache.sh`](https://github.com/luany-ecosystem/luany-benchmarks) on a laptop: compare the ratios, not the absolute times. The skeleton's layout has a token in its `<meta name="csrf-token">`; if your JavaScript does not read it, remove that line and the page is served without a session.
 
 The cheaper the page is to render, the smaller the gain. Pages with several queries, relations or heavy templates gain the most.
 
