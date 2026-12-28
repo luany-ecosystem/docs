@@ -8,13 +8,13 @@ Route::get('/produtos/{id}', [ProdutoController::class, 'show'])->cache(ttl: 360
 
 ## Porquê
 
-Uma página servida da cache não passa pelo controlador, pelas consultas nem pelo template. Na aplicação custa cerca de 20 µs, ou cerca de 250 µs quando a página tem um token CSRF, porque é preciso abrir a sessão do visitante:
+Uma página servida da cache não passa pelo controlador, pelas consultas nem pelo template. Na aplicação custa cerca de 20 µs, ou cerca de 100 µs quando a página tem um token CSRF, porque é preciso abrir a sessão do visitante:
 
 | Página (no processo, p50) | Gerada | Da cache | |
 |---|---:|---:|---:|
-| Uma listagem com 3 consultas, com um token CSRF no layout | 3,1 ms | 250 µs | cerca de 12× |
+| Uma listagem com 3 consultas, com um token CSRF no layout | 3,0 ms | 100 µs | cerca de 30× |
 | A mesma listagem sem o token | 2,8 ms | 20 µs | cerca de 140× |
-| 20 linhas de uma consulta, sem layout | 130 µs | 18 µs | cerca de 7× |
+| 20 linhas de uma consulta, sem layout | 130 µs | 18 µs | cerca de 6–7× |
 
 Medido com [`bin/page-cache.sh`](https://github.com/luany-ecosystem/luany-benchmarks) num portátil: compare as proporções, não os tempos absolutos. O layout do esqueleto tem um token no `<meta name="csrf-token">`; se o seu JavaScript não o lê, retire essa linha e a página é servida sem sessão.
 
