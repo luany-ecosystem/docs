@@ -40,6 +40,8 @@ public function upload(Request $request): Response
 }
 ```
 
+Um `Host` ou outro cabeçalho inválido enviado pelo cliente lança `BadRequestException`, a que o framework responde com 400 (core 1.6.1 e framework 1.18.2).
+
 O que é transportado:
 
 | Parte | Request | Response |

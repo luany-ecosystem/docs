@@ -240,6 +240,8 @@ O ficheiro de rotas é carregado automaticamente: o Kernel do framework carrega 
 | PUT / PATCH | `/products/{id}` | `update` |
 | DELETE | `/products/{id}` | `destroy` |
 
+Apagar um registo que outros ainda usam volta à lista com uma mensagem (cli 1.20.1).
+
 Os formulários HTML enviam `PUT` e `DELETE` através do campo `_method` escrito por `@method`. Consulte [Rotas](routing.md).
 
 ## Modo interativo

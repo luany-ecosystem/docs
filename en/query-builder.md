@@ -238,6 +238,16 @@ foreach ($db->table('logs')->cursor() as $row) {
 
 `chunk()` and `chunkById(int $size, callable $callback, string $column = 'id')` return `false` when the callback stopped early, `true` otherwise. A size below 1 throws.
 
+MySQL and PostgreSQL send the whole result before `cursor()` gives the first row, so a very large one still takes memory. `cursor(stream: true)` (database 1.14) reads the rows as the server sends them:
+
+```php
+foreach ($db->table('logs')->orderBy('id')->cursor(stream: true) as $row) {
+    // ...
+}
+```
+
+It opens a second connection while the loop runs, so the loop can run other queries. Inside a transaction it throws a `\LogicException`, because the second connection does not see the changes made there: use `chunkById()`. A connection made with `Connection::fromPdo()` needs a reconnector. SQLite reads row by row in both cases.
+
 ## Pagination
 
 `paginate(int $perPage = 15, int $page = 1)` returns a `PaginationResult`. See [Pagination](pagination.md).

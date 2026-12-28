@@ -362,6 +362,15 @@ User::with(['posts.comments' => fn (ModelQuery $q) => $q->where('approved', '=',
 
 > **Nota** Um `limit()` numa restrição limita toda a query agregada, não cada modelo-pai individualmente.
 
+### Colunas de chave
+
+Uma relação precisa da sua coluna de chave. O `select()` dentro de uma restrição pode omiti-la: é acrescentada. Um modelo lido sem ela lança uma `\LogicException` com o nome da coluna, em vez de parecer que não há registo relacionado (database 1.14):
+
+```php
+Post::query()->select('id', 'title')->first()->author;            // LogicException: precisa de [user_id]
+Post::query()->select('id', 'title', 'user_id')->first()->author; // User
+```
+
 ## Consultar a existência de relações
 
 Filtre os modelos-pai pelas suas linhas relacionadas (uma subquery `EXISTS` / `COUNT` correlacionada, por isso as relações de uma tabela consigo própria funcionam):
