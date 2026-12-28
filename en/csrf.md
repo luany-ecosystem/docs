@@ -37,11 +37,15 @@ Add the token to every form that does not use `GET`:
 
 ## JavaScript requests
 
-The skeleton layout publishes the token in a meta tag:
+Publish the token in a meta tag, on the pages whose JavaScript needs it:
 
 ```lte
+@push('head')
 <meta name="csrf-token" content="{{ csrf_token() }}">
+@endpush
 ```
+
+> **Note** Keep it out of the layout. `csrf_token()` opens a session, so a tag in the layout gives every visitor of every page, crawlers included, a session file and a cookie. The skeleton and the starter had it there until 1.9 and 1.2; if nothing in your project reads it, delete the line.
 
 Send it in the `X-CSRF-TOKEN` header:
 

@@ -37,11 +37,15 @@ O `@csrf` gera um input `_token` oculto. Fora do LTE, use os helpers:
 
 ## Pedidos em JavaScript
 
-O layout do skeleton publica o token numa meta tag:
+Publique o token numa meta tag, nas páginas cujo JavaScript precisa dele:
 
 ```lte
+@push('head')
 <meta name="csrf-token" content="{{ csrf_token() }}">
+@endpush
 ```
+
+> **Nota** Não a ponha no layout. `csrf_token()` abre uma sessão, por isso uma tag no layout dá a cada visitante de cada página, incluindo crawlers, um ficheiro de sessão e um cookie. O skeleton e o starter tinham-na lá até às versões 1.9 e 1.2; se nada no seu projeto a lê, apague a linha.
 
 Envie-o no cabeçalho `X-CSRF-TOKEN`:
 

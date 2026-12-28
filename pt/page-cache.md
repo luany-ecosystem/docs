@@ -16,7 +16,7 @@ Uma página servida da cache não passa pelo controlador, pelas consultas nem pe
 | A mesma listagem sem o token | 2,8 ms | 20 µs | cerca de 140× |
 | 20 linhas de uma consulta, sem layout | 130 µs | 18 µs | cerca de 6–7× |
 
-Medido com [`bin/page-cache.sh`](https://github.com/luany-ecosystem/luany-benchmarks) num portátil: compare as proporções, não os tempos absolutos. O layout do esqueleto tem um token no `<meta name="csrf-token">`; se o seu JavaScript não o lê, retire essa linha e a página é servida sem sessão.
+Medido com [`bin/page-cache.sh`](https://github.com/luany-ecosystem/luany-benchmarks) num portátil: compare as proporções, não os tempos absolutos. Os projetos criados com o esqueleto 1.9 ou o starter 1.2 e anteriores têm um token no layout (`<meta name="csrf-token">`); se o seu JavaScript não o lê, retire essa linha e as páginas são servidas sem sessão (ver [CSRF](csrf.md#pedidos-em-javascript)).
 
 Quanto mais barata for a página de gerar, menor é o ganho. Páginas com várias consultas, relações ou templates pesados são as que mais ganham.
 

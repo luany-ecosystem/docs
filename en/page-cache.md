@@ -16,7 +16,7 @@ A page served from the cache skips the controller, the queries and the template.
 | The same listing without the token | 2.8 ms | 20 µs | about 140× |
 | 20 rows from one query, no layout | 130 µs | 18 µs | about 6–7× |
 
-Measured with [`bin/page-cache.sh`](https://github.com/luany-ecosystem/luany-benchmarks) on a laptop: compare the ratios, not the absolute times. The skeleton's layout has a token in its `<meta name="csrf-token">`; if your JavaScript does not read it, remove that line and the page is served without a session.
+Measured with [`bin/page-cache.sh`](https://github.com/luany-ecosystem/luany-benchmarks) on a laptop: compare the ratios, not the absolute times. Projects created with skeleton 1.9 or starter 1.2 and earlier have a token in the layout (`<meta name="csrf-token">`); if your JavaScript does not read it, remove that line and pages are served without a session (see [CSRF](csrf.md#javascript-requests)).
 
 The cheaper the page is to render, the smaller the gain. Pages with several queries, relations or heavy templates gain the most.
 
