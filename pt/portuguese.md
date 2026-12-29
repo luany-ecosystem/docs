@@ -101,7 +101,7 @@ Os códigos das mensagens (`LUANY-MAKE-003`) são iguais em todas as línguas. O
 
 ## Comandos e geradores
 
-Todos os comandos têm um nome em português, sempre disponível: `criar:controlador`, `criar:modelo`, `criar:migracao`, `criar:vista`, `criar:requisicao`, `criar:funcionalidade`, `migrar`, `migrar:estado`, `migrar:reverter`, `migrar:recriar`, `bd:semear`, `rota:listar`, `vista:verificar`, `chave:gerar`, `cache:limpar`, `env:cifrar`, `diagnostico`, `sobre`, `atualizar`… O `luany list` mostra-os todos com `LUANY_DEV_LANGUAGE=pt`.
+Todos os comandos têm um nome em português, sempre disponível: `criar:controlador`, `criar:modelo`, `criar:migracao`, `criar:politica`, `criar:vista`, `criar:requisicao`, `criar:funcionalidade`, `migrar`, `migrar:estado`, `migrar:reverter`, `migrar:recriar`, `bd:semear`, `rota:listar`, `vista:verificar`, `chave:gerar`, `cache:limpar`, `env:cifrar`, `diagnostico`, `sobre`, `atualizar`… O `luany list` mostra-os todos com `LUANY_DEV_LANGUAGE=pt`.
 
 Com `LUANY_SYNTAX=pt` os geradores escrevem as vistas em português; com o `luany/pt` instalado escrevem também o PHP em português. Os tipos dos campos podem ser portugueses:
 
