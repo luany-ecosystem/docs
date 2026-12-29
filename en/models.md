@@ -203,6 +203,15 @@ $copy = $post->fresh();   // new instance from the database (?Post); $post untou
 $post->refresh();         // reload $post in place, dropping unsaved changes and cached relations
 ```
 
+### Adding and subtracting
+
+```php
+$post->increment('views');
+$product->decrement('stock', 2);
+```
+
+The change happens in the database, so simultaneous requests do not lose each other's changes, and the model gets the new value (database 1.15). `updated_at` changes; no events are fired and other unsaved changes stay unsaved. To refuse a value below zero, use [a condition on the query](query-builder.md#adding-and-subtracting).
+
 ## Deleting
 
 ```php
@@ -272,8 +281,29 @@ protected array $conversoes = [
 | `datetime`, `immutable_datetime` | `DateTimeImmutable` | `$dateFormat` |
 | `date`, `immutable_date` | `DateTimeImmutable` at midnight | `Y-m-d` |
 | `timestamp` | Unix `int` | `$dateFormat` |
+| `Status::class` (a backed enum) | the enum case | its value |
 
 Casts apply on property access, `getAttribute()` and `toArray()` (dates are serialised as strings), and on assignment. Date casts accept `DateTimeInterface`, Unix timestamps and strings such as `2026-11-02T10:30` from `<input type="datetime-local">`; unparseable input throws `\InvalidArgumentException`. `getRawAttribute($key)` returns the stored value.
+
+### Enum casts
+
+A backed enum can be a cast (database 1.15):
+
+```php
+enum Status: string
+{
+    case Draft = 'draft';
+    case Published = 'published';
+}
+
+protected array $casts = ['status' => Status::class];
+
+$post->status === Status::Published;
+$post->status = 'draft';                                    // the value works too
+Post::query()->where('status', '=', Status::Draft)->get();
+```
+
+Assigning a value the enum does not have throws `\InvalidArgumentException`, so validate forms first (`in:draft,published`). Reading one from the database throws `\UnexpectedValueException`. `toArray()` and JSON give the value.
 
 ### Custom casts
 

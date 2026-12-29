@@ -58,10 +58,25 @@ Comparing with `null` using `=`, `!=` or `<>` compiles to `IS NULL` / `IS NOT NU
 | `where($col, $op, $value)` / `orWhere(…)` | `col op ?` |
 | `whereIn($col, array $values)` | `col IN (?, ?)` — an empty array matches nothing |
 | `whereNotIn($col, array $values)` | `col NOT IN (…)` — an empty array matches everything |
+| `orWhereIn(…)` / `orWhereNotIn(…)` | the same, joined with `OR` (database 1.15) |
+| `whereBetween($col, [$from, $to])` / `whereNotBetween(…)` / `orWhereBetween(…)` / `orWhereNotBetween(…)` | `col BETWEEN ? AND ?` — both ends included (database 1.15) |
 | `whereNull($col)` / `whereNotNull($col)` | `col IS [NOT] NULL` |
 | `whereColumn($first, $op, $second, $boolean = 'AND')` | `first op second` (column to column) |
 | `whereNested(\Closure $cb, $boolean = 'AND')` / `orWhereNested($cb)` | `( … )` group |
 | `whereRaw($sql, array $bindings = [], $boolean = 'AND')` / `orWhereRaw($sql, $bindings)` | `(sql)` — not escaped |
+
+### Optional conditions
+
+`when()` applies a condition only when a value is present, such as a search filter (database 1.15):
+
+```php
+$products = Product::query()
+    ->when($request->query('category'), fn ($q, $category) => $q->where('category_id', '=', $category))
+    ->when($request->query('stock'), fn ($q, $stock) => $q->where('stock', '=', $stock))
+    ->paginate(15);
+```
+
+`null`, `''`, `false` and `[]` are absent. `0` and `'0'` are values, so `?stock=0` filters. A third argument is a callback for when the value is absent.
 
 ### Grouping conditions
 
@@ -215,6 +230,34 @@ $deleted  = $db->table('sessions')->where('expires_at', '<', date('Y-m-d H:i:s')
 Both return the number of affected rows. They throw `\LogicException` on a query with joins, `limit()`, `offset()`, `groupBy()` or `having()` — select the ids first and filter with `whereIn()`.
 
 > **Warning** `update()` and `delete()` without a `where` affect every row of the table.
+
+### Adding and subtracting
+
+`increment()` and `decrement()` change the number in the database, so two simultaneous requests do not lose each other's changes (database 1.15). They return the number of rows changed, so a condition can protect the stock:
+
+```php
+$sold = $db->table('products')
+    ->where('id', '=', 7)
+    ->where('stock', '>=', 2)
+    ->decrement('stock', 2) === 1; // false: not enough left
+
+$db->table('accounts')->where('id', '=', 3)->increment('balance', '10.50', ['checked' => 1]);
+```
+
+Pass amounts of money as strings: a `DECIMAL` column keeps every digit. `NULL` stays `NULL`. The third argument sets other columns in the same statement.
+
+### Row locks
+
+When a decision depends on what you read, lock the rows until the transaction ends (database 1.15):
+
+```php
+$db->getConnection()->transaction(function () use ($db) {
+    $account = $db->table('accounts')->where('id', '=', 3)->lockForUpdate()->first();
+    // nobody else changes this row, nor locks it, until the end
+});
+```
+
+`sharedLock()` stops changes but lets others take a shared lock too. Both throw a `\LogicException` outside a transaction. SQLite has no row locks: it lets one connection write at a time.
 
 ## Large result sets
 
