@@ -200,7 +200,7 @@ $t->json('meta')->padrao(Esquema::raw("'{}'"));
 | --- | --- |
 | `nullable(bool $value = true)` | Permite `NULL` (as colunas são `NOT NULL` por predefinição). |
 | `default(mixed $value)` | Valor predefinido literal: escalar, `null`, bool, backed enum ou `Stringable`. As strings são citadas pelo PDO. |
-| `useCurrent()` | `DEFAULT CURRENT_TIMESTAMP`. |
+| `useCurrent()` | `DEFAULT CURRENT_TIMESTAMP`. Numa coluna adicionada a uma tabela com linhas, estas recebem a hora atual (no SQLite, a partir da database 1.14). |
 | `unsigned()` | `UNSIGNED` em MySQL; ignorado nos restantes. |
 | `unique()` / `index()` | Índice de uma só coluna. |
 | `primary()` | Faz parte da chave primária. |

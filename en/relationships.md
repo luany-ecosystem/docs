@@ -362,6 +362,15 @@ User::with(['posts.comments' => fn (ModelQuery $q) => $q->where('approved', '=',
 
 > **Note** A `limit()` in a constraint limits the whole batched query, not each parent.
 
+### Key columns
+
+A relation needs its key column. `select()` inside a constraint may leave it out: it is added. A model read without it throws a `\LogicException` that names the column, instead of looking as if it had no related record (database 1.14):
+
+```php
+Post::query()->select('id', 'title')->first()->author;            // LogicException: needs [user_id]
+Post::query()->select('id', 'title', 'user_id')->first()->author; // User
+```
+
 ## Querying relationship existence
 
 Filter parents by their related rows (a correlated `EXISTS` / `COUNT` subquery, so self-referencing relations work):

@@ -40,6 +40,8 @@ public function upload(Request $request): Response
 }
 ```
 
+An invalid `Host` or another header sent by the client throws `BadRequestException`, which the framework answers with 400 (core 1.6.1 and framework 1.18.2).
+
 What is carried across:
 
 | Part | Request | Response |

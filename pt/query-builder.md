@@ -238,6 +238,16 @@ foreach ($db->table('logs')->cursor() as $row) {
 
 `chunk()` e `chunkById(int $size, callable $callback, string $column = 'id')` devolvem `false` quando o callback parou mais cedo e `true` caso contrário. Um tamanho inferior a 1 lança uma exceção.
 
+O MySQL e o PostgreSQL enviam o resultado inteiro antes de `cursor()` dar a primeira linha, por isso um resultado muito grande continua a ocupar memória. `cursor(stream: true)` (database 1.14) lê as linhas à medida que o servidor as envia:
+
+```php
+foreach ($db->table('logs')->orderBy('id')->cursor(stream: true) as $row) {
+    // ...
+}
+```
+
+Abre uma segunda ligação enquanto o ciclo corre, por isso pode fazer outras queries dentro do ciclo. Dentro de uma transação lança uma `\LogicException`, porque a segunda ligação não vê as alterações feitas ali: use `chunkById()`. Uma ligação criada com `Connection::fromPdo()` precisa de um reconnector. O SQLite lê linha a linha nos dois casos.
+
 ## Paginação
 
 `paginate(int $perPage = 15, int $page = 1)` devolve um `PaginationResult`. Ver [Paginação](pagination.md).

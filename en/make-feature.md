@@ -240,6 +240,8 @@ The routes file is loaded automatically: the framework Kernel loads `routes/http
 | PUT / PATCH | `/products/{id}` | `update` |
 | DELETE | `/products/{id}` | `destroy` |
 
+Deleting a record that others still point to goes back to the list with a message (cli 1.20.1).
+
 HTML forms send `PUT` and `DELETE` through the `_method` field written by `@method`. See [Routing](routing.md).
 
 ## Interactive mode

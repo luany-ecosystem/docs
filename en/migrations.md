@@ -200,7 +200,7 @@ $t->json('meta')->padrao(Esquema::raw("'{}'"));
 | --- | --- |
 | `nullable(bool $value = true)` | Allow `NULL` (columns are `NOT NULL` by default). |
 | `default(mixed $value)` | Literal default: scalar, `null`, bool, backed enum or `Stringable`. Strings are quoted by PDO. |
-| `useCurrent()` | `DEFAULT CURRENT_TIMESTAMP`. |
+| `useCurrent()` | `DEFAULT CURRENT_TIMESTAMP`. On a column added to a table with rows, they get the current time (on SQLite, from database 1.14). |
 | `unsigned()` | `UNSIGNED` on MySQL; ignored elsewhere. |
 | `unique()` / `index()` | Single-column index. |
 | `primary()` | Part of the primary key. |
