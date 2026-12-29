@@ -66,7 +66,7 @@ Most commands must run inside a Luany project. The CLI walks up from the current
 | `compile` | Compile the `.lphp` files ([PHP in Portuguese](lphp.md)) into `.php`; `--check` for CI |
 | `ai:context` | Write `AGENTS.md` for coding assistants — see [AI Assistants](ai.md) |
 | `key:generate` | Generate and set `APP_KEY` in `.env` |
-| `cache:clear` | Clear the compiled view cache |
+| `cache:clear` | Clear compiled views, cached pages and cached values |
 | `env:encrypt` | Encrypt `.env` into `.env.{env}.encrypted` |
 | `env:decrypt` | Decrypt an encrypted environment file |
 | `env:edit` | Edit an encrypted environment file in your editor |
@@ -283,7 +283,7 @@ luany optimize:clear
 luany cache:clear
 ```
 
-Deletes the compiled templates in `storage/cache/views` and prints how many files were removed.
+Deletes the compiled templates in `storage/cache/views`, and forgets every page of the [page cache](page-cache.md) and, from cli 1.21, every value of the [data cache](cache.md).
 
 ### env:encrypt / env:decrypt / env:edit / env:set
 

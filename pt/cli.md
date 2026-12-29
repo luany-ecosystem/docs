@@ -66,7 +66,7 @@ A maioria dos comandos tem de ser executada dentro de um projeto Luany. A CLI so
 | `compile` | Compila os ficheiros `.lphp` ([PHP em português](lphp.md)) para `.php`; `--check` para o CI |
 | `ai:context` | Escreve o `AGENTS.md` para assistentes de código — ver [IA e assistentes](ai.md) |
 | `key:generate` | Gera e define a `APP_KEY` no `.env` |
-| `cache:clear` | Limpa a cache das vistas compiladas |
+| `cache:clear` | Limpa as vistas compiladas, as páginas e os valores em cache |
 | `env:encrypt` | Cifra o `.env` em `.env.{env}.encrypted` |
 | `env:decrypt` | Decifra um ficheiro de ambiente cifrado |
 | `env:edit` | Edita um ficheiro de ambiente cifrado no seu editor |
@@ -283,7 +283,7 @@ O `optimize` (luany/cli 1.17, luany/framework 1.15) grava `env.php`, `config.php
 luany cache:clear
 ```
 
-Apaga os templates compilados em `storage/cache/views` e indica quantos ficheiros foram removidos.
+Apaga os templates compilados em `storage/cache/views`, e esquece todas as páginas da [cache de páginas](page-cache.md) e, a partir da cli 1.21, todos os valores da [cache de dados](cache.md).
 
 ### env:encrypt / env:decrypt / env:edit / env:set
 
