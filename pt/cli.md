@@ -50,6 +50,7 @@ A maioria dos comandos tem de ser executada dentro de um projeto Luany. A CLI so
 | `make:provider` | Gera um service provider |
 | `make:view` | Cria uma vista LTE (página, componente ou layout) |
 | `make:policy` | Gera as regras de autorização de um modelo (desde a CLI 1.22) |
+| `make:job` | Gera uma tarefa para a fila (desde a CLI 1.23) |
 | `make:request` | Gera uma classe de validação de form request |
 | `make:test` | Gera um teste PHPUnit |
 | `make:feature` | Gera uma funcionalidade CRUD completa |
@@ -58,6 +59,9 @@ A maioria dos comandos tem de ser executada dentro de um projeto Luany. A CLI so
 | `migrate:status` | Mostra o estado de todas as migrations |
 | `migrate:fresh` | Apaga todas as tabelas e volta a executar todas as migrations |
 | `db:seed` | Executa os seeders da base de dados |
+| `queue:table`, `queue:work`, `queue:restart` | Fila: criar as tabelas, correr as tarefas, parar os workers após um deploy — [Fila](queue.md) (desde a CLI 1.23) |
+| `queue:failed`, `queue:retry`, `queue:forget` | Fila: listar, repetir ou apagar as tarefas que falharam (desde a CLI 1.23) |
+| `schedule:run`, `schedule:work`, `schedule:list` | Tarefas agendadas: correr as de agora, correr sem cron, listar — [Agendador](scheduler.md) (desde a CLI 1.23) |
 | `route:list` | Lista todas as rotas registadas |
 | `route:cache` | Guarda a tabela de rotas em cache para produção |
 | `route:clear` | Apaga a cache de rotas |
