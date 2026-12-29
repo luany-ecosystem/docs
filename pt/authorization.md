@@ -1,6 +1,6 @@
 # Autorização
 
-A [autenticação](authentication.md) diz quem é o utilizador. A autorização diz o que ele pode fazer. Disponível a partir do framework 1.20.
+A [autenticação](authentication.md) diz quem é o utilizador. A autorização diz o que ele pode fazer. Disponível a partir do framework 1.21.
 
 ```php
 authorize('update', $post);          // responde 403 quando o utilizador não pode

@@ -1,6 +1,6 @@
 # Authorization
 
-[Authentication](authentication.md) says who the user is. Authorization says what they may do. Available since framework 1.20.
+[Authentication](authentication.md) says who the user is. Authorization says what they may do. Available since framework 1.21.
 
 ```php
 authorize('update', $post);          // answers 403 when the user may not

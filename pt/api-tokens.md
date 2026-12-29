@@ -1,6 +1,6 @@
 # Tokens de API
 
-Uma aplicação móvel ou um script não tem sessão: envia um token em cada pedido. Disponível a partir do framework 1.20.
+Uma aplicação móvel ou um script não tem sessão: envia um token em cada pedido. Disponível a partir do framework 1.21.
 
 ## Preparação
 

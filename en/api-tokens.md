@@ -1,6 +1,6 @@
 # API Tokens
 
-A mobile app or a script has no session: it sends a token with every request. Available since framework 1.20.
+A mobile app or a script has no session: it sends a token with every request. Available since framework 1.21.
 
 ## Setup
 
