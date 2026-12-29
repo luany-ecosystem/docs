@@ -256,23 +256,41 @@ Defaults are `ON DELETE RESTRICT ON UPDATE CASCADE`.
 ```php
 $this->schema($pdo)->table('posts', function (Blueprint $table) {
     $table->string('subtitle')->nullable();           // add column
+    $table->text('summary')->nullable()->change();     // change column (database 1.16)
     $table->renameColumn('body', 'content');
     $table->dropColumn(['legacy_flag', 'old_slug']);
     $table->index('published');
     $table->dropIndex('posts_status_index');          // by name …
     $table->dropUnique(['slug']);                     // … or by columns
-    $table->dropForeign(['user_id']);                 // MySQL / PostgreSQL only
+    $table->dropForeign(['user_id']);                 // on SQLite from database 1.16
 });
 ```
 
-Drops and renames run first, then additions. New `NOT NULL` columns on existing tables need a `default()`.
+Drops and renames run first, then changes and additions. New `NOT NULL` columns on existing tables need a `default()`.
+
+### Changing a column
+
+`change()` replaces the definition of an existing column: type, `NULL` and default (database 1.16).
+
+```php
+$this->schema($pdo)->table('posts', function (Blueprint $table) {
+    $table->string('title', 200)->change();
+    $table->enum('status', ['draft', 'published', 'archived'])->default('draft')->change();
+});
+```
+
+- **Repeat what you want to keep.** Without `nullable()` the column becomes `NOT NULL`; without `default()` it loses its default.
+- Indexes and foreign keys stay. Do not repeat `unique()` or `index()`: they create a new index.
+- If the rows do not fit (a `NULL` in a `NOT NULL` column, a value that is not in the `enum()`), the change fails and the column stays as it was. MySQL and PostgreSQL also refuse a text that is too long or is not a number. SQLite does not check either.
+- An auto-increment column or a primary key cannot be changed.
+
+SQLite cannot do this with `ALTER TABLE`, so the table is rebuilt: its rows, indexes, triggers and id counter are kept, and rows of other tables that reference it are not deleted. Adding or dropping a foreign key works the same way. On a large table it takes time and free disk space. Outside a migration, do not call it inside a transaction if other tables reference this one: it throws `\LogicException`.
 
 ## Limitations
 
 | Not supported | Workaround |
 | --- | --- |
-| Changing a column's type or modifiers (no `change()`) | Add a new column, copy data, drop the old one; or raw SQL. |
+| Changing an auto-increment column or a primary key | Add a new column, copy data, drop the old one; or raw SQL. |
 | Adding an auto-increment column or a primary key to an existing table | Define it in `create()`. |
-| SQLite: adding or dropping a foreign key on an existing table | Recreate the table. Both throw `\LogicException`. |
 | SQLite: `dropColumn()` / `renameColumn()` | Require SQLite 3.35 / 3.25 or newer. |
 | `morphs()` with UUID keys | Declare `{name}_type` and `{name}_id` columns yourself. |
