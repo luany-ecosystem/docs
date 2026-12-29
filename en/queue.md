@@ -24,7 +24,7 @@ QUEUE_DRIVER=database
 | `sync` (default) | Runs the job at once, where it is dispatched. No worker, no retries. |
 | `database` | Keeps the jobs in the `jobs` table until a worker runs them. SQLite, MySQL and PostgreSQL. |
 
-`APP_KEY` must be set: what is stored is signed with it. If you change the key, the jobs still waiting fail.
+`APP_KEY` must be set: what is stored is signed with it. If you change the key, the jobs still waiting fail. It is signed, not encrypted: anyone who can read the `jobs` and `failed_jobs` tables can read it, the text of queued emails included. Do not put secrets in a job.
 
 ## Writing a job
 
@@ -56,7 +56,7 @@ class SendInvoice extends Job
 }
 ```
 
-- The constructor receives what the job needs to know. A model is stored as its class and id, and read again when the job runs.
+- The constructor receives what the job needs to know. A model is stored as its class and id, and read again when the job runs. A model inside another object (a DTO, for example) is stored whole, hidden columns included, and is not read again: give the job the model itself or its id.
 - `handle()` receives services. A connection or a closure cannot be stored.
 - There is no session in a worker: `auth()->user()` is `null`. Give the job the user it needs.
 
@@ -107,6 +107,7 @@ User=www-data
 WorkingDirectory=/var/www/myapp
 ExecStart=/usr/bin/php vendor/bin/luany queue:work --max-time=3600
 Restart=always
+RestartSec=5
 TimeoutStopSec=90
 
 [Install]

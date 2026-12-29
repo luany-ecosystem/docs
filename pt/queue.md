@@ -24,7 +24,7 @@ QUEUE_DRIVER=database
 | `sync` (por omissão) | Corre a tarefa logo, onde é enviada. Sem worker nem repetições. |
 | `database` | Guarda as tarefas na tabela `jobs` até um worker as correr. SQLite, MySQL e PostgreSQL. |
 
-A `APP_KEY` tem de estar definida: o que é guardado é assinado com ela. Se mudar a chave, as tarefas que ainda esperam falham.
+A `APP_KEY` tem de estar definida: o que é guardado é assinado com ela. Se mudar a chave, as tarefas que ainda esperam falham. É assinado, não cifrado: quem puder ler as tabelas `jobs` e `failed_jobs` pode lê-lo, incluindo o texto dos emails em fila. Não ponha segredos numa tarefa.
 
 ## Escrever uma tarefa
 
@@ -56,7 +56,7 @@ class SendInvoice extends Job
 }
 ```
 
-- O construtor recebe o que a tarefa precisa de saber. Um modelo é guardado como a classe e o id, e lido de novo quando a tarefa corre.
+- O construtor recebe o que a tarefa precisa de saber. Um modelo é guardado como a classe e o id, e lido de novo quando a tarefa corre. Um modelo dentro de outro objeto (um DTO, por exemplo) é guardado inteiro, com as colunas escondidas, e não é lido de novo: dê à tarefa o próprio modelo ou o id.
 - `handle()` recebe serviços. Não é possível guardar uma ligação ou uma closure.
 - Num worker não há sessão: `auth()->user()` é `null`. Dê à tarefa o utilizador de que precisa.
 
@@ -107,6 +107,7 @@ User=www-data
 WorkingDirectory=/var/www/myapp
 ExecStart=/usr/bin/php vendor/bin/luany queue:work --max-time=3600
 Restart=always
+RestartSec=5
 TimeoutStopSec=90
 
 [Install]
