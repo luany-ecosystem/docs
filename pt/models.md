@@ -203,6 +203,15 @@ $copy = $post->fresh();   // nova instância lida da base de dados (?Post); $pos
 $post->refresh();         // recarrega $post no próprio objeto, descartando alterações por guardar e relações em cache
 ```
 
+### Somar e subtrair
+
+```php
+$post->increment('views');
+$product->decrement('stock', 2);
+```
+
+A alteração é feita na base de dados, por isso pedidos em simultâneo não perdem as alterações uns dos outros, e o modelo fica com o valor novo (database 1.15). `updated_at` muda; não são disparados eventos e as outras alterações por guardar continuam por guardar. Para recusar um valor abaixo de zero, use [uma condição na query](query-builder.md#somar-e-subtrair).
+
 ## Eliminar
 
 ```php
@@ -272,8 +281,29 @@ protected array $conversoes = [
 | `datetime`, `immutable_datetime` | `DateTimeImmutable` | `$dateFormat` |
 | `date`, `immutable_date` | `DateTimeImmutable` à meia-noite | `Y-m-d` |
 | `timestamp` | `int` Unix | `$dateFormat` |
+| `Status::class` (um enum com valores) | o caso do enum | o seu valor |
 
 Os casts aplicam-se no acesso a propriedades, em `getAttribute()` e `toArray()` (as datas são serializadas como strings), e na atribuição. Os casts de data aceitam `DateTimeInterface`, timestamps Unix e strings como `2026-11-02T10:30` vindas de `<input type="datetime-local">`; um valor que não possa ser interpretado lança `\InvalidArgumentException`. `getRawAttribute($key)` devolve o valor guardado.
+
+### Casts de enum
+
+Um enum com valores pode ser um cast (database 1.15):
+
+```php
+enum Status: string
+{
+    case Draft = 'draft';
+    case Published = 'published';
+}
+
+protected array $casts = ['status' => Status::class];
+
+$post->status === Status::Published;
+$post->status = 'draft';                                    // o valor também serve
+Post::query()->where('status', '=', Status::Draft)->get();
+```
+
+Atribuir um valor que o enum não tem lança `\InvalidArgumentException`, por isso valide primeiro os formulários (`in:draft,published`). Ler um da base de dados lança `\UnexpectedValueException`. `toArray()` e o JSON dão o valor.
 
 ### Casts próprios
 

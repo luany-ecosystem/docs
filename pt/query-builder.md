@@ -58,10 +58,25 @@ Comparar com `null` usando `=`, `!=` ou `<>` compila para `IS NULL` / `IS NOT NU
 | `where($col, $op, $value)` / `orWhere(…)` | `col op ?` |
 | `whereIn($col, array $values)` | `col IN (?, ?)` — um array vazio não corresponde a nada |
 | `whereNotIn($col, array $values)` | `col NOT IN (…)` — um array vazio corresponde a tudo |
+| `orWhereIn(…)` / `orWhereNotIn(…)` | o mesmo, ligado com `OR` (database 1.15) |
+| `whereBetween($col, [$from, $to])` / `whereNotBetween(…)` / `orWhereBetween(…)` / `orWhereNotBetween(…)` | `col BETWEEN ? AND ?` — inclui os dois extremos (database 1.15) |
 | `whereNull($col)` / `whereNotNull($col)` | `col IS [NOT] NULL` |
 | `whereColumn($first, $op, $second, $boolean = 'AND')` | `first op second` (coluna com coluna) |
 | `whereNested(\Closure $cb, $boolean = 'AND')` / `orWhereNested($cb)` | grupo `( … )` |
 | `whereRaw($sql, array $bindings = [], $boolean = 'AND')` / `orWhereRaw($sql, $bindings)` | `(sql)` — sem escape |
+
+### Condições opcionais
+
+`when()` aplica uma condição só quando há um valor, como num filtro de pesquisa (database 1.15):
+
+```php
+$products = Product::query()
+    ->when($request->query('category'), fn ($q, $category) => $q->where('category_id', '=', $category))
+    ->when($request->query('stock'), fn ($q, $stock) => $q->where('stock', '=', $stock))
+    ->paginate(15);
+```
+
+`null`, `''`, `false` e `[]` contam como ausentes. `0` e `'0'` são valores, por isso `?stock=0` filtra. O terceiro argumento é um callback para quando não há valor.
 
 ### Agrupar condições
 
@@ -215,6 +230,34 @@ $deleted  = $db->table('sessions')->where('expires_at', '<', date('Y-m-d H:i:s')
 Ambos devolvem o número de linhas afetadas. Lançam `\LogicException` numa query com joins, `limit()`, `offset()`, `groupBy()` ou `having()` — obtenha primeiro os ids e filtre com `whereIn()`.
 
 > **Aviso** `update()` e `delete()` sem `where` afetam todas as linhas da tabela.
+
+### Somar e subtrair
+
+`increment()` e `decrement()` alteram o número na base de dados, por isso dois pedidos em simultâneo não perdem as alterações um do outro (database 1.15). Devolvem o número de linhas alteradas, o que permite proteger o stock com uma condição:
+
+```php
+$sold = $db->table('products')
+    ->where('id', '=', 7)
+    ->where('stock', '>=', 2)
+    ->decrement('stock', 2) === 1; // false: não há que chegue
+
+$db->table('accounts')->where('id', '=', 3)->increment('balance', '10.50', ['checked' => 1]);
+```
+
+Passe os valores em dinheiro como texto: uma coluna `DECIMAL` mantém todos os algarismos. `NULL` continua `NULL`. O terceiro argumento altera outras colunas na mesma instrução.
+
+### Bloquear linhas
+
+Quando uma decisão depende do que leu, bloqueie as linhas até ao fim da transação (database 1.15):
+
+```php
+$db->getConnection()->transaction(function () use ($db) {
+    $account = $db->table('accounts')->where('id', '=', 3)->lockForUpdate()->first();
+    // até ao fim, mais ninguém altera nem bloqueia esta linha
+});
+```
+
+`sharedLock()` impede alterações, mas deixa outros obterem também um bloqueio partilhado. Ambos lançam uma `\LogicException` fora de uma transação. O SQLite não tem bloqueio de linhas: deixa escrever uma ligação de cada vez.
 
 ## Grandes conjuntos de resultados
 
