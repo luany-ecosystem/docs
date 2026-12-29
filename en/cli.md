@@ -50,6 +50,7 @@ Most commands must run inside a Luany project. The CLI walks up from the current
 | `make:provider` | Scaffold a service provider |
 | `make:view` | Create an LTE view (page, component or layout) |
 | `make:policy` | Scaffold the authorization rules of a model (since CLI 1.22) |
+| `make:job` | Scaffold a job for the queue (since CLI 1.23) |
 | `make:request` | Scaffold a form request validation class |
 | `make:test` | Scaffold a PHPUnit test |
 | `make:feature` | Scaffold a complete CRUD feature |
@@ -58,6 +59,9 @@ Most commands must run inside a Luany project. The CLI walks up from the current
 | `migrate:status` | Show the status of all migrations |
 | `migrate:fresh` | Drop all tables and re-run all migrations |
 | `db:seed` | Run database seeders |
+| `queue:table`, `queue:work`, `queue:restart` | Queue: create the tables, run the jobs, stop the workers after a deploy — [Queue](queue.md) (since CLI 1.23) |
+| `queue:failed`, `queue:retry`, `queue:forget` | Queue: list, try again or delete the jobs that failed (since CLI 1.23) |
+| `schedule:run`, `schedule:work`, `schedule:list` | Scheduled tasks: run what is due, run without cron, list — [Scheduler](scheduler.md) (since CLI 1.23) |
 | `route:list` | List all registered routes |
 | `route:cache` | Cache the route table for production |
 | `route:clear` | Delete the route cache |
