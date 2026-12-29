@@ -136,18 +136,14 @@ Register `CorsMiddleware` globally, in `App\Http\Kernel`, not on a route group: 
 
 ## File uploads
 
-Validate uploads with the `file`, `image` and `mimes` rules and a `max` size in kilobytes (see [Validation](validation.md#file-uploads)), generate the stored file name yourself, and store files outside `public/` unless they are meant to be public:
+Validate uploads with the `file`, `image` and `mimes` rules and a `max` size in kilobytes (see [Validation](validation.md#file-uploads)), and store them with [`putUpload()`](storage.md#storing-an-upload), which chooses a safe name and keeps them outside `public/`:
 
 ```php
 $data = validate($request->body() + $request->files(), [
     'avatar' => 'required|mimes:png,jpg|max:2048',   // PNG or JPEG, up to 2 MB
 ]);
 
-$file = $data['avatar'];
-$mime = (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
-$name = bin2hex(random_bytes(16)) . ($mime === 'image/png' ? '.png' : '.jpg');
-
-move_uploaded_file($file['tmp_name'], base_path('storage/uploads/' . $name));
+$path = storage('public')->putUpload('avatars', $data['avatar']);
 ```
 
 The file rules are built to resist forged input:

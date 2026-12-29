@@ -284,8 +284,7 @@ public function update(Request $request): Response
     ]);
 
     if ($data['avatar'] !== null) {
-        $name = bin2hex(random_bytes(16));   // nunca reutilize o nome de ficheiro do cliente
-        move_uploaded_file($data['avatar']['tmp_name'], base_path('storage/uploads/' . $name));
+        $path = storage('public')->putUpload('avatars', $data['avatar']);
     }
     // ...
 }

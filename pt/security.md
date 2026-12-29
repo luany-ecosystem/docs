@@ -136,18 +136,14 @@ O `CorsMiddleware` recusa a combinação insegura de `['*']` com `allowCredentia
 
 ## Upload de ficheiros
 
-Valide os uploads com as regras `file`, `image` e `mimes` e um tamanho `max` em kilobytes (consulte [Validação](validation.md#upload-de-ficheiros)), gere por si o nome do ficheiro guardado e guarde os ficheiros fora de `public/`, a menos que se destinem a ser públicos:
+Valide os uploads com as regras `file`, `image` e `mimes` e um tamanho `max` em kilobytes (consulte [Validação](validation.md#upload-de-ficheiros)), e guarde-os com [`putUpload()`](storage.md#guardar-um-upload), que escolhe um nome seguro e os mantém fora de `public/`:
 
 ```php
 $data = validate($request->body() + $request->files(), [
     'avatar' => 'required|mimes:png,jpg|max:2048',   // PNG ou JPEG, até 2 MB
 ]);
 
-$file = $data['avatar'];
-$mime = (new \finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
-$name = bin2hex(random_bytes(16)) . ($mime === 'image/png' ? '.png' : '.jpg');
-
-move_uploaded_file($file['tmp_name'], base_path('storage/uploads/' . $name));
+$path = storage('public')->putUpload('avatars', $data['avatar']);
 ```
 
 As regras de ficheiros foram concebidas para resistir a dados forjados:
