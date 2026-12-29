@@ -62,7 +62,7 @@ if ($lock->acquire()) {
 
 ## Com a cache de páginas
 
-Uma página guardada com `->cache()` que usou um valor é esquecida quando o valor muda, e não dura mais do que ele. As duas caches nunca se contradizem.
+Uma página guardada com `->cache()` que usou um valor é esquecida quando o valor muda, e não dura mais do que ele. A exceção é o resultado de `increment()` e `decrement()`: uma página que o mostre fica com o número antigo. Leia-o com `get()` se a página o tiver de acompanhar.
 
 ## Definições
 
@@ -71,7 +71,9 @@ Uma página guardada com `->cache()` que usou um valor é esquecida quando o val
 | `CACHE_STORE` | `default` | `file` | `file`, ou `array` (em memória, para testes) |
 | `CACHE_PATH` | `data.path` | `storage/cache/data` | relativo ao projeto, ou absoluto |
 
-`luany cache:clear` esquece todos os valores (cli 1.21). Os testes que estendem [`Testing\TestCase`](testing.md) começam com a cache vazia.
+`luany cache:clear` esquece os valores em `CACHE_PATH`, ou em `storage/cache/data` (cli 1.21). Não lê `data.path` de `config/cache.php` nem conhece um armazenamento próprio: use `cache()->flush()` para esses.
+
+Os testes que estendem [`Testing\TestCase`](testing.md) começam com a cache vazia.
 
 Se não for possível escrever na pasta, o erro é registado uma vez e a cache comporta-se como vazia. `increment()` e os bloqueios lançam uma exceção, porque não têm resposta para dar.
 

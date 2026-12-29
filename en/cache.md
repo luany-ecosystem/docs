@@ -62,7 +62,7 @@ if ($lock->acquire()) {
 
 ## With the page cache
 
-A page stored with `->cache()` that used a value is forgotten when the value changes, and does not outlive it. The two caches never disagree.
+A page stored with `->cache()` that used a value is forgotten when the value changes, and does not outlive it. The exception is the result of `increment()` and `decrement()`: a page that shows it keeps the old number. Read it with `get()` if the page must follow it.
 
 ## Settings
 
@@ -71,7 +71,9 @@ A page stored with `->cache()` that used a value is forgotten when the value cha
 | `CACHE_STORE` | `default` | `file` | `file`, or `array` (in memory, for tests) |
 | `CACHE_PATH` | `data.path` | `storage/cache/data` | relative to the project, or absolute |
 
-`luany cache:clear` forgets every value (cli 1.21). Tests that extend [`Testing\TestCase`](testing.md) start with an empty cache.
+`luany cache:clear` forgets the values in `CACHE_PATH`, or in `storage/cache/data` (cli 1.21). It does not read `data.path` from `config/cache.php` nor know a store of your own: use `cache()->flush()` for those.
+
+Tests that extend [`Testing\TestCase`](testing.md) start with an empty cache.
 
 If the directory cannot be written, the error is logged once and the cache behaves as empty. `increment()` and locks throw instead, because they have no answer to give.
 
