@@ -256,23 +256,41 @@ Os valores predefinidos são `ON DELETE RESTRICT ON UPDATE CASCADE`.
 ```php
 $this->schema($pdo)->table('posts', function (Blueprint $table) {
     $table->string('subtitle')->nullable();           // acrescenta coluna
+    $table->text('summary')->nullable()->change();     // alterar coluna (database 1.16)
     $table->renameColumn('body', 'content');
     $table->dropColumn(['legacy_flag', 'old_slug']);
     $table->index('published');
     $table->dropIndex('posts_status_index');          // pelo nome …
     $table->dropUnique(['slug']);                     // … ou pelas colunas
-    $table->dropForeign(['user_id']);                 // apenas MySQL / PostgreSQL
+    $table->dropForeign(['user_id']);                 // em SQLite, a partir da database 1.16
 });
 ```
 
-As eliminações e renomeações são executadas primeiro, e depois as adições. As novas colunas `NOT NULL` em tabelas existentes precisam de um `default()`.
+As eliminações e renomeações são executadas primeiro, e depois as alterações e adições. As novas colunas `NOT NULL` em tabelas existentes precisam de um `default()`.
+
+### Alterar uma coluna
+
+`change()` substitui a definição de uma coluna existente: tipo, `NULL` e valor por omissão (database 1.16).
+
+```php
+$this->schema($pdo)->table('posts', function (Blueprint $table) {
+    $table->string('title', 200)->change();
+    $table->enum('status', ['draft', 'published', 'archived'])->default('draft')->change();
+});
+```
+
+- **Repita o que quiser manter.** Sem `nullable()` a coluna passa a `NOT NULL`; sem `default()` perde o valor por omissão.
+- Os índices e as chaves estrangeiras mantêm-se. Não repita `unique()` nem `index()`: criam um índice novo.
+- Se as linhas não couberem na alteração (um `NULL` numa coluna `NOT NULL`, um valor que não está no `enum()`), a alteração falha e a coluna fica como estava. O MySQL e o PostgreSQL também recusam um texto demasiado longo ou que não seja um número. O SQLite não verifica nenhum dos dois.
+- Uma coluna autoincrementada ou uma chave primária não pode ser alterada.
+
+O SQLite não consegue fazer isto com `ALTER TABLE`, por isso a tabela é reconstruída: mantêm-se as linhas, os índices, os triggers e o contador de ids, e as linhas de outras tabelas que a referenciam não são eliminadas. Acrescentar ou eliminar uma chave estrangeira funciona da mesma forma. Numa tabela grande demora e precisa de espaço em disco. Fora de uma migration, não o chame dentro de uma transação se outras tabelas referenciarem esta: lança `\LogicException`.
 
 ## Limitações
 
 | Não suportado | Alternativa |
 | --- | --- |
-| Alterar o tipo ou os modificadores de uma coluna (não há `change()`) | Acrescente uma nova coluna, copie os dados e elimine a antiga; ou use SQL em bruto. |
+| Alterar uma coluna autoincrementada ou uma chave primária | Acrescente uma nova coluna, copie os dados e elimine a antiga; ou use SQL em bruto. |
 | Acrescentar uma coluna autoincrementada ou uma chave primária a uma tabela existente | Defina-a em `create()`. |
-| SQLite: acrescentar ou eliminar uma chave estrangeira numa tabela existente | Recrie a tabela. Ambas as operações lançam `\LogicException`. |
 | SQLite: `dropColumn()` / `renameColumn()` | Exigem SQLite 3.35 / 3.25 ou posterior. |
 | `morphs()` com chaves UUID | Declare manualmente as colunas `{name}_type` e `{name}_id`. |
