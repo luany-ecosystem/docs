@@ -55,6 +55,7 @@
       { "slug": "security",          "title": { "en": "Security",                 "pt": "Segurança" } },
       { "slug": "deployment",        "title": { "en": "Deployment",               "pt": "Deploy" } },
       { "slug": "worker-mode",       "title": { "en": "Worker Mode",              "pt": "Modo worker" } },
+      { "slug": "storage",           "title": { "en": "File Storage",             "pt": "Armazenamento de ficheiros" } },
       { "slug": "cache",             "title": { "en": "Data Cache",               "pt": "Cache de dados" } },
       { "slug": "page-cache",        "title": { "en": "Page Cache",               "pt": "Cache de páginas" } },
       { "slug": "vscode",            "title": { "en": "VS Code Extension",        "pt": "Extensão do VS Code" } },

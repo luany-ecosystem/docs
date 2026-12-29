@@ -72,11 +72,11 @@ if ($request->filled('search')) {
 ```php
 if ($request->hasFile('avatar')) {
     $file = $request->file('avatar');
-    move_uploaded_file($file['tmp_name'], base_path('storage/avatars/' . bin2hex(random_bytes(8))));
+    $path = storage()->putUpload('avatars', $file);   // framework 1.20
 }
 ```
 
-Verifique o tipo e o tamanho de um upload com as regras `file`, `image` e `mimes` antes de o guardar — consulte [Validação](validation.md#upload-de-ficheiros).
+Verifique o tipo e o tamanho de um upload com as regras `file`, `image` e `mimes` antes de o guardar — consulte [Validação](validation.md#upload-de-ficheiros). Para saber onde fica guardado, veja [Armazenamento de ficheiros](storage.md).
 
 ## Cabeçalhos, cookies e valores do servidor
 
