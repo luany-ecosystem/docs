@@ -49,6 +49,7 @@ Most commands must run inside a Luany project. The CLI walks up from the current
 | `make:middleware` | Scaffold a middleware |
 | `make:provider` | Scaffold a service provider |
 | `make:view` | Create an LTE view (page, component or layout) |
+| `make:policy` | Scaffold the authorization rules of a model (since CLI 1.22) |
 | `make:request` | Scaffold a form request validation class |
 | `make:test` | Scaffold a PHPUnit test |
 | `make:feature` | Scaffold a complete CRUD feature |
@@ -140,6 +141,7 @@ All generators validate names before writing anything. Class names accept Studly
 | `make:model Post` | `app/Models/Post.php` (table `posts`) | — | No |
 | `make:middleware Auth` | `app/Http/Middleware/AuthMiddleware.php` | `Middleware` | Yes |
 | `make:provider Mail` | `app/Providers/MailServiceProvider.php` | `ServiceProvider` | No |
+| `make:policy Post` | `app/Policies/PostPolicy.php` | `Policy` | Yes |
 | `make:request StoreUser` | `app/Http/Requests/StoreUserRequest.php` | `Request` | Yes |
 | `make:test Feature/Home` | `tests/Feature/HomeTest.php` ([HTTP test](testing.md) with framework 1.18) | `Test` | Yes |
 | `make:seeder User` | `database/seeders/UserSeeder.php` | `Seeder` | No |

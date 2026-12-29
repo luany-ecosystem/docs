@@ -49,6 +49,7 @@ A maioria dos comandos tem de ser executada dentro de um projeto Luany. A CLI so
 | `make:middleware` | Gera um middleware |
 | `make:provider` | Gera um service provider |
 | `make:view` | Cria uma vista LTE (página, componente ou layout) |
+| `make:policy` | Gera as regras de autorização de um modelo (desde a CLI 1.22) |
 | `make:request` | Gera uma classe de validação de form request |
 | `make:test` | Gera um teste PHPUnit |
 | `make:feature` | Gera uma funcionalidade CRUD completa |
@@ -140,6 +141,7 @@ Todos os geradores validam os nomes antes de escreverem o que quer que seja. Os 
 | `make:model Post` | `app/Models/Post.php` (tabela `posts`) | — | Não |
 | `make:middleware Auth` | `app/Http/Middleware/AuthMiddleware.php` | `Middleware` | Sim |
 | `make:provider Mail` | `app/Providers/MailServiceProvider.php` | `ServiceProvider` | Não |
+| `make:policy Post` | `app/Policies/PostPolicy.php` | `Policy` | Sim |
 | `make:request StoreUser` | `app/Http/Requests/StoreUserRequest.php` | `Request` | Sim |
 | `make:test Feature/Home` | `tests/Feature/HomeTest.php` ([teste HTTP](testing.md) com a framework 1.18) | `Test` | Sim |
 | `make:seeder User` | `database/seeders/UserSeeder.php` | `Seeder` | Não |

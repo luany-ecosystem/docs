@@ -17,6 +17,8 @@
       { "slug": "csrf",            "title": { "en": "CSRF Protection",       "pt": "Proteção CSRF" } },
       { "slug": "session",         "title": { "en": "Session & Flash",       "pt": "Sessão e mensagens flash" } },
       { "slug": "authentication",  "title": { "en": "Authentication",        "pt": "Autenticação" } },
+      { "slug": "authorization",   "title": { "en": "Authorization",         "pt": "Autorização" } },
+      { "slug": "api-tokens",      "title": { "en": "API Tokens",            "pt": "Tokens de API" } },
       { "slug": "mail",            "title": { "en": "Email",                 "pt": "Email" } },
       { "slug": "errors",          "title": { "en": "Error Handling",        "pt": "Tratamento de erros" } },
       { "slug": "logging",         "title": { "en": "Logging",               "pt": "Logging" } },
