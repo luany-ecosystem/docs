@@ -12,7 +12,7 @@ O `app('mailer')` é o mesmo objeto. Também: `cc()`, `bcc()`, `replyTo()`, `fro
 
 ## Vistas
 
-`views/emails/bem-vindo.lte` é o corpo HTML. Se existir `views/emails/bem-vindo_text.lte`, é o corpo em texto simples; senão, o texto é tirado do HTML (os links ficam `texto (url)`). As variáveis são escapadas como em qualquer vista, `$assunto` (e `$subject`) tem o assunto, e as diretivas em português funcionam com `LUANY_SYNTAX=pt`.
+`views/emails/bem-vindo.lte` é o corpo HTML. Se existir `views/emails/bem-vindo_text.lte`, é o corpo em texto simples; senão, o texto é tirado do HTML (os links ficam `texto (url)`). As variáveis são escapadas como em qualquer vista e `$subject` tem o assunto.
 
 ```lte
 <h1>Olá {{ $nome }}</h1>

@@ -67,8 +67,6 @@ O Handler do skeleton apresenta as suas próprias vistas:
 | 5xx | `views/errors/500.lte` (a página de debug quando `APP_DEBUG=true`) |
 | Outros 4xx | Recorre ao handler base |
 
-O [starter em português](portuguese.md#começar-um-projeto) tem uma só vista para todos os erros, `views/errors/erro.lte`, com os textos em `lang/`. O seu middleware `PaginasDeErro` mostra também nessa vista um formulário expirado (419) e demasiados pedidos (429).
-
 Edite essas vistas à vontade — estendem o layout principal. Para adicionar páginas para outros status, procure a vista pelo código de status:
 
 ```php

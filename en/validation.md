@@ -21,23 +21,6 @@ public function store(Request $request): Response
 }
 ```
 
-```php pt
-public function store(Request $request): Response
-{
-    $data = validar($request->body(), [
-        'name'     => 'obrigatorio|texto|min:2|max:255',
-        'email'    => 'obrigatorio|email|unico:users,email',
-        'password' => 'obrigatorio|texto|min:8|confirmado',
-        'role'     => 'obrigatorio|em:admin,editor,viewer',
-        'active'   => 'booleano',
-    ]);
-
-    User::criar($data);   // only the validated fields
-
-    return redirecionar('/users');
-}
-```
-
 On success, `validate()` returns **only the fields that have rules**. On failure it throws a `ValidationException`, which the Kernel turns into a response:
 
 | Request | Response |
@@ -49,10 +32,6 @@ The redirect goes to the third argument when given, otherwise to the `Referer` *
 
 ```php
 validate($request->body(), $rules, '/users/create');
-```
-
-```php pt
-validar($request->body(), $rules, '/users/create');
 ```
 
 Old input never includes passwords, tokens or secrets: any field whose name contains `password`, `senha`, `token`, `secret` or `api_key`, and `_method` (framework 1.18; before, only names starting with `password`). Add your own keys at boot; `*` matches a part of the name:
@@ -76,19 +55,6 @@ After the redirect, errors are in the session under `errors` (an array of messag
     @if(!empty($errors['email']))
         <p class="error">{{ $errors['email'][0] }}</p>
     @endif
-    <button>Save</button>
-</form>
-```
-
-```lte pt
-@php($errors = sessao('errors', []))
-
-<form method="POST" action="/users">
-    @csrf
-    <input name="email" value="{{ valorAnterior('email') }}">
-    @se(!empty($errors['email']))
-        <p class="error">{{ $errors['email'][0] }}</p>
-    @fimse
     <button>Save</button>
 </form>
 ```
@@ -233,42 +199,11 @@ Errors use the full name, such as `items.2.qty`. The validated data keeps the sa
 'ends_at'   => 'required|date|after:starts_at',
 ```
 
-```php pt
-'starts_at' => 'obrigatorio|data|depois:today',
-'ends_at'   => 'obrigatorio|data|depois:starts_at',
-```
-
 `date` accepts complete dates that exist: `2024-02-30`, `+1 week` and `a` fail (framework 1.18). For a fixed format use `date_format`:
 
 ```php
 'birthday' => 'required|date_format:d/m/Y',
 ```
-
-## Portuguese rule names
-
-Every rule also has a Portuguese name, accepted in any project (no package needed). Both languages can be mixed:
-
-```php
-validate($request->body(), [
-    'nome'  => 'obrigatorio|texto|max:120',
-    'idade' => 'required|inteiro|entre:18,99',
-]);
-```
-
-| English | Portuguese | English | Portuguese |
-|---|---|---|---|
-| `required` | `obrigatorio` | `in` / `not_in` | `em` / `nao_em` |
-| `nullable` | `opcional` | `between` | `entre` |
-| `sometimes` | `quando_presente` | `digits` | `digitos` |
-| `string` | `texto` | `confirmed` | `confirmado` |
-| `integer` / `numeric` | `inteiro` / `numerico` | `same` / `different` | `igual` / `diferente` |
-| `boolean` | `booleano` | `unique` / `exists` | `unico` / `existe` |
-| `array` | `lista` | `file` | `ficheiro` (or `arquivo`) |
-| `date` | `data` | `image` | `imagem` |
-| `after` / `before` | `depois` / `antes` | `mimes` | `tipos` |
-| `after_or_equal` / `before_or_equal` | `depois_ou_igual` / `antes_ou_igual` | `not_regex` | `nao_regex` |
-
-`email`, `url`, `min`, `max` and `regex` are the same in both languages. A rule you register with `Validator::extend()` under one of these names keeps its meaning. See [Programming in Portuguese](portuguese.md).
 
 ## File uploads
 
@@ -322,23 +257,11 @@ The verifier is static: it applies to every validation in the process until it i
 'user_id'  => 'required|integer|exists:users,id',
 ```
 
-```php pt
-'email'    => 'obrigatorio|email|unico:users',            // column = field name
-'username' => 'obrigatorio|unico:users,login',            // column "login"
-'tags'     => 'lista|existe:tags,id',                     // every element must exist
-'user_id'  => 'obrigatorio|inteiro|existe:users,id',
-```
-
 When **updating** a record, ignore its own row with the third parameter (and a fourth for a primary key other than `id`):
 
 ```php
 'email' => 'required|email|unique:users,email,' . $user->id,
 'code'  => 'required|unique:products,code,' . $product->uuid . ',uuid',
-```
-
-```php pt
-'email' => 'obrigatorio|email|unico:users,email,' . $user->id,
-'code'  => 'obrigatorio|unico:products,code,' . $product->uuid . ',uuid',
 ```
 
 The rules need a database connection. The Kernel wires them automatically to the container's `db` binding (a `PDO`), `connection` (an object with `getPdo()`) or `PDO::class` — the skeleton's `DatabaseServiceProvider` binds both `db` and `connection`. The connection is opened only when a rule runs.

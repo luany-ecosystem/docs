@@ -102,23 +102,6 @@ An `email` field gets a unique index and a `unique` rule. In `update()` the rule
 
 The `unique` and `exists` rules query the database through the presence verifier the framework configures from the `db` binding — see [Validation](validation.md).
 
-## In Portuguese
-
-In a project with `LUANY_SYNTAX=pt` and luany/pt, the same command writes Portuguese code, views and addresses:
-
-```bash
-luany criar:funcionalidade Livro titulo:texto preco:decimal 'resumo:texto_longo?'
-```
-
-| Address | Action | View |
-|---|---|---|
-| `/livros` | `index` | `views/pages/livros/lista.lte` |
-| `/livros/{id}` | `show` | `views/pages/livros/ver.lte` |
-| `/livros/criar` | `create` | `views/pages/livros/criar.lte` |
-| `/livros/{id}/editar` | `edit` | `views/pages/livros/editar.lte` |
-
-The controller is `LivroControlador`. The Portuguese addresses need luany/pt 1.4 and the CLI 1.25; features that already exist do not change. See [Programming in Portuguese](portuguese.md#commands-and-generators).
-
 ## Generated files
 
 | File | Contents |
@@ -225,8 +208,6 @@ The generated forms read them back: each field shows its first error under the i
     <p class="form-error">{{ $errors['title'][0] }}</p>
 @endif
 ```
-
-With `luany/pt` installed and `LUANY_SYNTAX=pt`, the same forms use `sessao()`, `valorAnterior()` and `@se`.
 
 The list is paginated, 15 rows a page and newest first, and the view links to the previous and next pages (luany/cli 1.20):
 

@@ -6,15 +6,11 @@ Enviar um email ou reduzir uma imagem demora. Uma fila faz esse trabalho fora do
 dispatch(new SendInvoice($invoice));
 ```
 
-```php pt
-despachar(new SendInvoice($invoice));
-```
-
 ## Preparação
 
 ```bash
-luany fila:tabela     # cria a migração das tabelas
-luany migrar
+luany queue:table    # cria a migração das tabelas
+luany migrate
 ```
 
 No `.env`:
@@ -32,7 +28,7 @@ A `APP_KEY` tem de estar definida: o que é guardado é assinado com ela. Se mud
 
 ## Escrever uma tarefa
 
-`luany criar:tarefa SendInvoice` cria a classe:
+`luany make:job SendInvoice` cria a classe:
 
 ```php
 namespace App\Jobs;
@@ -60,31 +56,6 @@ class SendInvoice extends Job
 }
 ```
 
-```php pt
-namespace App\Jobs;
-
-use App\Models\Invoice;
-use Luany\Pt\Tarefa;
-
-class SendInvoice extends Tarefa
-{
-    public int $tries = 5;      // tentativas
-    public int $timeout = 30;   // segundos
-
-    public function __construct(private Invoice $invoice) {}
-
-    public function executar(): void
-    {
-        correio($this->invoice->email)->assunto('A sua fatura')->enviar('emails.invoice', ['invoice' => $this->invoice]);
-    }
-
-    public function falhou(\Throwable $erro): void
-    {
-        // já não será repetida
-    }
-}
-```
-
 - O construtor recebe o que a tarefa precisa de saber. Um modelo é guardado como a classe e o id, e lido de novo quando a tarefa corre. Um modelo dentro de outro objeto (um DTO, por exemplo) é guardado inteiro, com as colunas escondidas, e não é lido de novo: dê à tarefa o próprio modelo ou o id.
 - `handle()` recebe serviços. Não é possível guardar uma ligação ou uma closure.
 - Num worker não há sessão: `auth()->user()` é `null`. Dê à tarefa o utilizador de que precisa.
@@ -99,12 +70,6 @@ dispatch(new SendInvoice($invoice), delay: 600);       // daqui a 10 minutos
 dispatch(new SendInvoice($invoice), queue: 'emails');  // outra fila
 ```
 
-```php pt
-despachar(new SendInvoice($invoice));
-despachar(new SendInvoice($invoice), espera: 600);
-despachar(new SendInvoice($invoice), fila: 'emails');
-```
-
 Uma tarefa enviada dentro de uma [transação](database.md#transações) só existe se a transação for confirmada.
 
 Para enviar um email não precisa de uma classe:
@@ -113,15 +78,11 @@ Para enviar um email não precisa de uma classe:
 app('mailer')->to($user->email)->subject('Bem-vindo')->queue('emails.welcome', ['name' => $user->name]);
 ```
 
-```php pt
-correio($user->email)->assunto('Bem-vindo')->porNaFila('emails.welcome', ['name' => $user->name]);
-```
-
 ## Correr o worker
 
 ```bash
-luany fila:trabalhar
-luany fila:trabalhar --queue=high,default    # "high" primeiro
+luany queue:work
+luany queue:work --queue=high,default    # "high" primeiro
 ```
 
 | Opção | |
@@ -153,7 +114,7 @@ TimeoutStopSec=90
 WantedBy=multi-user.target
 ```
 
-Um worker mantém o código com que arrancou. Depois de cada deploy corra `luany fila:reiniciar`: cada worker acaba a sua tarefa e para, e o systemd arranca-o com o código novo. Os workers sabem-no através da [cache](cache.md), por isso têm de a partilhar com o comando.
+Um worker mantém o código com que arrancou. Depois de cada deploy corra `luany queue:restart`: cada worker acaba a sua tarefa e para, e o systemd arranca-o com o código novo. Os workers sabem-no através da [cache](cache.md), por isso têm de a partilhar com o comando.
 
 Num alojamento onde nada pode ficar a correr, deixe o cron fazê-lo a cada minuto: `luany queue:work --stop-when-empty --max-time=55`.
 
@@ -162,9 +123,9 @@ Num alojamento onde nada pode ficar a correr, deixe o cron fazê-lo a cada minut
 É repetida ao fim de 10 segundos, 1 minuto, 6 minutos, e assim por diante, até 1 hora. Mude isso com `backoff(int $attempt): int` na tarefa. Depois da última tentativa vai para a tabela `failed_jobs`, e `failed()` é chamado. Todos os erros ficam também no log.
 
 ```bash
-luany fila:falhadas          # listar
-luany fila:repetir <id>      # ou: todos
-luany fila:esquecer <id>     # ou: todos
+luany queue:failed          # listar
+luany queue:retry <id>      # ou: all
+luany queue:forget <id>     # ou: all
 ```
 
 ## Nos testes

@@ -117,13 +117,6 @@ return [
     'fallback_locale'   => 'en',
     // Lista separada por vírgulas em APP_SUPPORTED_LOCALES; sem ela, [locale, fallback_locale].
     'supported_locales' => env('APP_SUPPORTED_LOCALES'),
-
-    // Sintaxe dos templates: 'pt' junta os nomes portugueses das diretivas
-    // (@se, @paracada, @secao…) aos ingleses nas vistas .lte.
-    'syntax' => env('LUANY_SYNTAX', 'en'),
-
-    // Língua das mensagens para quem desenvolve (CLI, diagnósticos): 'en' ou 'pt'.
-    'dev_language' => env('LUANY_DEV_LANGUAGE', 'en'),
 ];
 ```
 
@@ -136,8 +129,6 @@ return [
 | `app.asset_url` | Base do `asset()` (recorre a `ASSET_URL`; vazio = relativo à raiz) |
 | `app.timezone` | `date_default_timezone_set()` no arranque (nomes inválidos são ignorados) |
 | `app.locale`, `app.fallback_locale`, `app.supported_locales` | O [tradutor](localization.md) |
-| `app.syntax` | Nomes portugueses das diretivas nas vistas — ver [LTE em português](lte-portuguese.md) |
-| `app.dev_language` | Língua das mensagens da CLI e dos diagnósticos — ver [Luany em português](portuguese.md) |
 
 O framework lê também estes ficheiros opcionais, quando existem:
 

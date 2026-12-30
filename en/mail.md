@@ -12,7 +12,7 @@ mailer()->to($user->email, $user->name)
 
 ## Views
 
-`views/emails/welcome.lte` is the HTML body. If `views/emails/welcome_text.lte` exists it is the plain-text body; otherwise the text is taken from the HTML (links become `text (url)`). Variables are escaped as in any view, `$subject` holds the subject, and the Portuguese directives work when `LUANY_SYNTAX=pt`.
+`views/emails/welcome.lte` is the HTML body. If `views/emails/welcome_text.lte` exists it is the plain-text body; otherwise the text is taken from the HTML (links become `text (url)`). Variables are escaped as in any view and `$subject` holds the subject.
 
 ```lte
 <h1>Hello {{ $name }}</h1>

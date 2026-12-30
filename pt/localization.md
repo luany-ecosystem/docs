@@ -33,24 +33,12 @@ __('welcome.title', ['name' => 'Ana']);             // 'Welcome, Ana!'
 __('footer.copyright', ['year' => date('Y'), 'name' => 'Luany']);
 ```
 
-```php pt
-traduzir('nav.home');                                     // 'Início'
-traduzir('welcome.title', ['name' => 'Ana']);             // 'Bem-vindo, Ana!'
-traduzir('footer.copyright', ['year' => date('Y'), 'name' => 'Luany']);
-```
-
 Nas vistas LTE:
 
 ```lte
 <html lang="{{ locale() }}">
 ...
 <a href="{{ route('home') }}">{{ __('nav.home') }}</a>
-```
-
-```lte pt
-<html lang="{{ locale() }}">
-...
-<a href="{{ rota('home') }}">{{ traduzir('nav.home') }}</a>
 ```
 
 Ordem de pesquisa: o idioma ativo, depois o idioma de recurso (fallback) e, por fim, a **própria chave** — uma tradução em falta mostra `nav.home` em vez de um texto vazio. Os placeholders escrevem-se `:name` no texto e são passados sem os dois pontos.
@@ -120,39 +108,19 @@ Route::get('/locale/{locale}', function (Request $request, string $locale) {
 })->name('locale');
 ```
 
-```php pt
-use Luany\Core\Http\Request;
-use Luany\Framework\Support\Url;
-use Luany\Pt\Rota;
-
-Rota::get('/locale/{locale}', function (Request $request, string $locale) {
-    if (!app('translator')->isSupported($locale)) {
-        abortar(404);
-    }
-
-    $back = Url::sameHostOrFallback($request->header('Referer'), $request->header('Host'));
-
-    return redirecionar($back)->cookie('app_locale', $locale, time() + 60 * 60 * 24 * 365, secure: $request->isSecure());
-})->nome('locale');
-```
-
 ```lte
 <a href="{{ route('locale', ['locale' => 'pt']) }}">Português</a>
-```
-
-```lte pt
-<a href="{{ rota('locale', ['locale' => 'pt']) }}">Português</a>
 ```
 
 ## Locales regionais
 
 Um locale regional recorre à sua língua e depois ao locale de recurso: com `APP_LOCALE=pt_AO`, uma chave é procurada em `lang/pt_AO.php`, depois em `lang/pt.php` e depois em `lang/en.php`. Ponha no ficheiro regional só o que muda.
 
-As mensagens de validação seguem a mesma cadeia. O framework traz-nas em português (`pt`, com o `pt_BR` a trocar "ficheiro" por "arquivo"); qualquer linha pode ser sobreposta no seu `lang/{locale}.php` com a mesma chave, por exemplo `'validation.required' => 'Preencha :field.'`.
+As mensagens de validação seguem a mesma cadeia. Ficam em inglês até o `lang/{locale}.php` ter uma linha para elas. A tabela completa em português está [no fim desta página](#mensagens-em-português), pronta a copiar.
 
 ## Textos dos erros
 
-Os textos das páginas de erro do próprio framework também são traduzidos (framework 1.23). O português vem com o framework. Acrescente ou mude qualquer um em `lang/{locale}.php`:
+Os textos das páginas de erro do próprio framework também podem ser traduzidos. Acrescente qualquer um em `lang/{locale}.php`:
 
 ```php
 // lang/fr.php
@@ -169,25 +137,20 @@ Chaves: `http.400`, `http.401`, `http.403`, `http.404`, `http.405`, `http.422`, 
 O `format_date()` escreve uma data no locale atual:
 
 ```lte
-{{ format_date($post->created_at) }}            {{-- 23/11/2026 --}}
-{{ format_date($post->created_at, 'long') }}    {{-- 23 de novembro de 2026 --}}
+{{ format_date($post->created_at) }}            {{-- 2026-11-23 --}}
+{{ format_date($post->created_at, 'long') }}    {{-- November 23, 2026 --}}
 ```
 
-```lte pt
-{{ data($post->created_at) }}            {{-- 23/11/2026 --}}
-{{ data($post->created_at, 'long') }}    {{-- 23 de novembro de 2026 --}}
-```
+| Estilo | Inglês |
+|---|---|
+| `short` (omissão) | `2026-11-23` |
+| `medium` | `Nov 23, 2026` |
+| `long` | `November 23, 2026` |
+| `full` | `Monday, November 23, 2026` |
+| `time` | `14:05` |
+| `datetime` | `2026-11-23 14:05` |
 
-| Estilo | Português | Inglês |
-|---|---|---|
-| `short` (omissão) | `23/11/2026` | `2026-11-23` |
-| `medium` | `23 nov 2026` | `Nov 23, 2026` |
-| `long` | `23 de novembro de 2026` | `November 23, 2026` |
-| `full` | `segunda-feira, 23 de novembro de 2026` | `Monday, November 23, 2026` |
-| `time` | `14:05` | `14:05` |
-| `datetime` | `23/11/2026 14:05` | `2026-11-23 14:05` |
-
-As datas são mostradas no fuso da aplicação (`APP_TIMEZONE`). O português e o inglês não precisam da extensão intl; os outros locales usam-na quando está instalada.
+O inglês vem com o framework. Os outros locales usam a extensão `intl`, que escreve cada estilo como nessa língua; sem ela, as datas ficam em inglês. As datas são mostradas no fuso da aplicação (`APP_TIMEZONE`).
 
 ## Servidores de longa duração
 
@@ -211,3 +174,66 @@ app('translator')->setLocale('pt');
 ```
 
 Cada ficheiro de idioma é carregado uma única vez, na primeira utilização. O tradutor não trata a pluralização — use chaves separadas, como `cart.item` e `cart.items`.
+
+## Mensagens em português
+
+Copie para `lang/pt.php`, ponha `APP_LOCALE=pt` no `.env` e mude o que quiser:
+
+```php
+<?php
+
+return [
+    'validation.invalid'         => 'O campo :field é inválido.',
+    'validation.required'        => 'O campo :field é obrigatório.',
+    'validation.string'          => 'O campo :field tem de ser texto.',
+    'validation.email'           => 'O campo :field tem de ser um email válido.',
+    'validation.numeric'         => 'O campo :field tem de ser um número.',
+    'validation.integer'         => 'O campo :field tem de ser um número inteiro.',
+    'validation.boolean'         => 'O campo :field tem de ser verdadeiro ou falso.',
+    'validation.array'           => 'O campo :field tem de ser uma lista.',
+    'validation.date'            => 'O campo :field tem de ser uma data válida.',
+    'validation.after'           => 'O campo :field tem de ser uma data depois de :date.',
+    'validation.before'          => 'O campo :field tem de ser uma data antes de :date.',
+    'validation.date_format'     => 'O campo :field tem de ser uma data no formato :format.',
+    'validation.after_or_equal'  => 'O campo :field tem de ser uma data igual ou posterior a :date.',
+    'validation.before_or_equal' => 'O campo :field tem de ser uma data igual ou anterior a :date.',
+    'validation.min.numeric'     => 'O campo :field tem de ser pelo menos :min.',
+    'validation.min.string'      => 'O campo :field tem de ter pelo menos :min caracteres.',
+    'validation.min.array'       => 'O campo :field tem de ter pelo menos :min itens.',
+    'validation.min.file'        => 'O campo :field tem de ter pelo menos :min kilobytes.',
+    'validation.max.numeric'     => 'O campo :field não pode ser maior do que :max.',
+    'validation.max.string'      => 'O campo :field não pode ter mais de :max caracteres.',
+    'validation.max.array'       => 'O campo :field não pode ter mais de :max itens.',
+    'validation.max.file'        => 'O campo :field não pode ter mais de :max kilobytes.',
+    'validation.between.numeric' => 'O campo :field tem de estar entre :min e :max.',
+    'validation.between.string'  => 'O campo :field tem de ter entre :min e :max caracteres.',
+    'validation.between.array'   => 'O campo :field tem de ter entre :min e :max itens.',
+    'validation.between.file'    => 'O campo :field tem de ter entre :min e :max kilobytes.',
+    'validation.digits'          => 'O campo :field tem de ter :digits dígitos.',
+    'validation.in'              => 'O campo :field tem de ser um de: :values.',
+    'validation.selected'        => 'O valor escolhido em :field é inválido.',
+    'validation.regex'           => 'O formato do campo :field é inválido.',
+    'validation.url'             => 'O campo :field tem de ser um URL válido.',
+    'validation.same'            => 'O campo :field tem de ser igual a :other.',
+    'validation.different'       => 'Os campos :field e :other têm de ser diferentes.',
+    'validation.confirmed'       => 'A confirmação do campo :field não corresponde.',
+    'validation.unique'          => 'O valor de :field já está registado.',
+    'validation.uploaded'        => 'O envio de :field falhou.',
+    'validation.file'            => 'O campo :field tem de ser um ficheiro.',
+    'validation.image'           => 'O campo :field tem de ser uma imagem.',
+    'validation.mimes'           => 'O campo :field tem de ser um ficheiro do tipo: :values.',
+
+    'http.400'    => 'O pedido não é válido',
+    'http.401'    => 'É preciso iniciar sessão',
+    'http.403'    => 'Não tem acesso a esta página',
+    'http.404'    => 'Página não encontrada',
+    'http.405'    => 'Este endereço não aceita este tipo de pedido',
+    'http.422'    => 'Os dados enviados não são válidos',
+    'http.429'    => 'Demasiados pedidos. Tente novamente daqui a pouco',
+    'http.500'    => 'Erro no servidor',
+    'http.error'  => 'Não foi possível concluir o pedido',
+    'http.csrf'   => 'Esta página expirou. Volte atrás, atualize-a e tente novamente.',
+    'http.link'   => 'Este link não é válido ou já expirou.',
+    'http.action' => 'Não tem permissão para fazer isto.',
+];
+```

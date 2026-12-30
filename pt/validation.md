@@ -21,23 +21,6 @@ public function store(Request $request): Response
 }
 ```
 
-```php pt
-public function store(Request $request): Response
-{
-    $data = validar($request->body(), [
-        'name'     => 'obrigatorio|texto|min:2|max:255',
-        'email'    => 'obrigatorio|email|unico:users,email',
-        'password' => 'obrigatorio|texto|min:8|confirmado',
-        'role'     => 'obrigatorio|em:admin,editor,viewer',
-        'active'   => 'booleano',
-    ]);
-
-    User::criar($data);   // apenas os campos validados
-
-    return redirecionar('/users');
-}
-```
-
 Em caso de sucesso, `validate()` devolve **apenas os campos que têm regras**. Em caso de falha, lança uma `ValidationException`, que o Kernel converte numa resposta:
 
 | Pedido | Resposta |
@@ -49,10 +32,6 @@ O redirecionamento vai para o terceiro argumento, quando indicado; caso contrár
 
 ```php
 validate($request->body(), $rules, '/users/create');
-```
-
-```php pt
-validar($request->body(), $rules, '/users/create');
 ```
 
 Os dados antigos nunca incluem palavras-passe, tokens nem segredos: qualquer campo cujo nome contenha `password`, `senha`, `token`, `secret` ou `api_key`, e o `_method` (framework 1.18; antes, só os nomes começados por `password`). Adicione as suas próprias chaves no arranque; `*` corresponde a uma parte do nome:
@@ -77,19 +56,6 @@ Após o redirecionamento, os erros ficam na sessão sob `errors` (um array de me
         <p class="error">{{ $errors['email'][0] }}</p>
     @endif
     <button>Save</button>
-</form>
-```
-
-```lte pt
-@php($errors = sessao('errors', []))
-
-<form method="POST" action="/users">
-    @csrf
-    <input name="email" value="{{ valorAnterior('email') }}">
-    @se(!empty($errors['email']))
-        <p class="error">{{ $errors['email'][0] }}</p>
-    @fimse
-    <button>Guardar</button>
 </form>
 ```
 
@@ -233,42 +199,11 @@ Os erros usam o nome completo, como `items.2.qty`. Os dados validados mantêm a 
 'ends_at'   => 'required|date|after:starts_at',
 ```
 
-```php pt
-'starts_at' => 'obrigatorio|data|depois:today',
-'ends_at'   => 'obrigatorio|data|depois:starts_at',
-```
-
-`date` aceita datas completas que existam: `2024-02-30`, `+1 week` e `a` falham (framework 1.18). Para um formato fixo, use `date_format` (em português, `formato_data`):
+`date` aceita datas completas que existam: `2024-02-30`, `+1 week` e `a` falham (framework 1.18). Para um formato fixo, use `date_format`:
 
 ```php
 'birthday' => 'required|date_format:d/m/Y',
 ```
-
-## Regras em português
-
-Todas as regras têm também um nome em português, aceite em qualquer projeto (sem instalar nada). As duas línguas podem misturar-se:
-
-```php
-validate($request->body(), [
-    'nome'  => 'obrigatorio|texto|max:120',
-    'idade' => 'required|inteiro|entre:18,99',
-]);
-```
-
-| Inglês | Português | Inglês | Português |
-|---|---|---|---|
-| `required` | `obrigatorio` | `in` / `not_in` | `em` / `nao_em` |
-| `nullable` | `opcional` | `between` | `entre` |
-| `sometimes` | `quando_presente` | `digits` | `digitos` |
-| `string` | `texto` | `confirmed` | `confirmado` |
-| `integer` / `numeric` | `inteiro` / `numerico` | `same` / `different` | `igual` / `diferente` |
-| `boolean` | `booleano` | `unique` / `exists` | `unico` / `existe` |
-| `array` | `lista` | `file` | `ficheiro` (ou `arquivo`) |
-| `date` | `data` | `image` | `imagem` |
-| `after` / `before` | `depois` / `antes` | `mimes` | `tipos` |
-| `after_or_equal` / `before_or_equal` | `depois_ou_igual` / `antes_ou_igual` | `not_regex` | `nao_regex` |
-
-`email`, `url`, `min`, `max` e `regex` são iguais nas duas línguas. Uma regra que registe com `Validator::extend()` com um destes nomes mantém o seu significado. Veja [Programar em português](portuguese.md).
 
 ## Upload de ficheiros
 
@@ -322,23 +257,11 @@ O verificador é estático: aplica-se a todas as validações do processo até s
 'user_id'  => 'required|integer|exists:users,id',
 ```
 
-```php pt
-'email'    => 'obrigatorio|email|unico:users',            // coluna = nome do campo
-'username' => 'obrigatorio|unico:users,login',            // coluna "login"
-'tags'     => 'lista|existe:tags,id',                     // todos os elementos têm de existir
-'user_id'  => 'obrigatorio|inteiro|existe:users,id',
-```
-
 Ao **atualizar** um registo, ignore a sua própria linha com o terceiro parâmetro (e com um quarto, se a chave primária não for `id`):
 
 ```php
 'email' => 'required|email|unique:users,email,' . $user->id,
 'code'  => 'required|unique:products,code,' . $product->uuid . ',uuid',
-```
-
-```php pt
-'email' => 'obrigatorio|email|unico:users,email,' . $user->id,
-'code'  => 'obrigatorio|unico:products,code,' . $product->uuid . ',uuid',
 ```
 
 Estas regras precisam de uma ligação à base de dados. O Kernel liga-as automaticamente ao binding `db` do container (um `PDO`), a `connection` (um objeto com `getPdo()`) ou a `PDO::class` — o `DatabaseServiceProvider` do skeleton associa tanto `db` como `connection`. A ligação só é aberta quando uma regra é executada.

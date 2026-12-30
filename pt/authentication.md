@@ -26,7 +26,7 @@ User::create(['email' => $email, 'password' => app('hash')->make($senha)]);
 ```php
 public function login(Request $request): Response
 {
-    $dados = validate($request->body(), ['email' => 'obrigatorio|email', 'password' => 'obrigatorio|texto']);
+    $dados = validate($request->body(), ['email' => 'required|email', 'password' => 'required|string']);
 
     if (!auth()->attempt($dados)) {
         session()->flash('errors', ['email' => ['Estes dados não correspondem a nenhuma conta.']]);

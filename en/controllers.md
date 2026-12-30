@@ -41,47 +41,11 @@ class PostController extends Controller
 }
 ```
 
-```php pt
-namespace App\Controllers;
-
-use App\Models\Post;
-use Luany\Core\Http\Request;
-use Luany\Core\Http\Response;
-
-class PostController extends Controller
-{
-    public function index(Request $request): string
-    {
-        $posts = Post::consulta()->ordenarPor('id', 'DESC')->paginar(15, (int) $request->query('page', 1));
-
-        return vista('pages.posts.index', compact('posts'));
-    }
-
-    public function store(Request $request): Response
-    {
-        $data = validar($request->body(), [
-            'title' => 'obrigatorio|texto|max:255',
-            'body'  => 'obrigatorio|texto',
-        ]);
-
-        Post::criar($data);
-        flash('success', 'Post created.');
-
-        return redirecionar('/posts');
-    }
-}
-```
-
 Register the methods as route actions:
 
 ```php
 Route::get('/posts', [PostController::class, 'index']);
 Route::post('/posts', [PostController::class, 'store']);
-```
-
-```php pt
-Rota::get('/posts', [PostController::class, 'index']);
-Rota::post('/posts', [PostController::class, 'store']);
 ```
 
 A controller name without a namespace (`['PostController', 'index']`) is looked up in `App\Controllers\` first, then in `App\Http\Controllers\`. Prefer `PostController::class` with a `use` statement, so your editor and static analysis can follow the reference.
@@ -128,10 +92,6 @@ So the order of parameters does not matter when names match:
 Route::get('/users/{user}/posts/{post}', [UserPostController::class, 'show']);
 ```
 
-```php pt
-Rota::get('/users/{user}/posts/{post}', [UserPostController::class, 'show']);
-```
-
 ```php
 public function show(string $post, Request $request, PostRepository $posts, string $user): string
 {
@@ -149,10 +109,6 @@ Route parameters arrive as strings. When the action declares `int` or `float` (n
 
 ```php
 Route::get('/posts/{id}', [PostController::class, 'show']);
-```
-
-```php pt
-Rota::get('/posts/{id}', [PostController::class, 'show']);
 ```
 
 ```php
@@ -173,11 +129,6 @@ Route::model('post', Post::class);
 Route::get('/posts/{post}', [PostController::class, 'show']);
 ```
 
-```php pt
-Rota::modelo('post', Post::class);
-Rota::get('/posts/{post}', [PostController::class, 'show']);
-```
-
 ```php
 public function show(Post $post): string    // 404 automatically when not found
 public function show(?Post $post): string   // receives null when not found
@@ -191,10 +142,6 @@ Closure actions get the same argument resolution:
 
 ```php
 Route::get('/hello/{name}', fn (string $name) => "Hello, {$name}");
-```
-
-```php pt
-Rota::get('/hello/{name}', fn (string $name) => "Hello, {$name}");
 ```
 
 Closures cannot be stored in the [route cache](routing.md#route-caching); prefer controllers for anything beyond small routes.
