@@ -39,6 +39,10 @@ luany new my-app
 O `luany new` faz as perguntas **antes** de o Composer arrancar, por isso pode afastar-se enquanto as dependências são instaladas:
 
 ```
+  Project
+   ›  1  empty      one page, ready for your code
+      2  starter    with registration, log in, password reset and email confirmation
+  Choose 1-2 or a name [empty]:
   Database
    ›  1  sqlite     file-based, nothing to install (recommended to start)
       2  mysql      MySQL / MariaDB server
@@ -60,10 +64,15 @@ Em seguida, o comando executa `composer create-project luany/luany my-app` e con
 
 Se a extensão PDO do driver escolhido estiver em falta, o comando explica como instalá-la (apt, dnf, php.ini) e não executa as migrations.
 
+### Com contas
+
+O `luany new my-app --starter` cria o projeto a partir do `luany/starter`: o skeleton mais o registo, a entrada, a recuperação da palavra-passe, a confirmação do email, um painel e os testes de tudo isso. O código fica no seu projeto, para o alterar. As páginas estão em inglês. Em desenvolvimento, os emails vão para `storage/logs`. Consulte [Autenticação](authentication.md).
+
 ### Opções
 
 | Opção | Descrição |
 | --- | --- |
+| `--starter` / `--no-starter` | Um projeto com contas, ou um projeto vazio |
 | `--database=sqlite\|mysql\|pgsql` | Escolhe a base de dados sem perguntar |
 | `--git` / `--no-git` | Inicializa (ou não) um repositório git |
 | `--no-migrate` | Não executa as migrations para SQLite |
