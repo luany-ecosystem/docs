@@ -96,8 +96,6 @@ A new project gets the latest version of each package. To update an existing one
 composer update "luany/*"
 ```
 
-Projects created before skeleton 1.4.2 should also add `/storage/sessions/` to `.gitignore` and delete the empty `$dontReport` override in `app/Exceptions/Handler.php` — see [Error Handling](errors.md#reporting).
-
 ## Running the application
 
 ```bash

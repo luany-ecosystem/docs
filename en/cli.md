@@ -144,10 +144,10 @@ All generators validate names before writing anything. Class names accept Studly
 |---|---|---|---|
 | `make:controller Post` | `app/Controllers/PostController.php` | `Controller` | Yes: `Admin/Post` |
 | `make:model Post` | `app/Models/Post.php` (table `posts`) | — | No |
-| `make:middleware Auth` | `app/Http/Middleware/AuthMiddleware.php` | `Middleware` | Yes |
+| `make:middleware Auth` | `app/Middleware/AuthMiddleware.php` | `Middleware` | Yes |
 | `make:provider Mail` | `app/Providers/MailServiceProvider.php` | `ServiceProvider` | No |
 | `make:policy Post` | `app/Policies/PostPolicy.php` | `Policy` | Yes |
-| `make:request StoreUser` | `app/Http/Requests/StoreUserRequest.php` | `Request` | Yes |
+| `make:request StoreUser` | `app/Requests/StoreUserRequest.php` | `Request` | Yes |
 | `make:test Feature/Home` | `tests/Feature/HomeTest.php` ([HTTP test](testing.md) with framework 1.18) | `Test` | Yes |
 | `make:seeder User` | `database/seeders/UserSeeder.php` | `Seeder` | No |
 
@@ -233,7 +233,7 @@ Values are resolved in this order:
 
 This is the same precedence the application uses (its `.env` loader never overwrites existing variables), so the CLI always talks to the same database as the app.
 
-> **Note** The CLI defaults match the skeleton's `DatabaseServiceProvider` (`sqlite`, file `database/database.sqlite`). Projects on MySQL or PostgreSQL must set `DB_CONNECTION` in `.env`, as the application requires anyway. On SQLite the commands enable `PRAGMA foreign_keys = ON`, like the application, and `db:seed` / `migrate*` give your models the CLI's connection, so models work in seeders and migrations (see [Seeding](seeding.md#using-the-query-builder-and-models)).
+> **Note** The CLI defaults match those of the framework (`sqlite`, file `database/database.sqlite`). Projects on MySQL or PostgreSQL must set `DB_CONNECTION` in `.env`, as the application requires anyway. On SQLite the commands enable `PRAGMA foreign_keys = ON`, like the application, and `db:seed` / `migrate*` give your models the CLI's connection, so models work in seeders and migrations (see [Seeding](seeding.md#using-the-query-builder-and-models)).
 
 If `.env` exists but cannot be read, the command stops with a permissions hint. If there is no `.env` and no `DB_*` variable in the environment, it asks you to run `luany key:generate`.
 

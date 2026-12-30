@@ -101,13 +101,13 @@ O terminal mostra cada evento:
 
 ## LiveReloadMiddleware
 
-O `Luany\Framework\Http\Middleware\LiveReloadMiddleware` liga o browser ao observador. O skeleton regista-o em primeiro lugar em `app/Http/Kernel.php`, para que veja a resposta final:
+O `Luany\Framework\Http\Middleware\LiveReloadMiddleware` liga o browser ao observador. O skeleton lista-o em primeiro lugar em `bootstrap/app.php`, para que veja a resposta final:
 
 ```php
-protected array $middleware = [
+middleware: [
     LiveReloadMiddleware::class, // live reload do `luany dev` — apenas em desenvolvimento + localhost
     CsrfMiddleware::class,
-];
+],
 ```
 
 O middleware não faz nada a menos que se verifiquem **as três** condições:

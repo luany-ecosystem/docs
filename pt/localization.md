@@ -67,16 +67,16 @@ Os idiomas fora de `supported_locales` são rejeitados: o `setLocale()` ignora-o
 
 ## Detetar o idioma em cada pedido
 
-Adicione o `LocaleMiddleware` ao middleware global em `app/Http/Kernel.php`:
+Adicione o `LocaleMiddleware` ao middleware global em `bootstrap/app.php`:
 
 ```php
 use Luany\Framework\Http\Middleware\LocaleMiddleware;
 
-protected array $middleware = [
+middleware: [
     LiveReloadMiddleware::class,
     CsrfMiddleware::class,
     LocaleMiddleware::class,
-];
+],
 ```
 
 Em cada pedido, escolhe o primeiro idioma suportado de entre:

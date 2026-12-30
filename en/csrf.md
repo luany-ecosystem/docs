@@ -4,7 +4,7 @@ Cross-site request forgery tricks a logged-in user's browser into submitting a r
 
 ## How it works
 
-The skeleton registers `App\Http\Middleware\CsrfMiddleware` as global middleware. For every `POST`, `PUT`, `PATCH` and `DELETE` request it compares the submitted token with the one stored in the session. `GET`, `HEAD` and `OPTIONS` requests are never checked.
+`Luany\Framework\Http\Middleware\CsrfMiddleware` is in the global middleware of every new project, in `bootstrap/app.php`. For every `POST`, `PUT`, `PATCH` and `DELETE` request it compares the submitted token with the one stored in the session. `GET`, `HEAD` and `OPTIONS` requests are never checked.
 
 | | Name |
 | --- | --- |
@@ -68,26 +68,24 @@ await fetch('/posts', {
 | Request | Response |
 | --- | --- |
 | Expects JSON | `{"message": "CSRF token mismatch."}` |
-| Otherwise | Plain text `CSRF token mismatch.` |
+| Otherwise | The [error page](errors.md#rendering) of the application for 419 |
 
-The status is the middleware's `$failureStatus`: **419 Page Expired** in the skeleton (the framework base class defaults to 403). A missing, empty or non-string token (for example `_token[]=x`) is a mismatch, never a server error.
+The status is **419**. A missing, empty or non-string token (for example `_token[]=x`) is a mismatch, never a server error.
 
 A mismatch usually means the session expired or the form was rendered before the session was regenerated — reload the page to get a fresh token.
 
 ## Excluding URIs
 
-Third-party webhooks cannot know your token. List their paths in `$except`:
+Third-party webhooks cannot know your token. List their paths in `bootstrap/app.php`:
 
 ```php
-class CsrfMiddleware extends BaseCsrfMiddleware
-{
-    protected array $except = [
+middleware: [
+    LiveReloadMiddleware::class,
+    new CsrfMiddleware(except: [
         '/stripe/webhook',     // exact path
         '/webhooks/*',         // any path starting with /webhooks/
-    ];
-
-    protected int $failureStatus = 419;
-}
+    ]),
+],
 ```
 
 A pattern matches the exact path, or — with a trailing `*` — any path that starts with the text before the `*`. Paths are relative to the application root, without the query string.

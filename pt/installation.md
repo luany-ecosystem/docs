@@ -96,8 +96,6 @@ Um projeto novo recebe a última versão de cada pacote. Para atualizar um exist
 composer update "luany/*"
 ```
 
-Os projetos criados antes do skeleton 1.4.2 devem também acrescentar `/storage/sessions/` ao `.gitignore` e apagar a redefinição vazia de `$dontReport` em `app/Exceptions/Handler.php` — consulte [Tratamento de erros](errors.md#reporte-de-exceções).
-
 ## Executar a aplicação
 
 ```bash

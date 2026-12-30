@@ -62,13 +62,17 @@ The full boot sequence of the HTTP Kernel is:
 
 ## Registering providers
 
-Providers are registered in `bootstrap/app.php`, after the environment is loaded:
+List them in `bootstrap/app.php`. `.env` is loaded and the database is registered before them:
 
 ```php
-// 4. Service Providers — register before kernel boots
-$app->register(new App\Providers\AppServiceProvider());
-$app->register(new App\Providers\DatabaseServiceProvider());
-$app->register(new App\Providers\MailServiceProvider());
+return Application::create(
+    basePath: dirname(__DIR__),
+    providers: [
+        App\Providers\AppServiceProvider::class,
+        App\Providers\PaymentsServiceProvider::class,
+    ],
+    middleware: [LiveReloadMiddleware::class, CsrfMiddleware::class],
+);
 ```
 
 `register()` is called right away, so order matters only when one provider's `register()` overrides another's binding (the last binding wins). `boot()` methods run in the same order.
@@ -94,55 +98,31 @@ public function register(Application $app): void
 
 The same applies to `config`, `session`, `csrf`, `translator` and `log` (see [Service Container](container.md#framework-services)).
 
-## Example: database connection
+## Example: another database connection
 
-The skeleton's `DatabaseServiceProvider` shows the typical split. `register()` only declares factories — no connection is opened until the first query — and `boot()` hands the connection to the models:
+The framework connects to the database of `.env`. A provider of the application is registered later, so what it binds is used instead by the models and the validation rules. The closure runs on the first query, not in `register()`:
 
 ```php
-<?php
-
 namespace App\Providers;
 
 use Luany\Database\Connection;
-use Luany\Database\Model;
 use Luany\Framework\Application;
 use Luany\Framework\ServiceProvider;
-use Luany\Framework\Support\Env;
 
-class DatabaseServiceProvider extends ServiceProvider
+class ReportingDatabaseProvider extends ServiceProvider
 {
     public function register(Application $app): void
     {
-        $app->singleton('connection', function () use ($app) {
-            $driver = (string) Env::get('DB_CONNECTION', 'sqlite');
-            $name   = (string) Env::get('DB_NAME', $driver === 'sqlite' ? 'database/database.sqlite' : 'luany');
-
-            if ($driver === 'sqlite' && $name !== ':memory:' && !str_starts_with($name, '/') && !preg_match('/^[A-Za-z]:[\\\\\/]/', $name)) {
-                $name = $app->basePath($name);
-            }
-
-            return Connection::make([
-                'driver'   => $driver,
-                'host'     => Env::get('DB_HOST', '127.0.0.1'),
-                'port'     => Env::get('DB_PORT', $driver === 'pgsql' ? '5432' : '3306'),
-                'database' => $name,
-                'username' => Env::get('DB_USER', $driver === 'mysql' ? 'root' : null),
-                'password' => Env::get('DB_PASS', ''),
-            ]);
-        });
-
-        // Raw PDO: used by validation rules (unique / exists) and migrations.
-        $app->singleton('db', fn (Application $app) => $app->make('connection')->getPdo());
-    }
-
-    public function boot(Application $app): void
-    {
-        Model::setConnection(fn () => $app->make('connection'));
+        $app->singleton('connection', fn () => Connection::make([
+            'driver'   => 'pgsql',
+            'host'     => env('REPORTING_HOST'),
+            'database' => 'reporting',
+            'username' => env('REPORTING_USER'),
+            'password' => env('REPORTING_PASS'),
+        ]));
     }
 }
 ```
-
-The `db` binding matters beyond models: the Kernel uses it to power the `unique` and `exists` validation rules. See [Database: Getting Started](database.md).
 
 ## Example: custom LTE directives
 

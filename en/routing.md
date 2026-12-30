@@ -107,7 +107,7 @@ Values are URL-encoded and prefixed with `APP_URL`; parameters that are not in t
 Groups share a URI prefix and/or middleware:
 
 ```php
-use App\Http\Middleware\AuthMiddleware;
+use App\Middleware\AuthMiddleware;
 
 Route::prefix('admin')->middleware(AuthMiddleware::class)->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard']);   // /admin/dashboard
@@ -244,6 +244,6 @@ luany route:clear    # delete it — routes/*.php are read again
 
 - A cache file is used until it is deleted: run `route:cache` on every deploy and `route:clear` whenever routes change. Do not create it in development.
 - `Route::bind()` resolvers are closures and are not cached. When you use the cache, register them in a service provider's `boot()` method instead of a route file.
-- To change the location, override `protected string $routeCacheFile` in `App\Http\Kernel` (relative to the project root); set it to `''` to disable the cache. `route:cache` follows it; `route:clear` removes the default `storage/cache/routes.php`.
+- To change the location, extend the Kernel, override `protected string $routeCacheFile` and pass the class in `Application::create(…, kernel: …)` (relative to the project root); set it to `''` to disable the cache. `route:cache` follows it; `route:clear` removes the default `storage/cache/routes.php`.
 
 See [Deployment](deployment.md#routes).

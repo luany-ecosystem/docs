@@ -4,7 +4,7 @@ O cross-site request forgery leva o browser de um utilizador autenticado a subme
 
 ## Como funciona
 
-O skeleton regista o `App\Http\Middleware\CsrfMiddleware` como middleware global. Em cada pedido `POST`, `PUT`, `PATCH` e `DELETE`, compara o token submetido com o que está guardado na sessão. Os pedidos `GET`, `HEAD` e `OPTIONS` nunca são verificados.
+O `Luany\Framework\Http\Middleware\CsrfMiddleware` está no middleware global de todos os projetos novos, em `bootstrap/app.php`. Em cada pedido `POST`, `PUT`, `PATCH` e `DELETE`, compara o token submetido com o que está guardado na sessão. Os pedidos `GET`, `HEAD` e `OPTIONS` nunca são verificados.
 
 | | Nome |
 | --- | --- |
@@ -68,26 +68,24 @@ await fetch('/posts', {
 | Pedido | Resposta |
 | --- | --- |
 | Espera JSON | `{"message": "CSRF token mismatch."}` |
-| Caso contrário | Texto simples `CSRF token mismatch.` |
+| Caso contrário | A [página de erro](errors.md#apresentação) da aplicação para 419 |
 
-O status é o `$failureStatus` do middleware: **419 Page Expired** no skeleton (a classe base do framework usa 403 por predefinição). Um token em falta, vazio ou que não seja uma string (por exemplo `_token[]=x`) é tratado como não correspondente, nunca como um erro de servidor.
+O status é **419**. Um token em falta, vazio ou que não seja uma string (por exemplo `_token[]=x`) é tratado como não correspondente, nunca como um erro de servidor.
 
 Uma falha de correspondência significa normalmente que a sessão expirou ou que o formulário foi gerado antes de a sessão ser regenerada — recarregue a página para obter um token novo.
 
 ## Excluir URIs
 
-Os webhooks de terceiros não podem conhecer o seu token. Liste os respetivos caminhos em `$except`:
+Os webhooks de terceiros não podem conhecer o seu token. Liste os respetivos caminhos em `bootstrap/app.php`:
 
 ```php
-class CsrfMiddleware extends BaseCsrfMiddleware
-{
-    protected array $except = [
+middleware: [
+    LiveReloadMiddleware::class,
+    new CsrfMiddleware(except: [
         '/stripe/webhook',     // caminho exato
         '/webhooks/*',         // qualquer caminho que comece por /webhooks/
-    ];
-
-    protected int $failureStatus = 419;
-}
+    ]),
+],
 ```
 
 Um padrão corresponde ao caminho exato ou — com um `*` no fim — a qualquer caminho que comece pelo texto antes do `*`. Os caminhos são relativos à raiz da aplicação, sem a query string.

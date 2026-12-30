@@ -7,11 +7,11 @@ Middleware wraps the handling of a request: it can inspect or change the request
 A middleware implements `Luany\Core\Middleware\MiddlewareInterface`:
 
 ```bash
-luany make:middleware Auth     # app/Http/Middleware/AuthMiddleware.php
+luany make:middleware Auth     # app/Middleware/AuthMiddleware.php
 ```
 
 ```php
-namespace App\Http\Middleware;
+namespace App\Middleware;
 
 use Luany\Core\Http\Request;
 use Luany\Core\Http\Response;
@@ -51,24 +51,18 @@ public function __construct(private LoggerInterface $logger) {}
 
 ## Global middleware
 
-Global middleware runs for every request, before routing — including requests that end in a 404. List it in `app/Http/Kernel.php`, in execution order:
+Global middleware runs for every request, before routing — including requests that end in a 404. List it in `bootstrap/app.php`, in execution order:
 
 ```php
-namespace App\Http;
-
-use App\Http\Middleware\CsrfMiddleware;
-use Luany\Framework\Http\Kernel as BaseKernel;
-use Luany\Framework\Http\Middleware\LiveReloadMiddleware;
-use Luany\Framework\Http\Middleware\LocaleMiddleware;
-
-class Kernel extends BaseKernel
-{
-    protected array $middleware = [
+return Application::create(
+    basePath: dirname(__DIR__),
+    providers: [App\Providers\AppServiceProvider::class],
+    middleware: [
         LiveReloadMiddleware::class,   // first, so it sees the final HTML
         CsrfMiddleware::class,
         LocaleMiddleware::class,
-    ];
-}
+    ],
+);
 ```
 
 The skeleton registers `LiveReloadMiddleware` (active only for local requests with `APP_ENV=development`) and [`CsrfMiddleware`](csrf.md).
@@ -113,25 +107,14 @@ Route::get('/api/data', [ApiController::class, 'data'])
 
 The bridge needs a PSR-7 implementation: `nyholm/psr7` and `guzzlehttp/psr7` are detected automatically. See [PSR Interoperability](psr.md).
 
-In the Kernel's global list, PSR-15 middleware is accepted like Luany middleware — the Kernel wraps it in `Luany\Core\Psr\Psr15Middleware` for you. List it by class name, or add an instance in the constructor (PHP does not allow `new` in a property default):
+In the global list, PSR-15 middleware is accepted like Luany middleware. Give the class name, or an instance when it takes options:
 
 ```php
-use Luany\Framework\Application;
-
-class Kernel extends BaseKernel
-{
-    protected array $middleware = [
-        CsrfMiddleware::class,
-        \Middlewares\ResponseTime::class,   // PSR-15, built through the container
-    ];
-
-    public function __construct(Application $app)
-    {
-        parent::__construct($app);
-
-        $this->middleware[] = new \Middlewares\TrailingSlash(false);   // PSR-15 instance with options
-    }
-}
+middleware: [
+    CsrfMiddleware::class,
+    \Middlewares\ResponseTime::class,              // built through the container
+    new \Middlewares\TrailingSlash(false),       // an instance with options
+],
 ```
 
 PSR-15 entries need `luany/core` 1.3 or later. An entry that implements neither interface makes every request fail with a `RuntimeException` (a 500 error).
@@ -143,10 +126,10 @@ PSR-15 entries need `luany/core` 1.3 or later. An entry that implements neither 
 Register it **globally**: a preflight request does not match any route, so route middleware would never see it.
 
 ```php
-protected array $middleware = [
+middleware: [
     \Luany\Core\Middleware\CorsMiddleware::class,
     CsrfMiddleware::class,
-];
+],
 ```
 
 Without arguments it allows every origin, without credentials. To configure it, bind it in a provider's `register()` method — the Kernel builds global middleware through the container:
@@ -205,7 +188,7 @@ Allowed responses get `X-RateLimit-Limit` and `X-RateLimit-Remaining` headers. O
 The counter key is `{prefix}:{ip}`. Override `keyFor()` to limit per user or API token, and set the options in the constructor so the middleware can be registered by class name:
 
 ```php
-namespace App\Http\Middleware;
+namespace App\Middleware;
 
 use Luany\Core\Http\Request;
 use Luany\Core\Middleware\RateLimitMiddleware;

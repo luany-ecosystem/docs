@@ -264,7 +264,7 @@ Ao **atualizar** um registo, ignore a sua própria linha com o terceiro parâmet
 'code'  => 'required|unique:products,code,' . $product->uuid . ',uuid',
 ```
 
-Estas regras precisam de uma ligação à base de dados. O Kernel liga-as automaticamente ao binding `db` do container (um `PDO`), a `connection` (um objeto com `getPdo()`) ou a `PDO::class` — o `DatabaseServiceProvider` do skeleton associa tanto `db` como `connection`. A ligação só é aberta quando uma regra é executada.
+Estas regras precisam de uma ligação à base de dados. O Kernel liga-as automaticamente ao binding `db` do container (um `PDO`), a `connection` (um objeto com `getPdo()`) ou a `PDO::class`. A ligação só é aberta quando uma regra é executada.
 
 Sem ligação, estas regras lançam uma `LogicException` em vez de passarem silenciosamente. Noutras configurações, registe um verificador manualmente:
 
@@ -334,4 +334,4 @@ O `:field` na mensagem é substituído pelo nome do campo. `Validator::flushExte
 
 ## Classes de form request
 
-`luany make:request StoreUserRequest` gera uma classe em `app/Http/Requests` que envolve o validador com `rules()`, `passes()`, `fails()`, `errors()` e `validated()`. Consulte [Comandos](cli.md).
+`luany make:request StoreUserRequest` gera uma classe em `app/Requests` que envolve o validador com `rules()`, `passes()`, `fails()`, `errors()` e `validated()`. Consulte [Comandos](cli.md).

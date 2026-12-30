@@ -76,13 +76,13 @@ Os nomes de classe são construídos através do container, pelo que as dependê
 
 ## Middleware PSR-15 no Kernel
 
-A lista global `$middleware` do Kernel HTTP também aceita middleware PSR-15, como nome de classe ou como instância, e envolve-o da mesma forma:
+O [middleware global](middleware.md#middleware-global), em `bootstrap/app.php`, também aceita middleware PSR-15, como nome de classe ou como instância, e envolve-o da mesma forma:
 
 ```php
-protected array $middleware = [
+middleware: [
     CsrfMiddleware::class,
     \Middlewares\ResponseTime::class,
-];
+],
 ```
 
 É executado em todos os pedidos, antes do routing. Consulte [Middleware](middleware.md#middleware-psr-15).
