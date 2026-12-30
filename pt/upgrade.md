@@ -2,7 +2,7 @@
 
 Como passar um projeto do Luany 1.x para a 2.0. A base de dados, as vistas, as rotas e a configuração continuam a funcionar. O que muda é a forma de um modelo iniciar uma query, e os ficheiros do projeto que o framework agora substitui.
 
-> **Aviso** Um projeto escrito em português fica na 1.x: `luany/pt`, `luany/lphp`, `luany/starter` 1.x, ou vistas com `@se` e `@paracada`. Mantenha também o `luany/cli` na 1.x: `composer global require "luany/cli:^1.26"`. No VS Code, fique na versão 1.4.0 da extensão e desligue a atualização automática (**Auto Update**): a 2.0 não tem cores para `@se` nem `.lphp`.
+> **Aviso** Um projeto escrito em português fica na 1.x: `luany/pt`, `luany/lphp`, `luany/starter` 1.x, ou vistas com `@se` e `@paracada`. Mantenha também o `luany/cli` na 1.x: `composer global require "luany/cli:^1.26"`. No VS Code, fique na versão 1.4.0 da extensão e desligue a atualização automática (**Auto Update**): a 2.0 não tem snippets nem indentação para `@se`, e não reconhece os ficheiros `.lphp`.
 
 ## Antes de começar
 
