@@ -194,7 +194,7 @@ public function show(Post $post): string
 `Route::bind()` regista qualquer resolver — por exemplo, uma pesquisa por slug:
 
 ```php
-Route::bind('post', fn (string $slug) => Post::firstWhere('slug = ?', [$slug]));
+Route::bind('post', fn (string $slug) => Post::firstWhere('slug', $slug));
 ```
 
 Um binding aplica-se a **todas** as rotas que tenham um parâmetro com esse nome. Quando o resolver devolve `null`:

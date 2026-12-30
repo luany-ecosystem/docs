@@ -12,7 +12,7 @@ Tem estas secções:
 |---|---|
 | Projeto | Versões `luany/*` instaladas, driver da base de dados, língua do código e das vistas |
 | Estrutura | O que vai em `app/Controllers`, `app/Models`, `routes/`, `views/`… |
-| Convenções | Rotas, controladores, validação, modelos (`$table` obrigatório, `Model::where()` recebe SQL), LTE, `@csrf` |
+| Convenções | Rotas, controladores, validação, modelos (`$table` obrigatório, `Model::where('active', 1)->get()`), LTE, `@csrf` |
 | Comandos | Gerar com `luany make:*` e `--dry-run` primeiro; `view:check`, `route:list`, os testes |
 | Nunca | Ler valores do `.env`, correr `migrate:fresh` sem perguntar, editar `vendor/` |
 

@@ -21,7 +21,7 @@ $user->posts;   // array<Post> — queried once, then cached on the instance
 
 > **Note** Relation methods must be `public`, take no required arguments and declare a relation return type (or none). The helper methods (`hasMany()`, `belongsTo()`, …) are `protected` on `Model`.
 
-Relation objects are descriptors, not query builders: `$user->posts()->where(…)` does not exist. Filter with [constrained eager loading](#constraining-eager-loads) or a model query (`Post::query()->where('user_id', '=', $user->id)`).
+Relation objects are descriptors, not query builders: `$user->posts()->where(…)` does not exist. Filter with [constrained eager loading](#constraining-eager-loads) or a model query (`Post::where('user_id', $user->id)`).
 
 ## Key conventions
 
@@ -284,25 +284,25 @@ Filter parents by their related rows (a correlated `EXISTS` / `COUNT` subquery, 
 
 ```php
 // Users with at least one post
-User::query()->has('posts')->get();
+User::has('posts')->get();
 
 // Users with at least 3 posts
-User::query()->has('posts', '>=', 3)->get();
+User::has('posts', '>=', 3)->get();
 
 // Users with a published post with 100+ views
-User::query()->whereHas('posts', fn (ModelQuery $q) => $q
+User::whereHas('posts', fn (ModelQuery $q) => $q
     ->where('published', '=', 1)
     ->where('views', '>=', 100))->get();
 
 // Nested
-User::query()->whereHas('posts.comments', fn (ModelQuery $q) => $q->where('flagged', '=', 1))->get();
+User::whereHas('posts.comments', fn (ModelQuery $q) => $q->where('flagged', '=', 1))->get();
 
 // Without
-User::query()->doesntHave('posts')->get();
-User::query()->whereDoesntHave('roles', fn (ModelQuery $q) => $q->where('name', '=', 'admin'))->get();
+User::doesntHave('posts')->get();
+User::whereDoesntHave('roles', fn (ModelQuery $q) => $q->where('name', '=', 'admin'))->get();
 
 // OR
-User::query()->where('vip', '=', 1)->orWhereHas('orders')->get();
+User::where('vip', 1)->orWhereHas('orders')->get();
 ```
 
 | Method | Signature |

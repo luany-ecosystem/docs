@@ -59,21 +59,20 @@ $total = Post::count();
 
 ### Model queries
 
-`Model::query()` starts a `ModelQuery`: every [query builder](query-builder.md) method, returning hydrated models.
+`where()` starts a `ModelQuery`: every [query builder](query-builder.md) method, returning hydrated models. So do the other methods that read, such as `whereIn()`, `orderBy()`, `with()` or `paginate()`.
 
 ```php
-$posts = Post::query()
-    ->where('published', '=', 1)
+$posts = Post::where('published', 1)
     ->where('views', '>', 100)
     ->orderByDesc('published_at')
     ->limit(10)
     ->get();                              // array<Post>
 
-$latest = Post::query()->orderByDesc('id')->first();          // ?Post
-$post   = Post::query()->where('slug', '=', $slug)->firstOrFail();
-$titles = Post::query()->pluck('title');                      // ['Hello', …]
-$byId   = Post::query()->pluck('title', 'id');                // [1 => 'Hello', …]
-$views  = Post::query()->where('published', '=', 1)->sum('views');
+$latest = Post::orderByDesc('id')->first();          // ?Post
+$post   = Post::where('slug', $slug)->firstOrFail();
+$titles = Post::pluck('title');                      // ['Hello', …]
+$byId   = Post::pluck('title', 'id');                // [1 => 'Hello', …]
+$views  = Post::where('published', 1)->sum('views');
 ```
 
 | `ModelQuery` method | Returns |
@@ -88,19 +87,19 @@ $views  = Post::query()->where('published', '=', 1)->sum('views');
 | `toBase()` | The underlying `QueryBuilder` (raw rows) |
 | `count()`, `exists()`, `sum()`, `toSql()`, … | Forwarded to the query builder |
 
-Bulk `update([...])` and `delete()` on a model query run directly on the table: they skip casts, timestamps and events.
+A query runs when you call a method of this table, or in a `foreach`: `foreach (Post::where('published', 1) as $post)`.
 
-### Static raw conditions
+Bulk `update([...])` and `delete()` need `where()` or `Post::query()` first. They run directly on the table: they skip casts, timestamps and events.
 
-`Model::where()`, `firstWhere()` and `count()` take a **raw SQL** condition with bindings and run immediately:
+### Conditions in SQL
+
+`Post::whereRaw()` starts a query with a condition in SQL. Values go in the bindings:
 
 ```php
-$admins = User::where('role = ? AND active = ?', ['admin', 1]);   // array<User>
-$user   = User::firstWhere('email = ?', [$email]);                // ?User
-$total  = User::count('active = ?', [1]);
+$admins = User::whereRaw('role = ? AND LOWER(name) LIKE ?', ['admin', 'ana%'])->get();
 ```
 
-> **Warning** `User::where('active', '=', 1)` is a `TypeError` — the static method is not the fluent one. Use `User::query()->where('active', '=', 1)->get()`. Never interpolate input into the raw condition.
+> **Warning** The SQL is used as it is. Never put input in it.
 
 ## Inserting and updating
 
@@ -187,10 +186,10 @@ class Post extends Model
 | `$post->trashed()` | `true` when soft-deleted. |
 | `$post->restore()` | Clears `deleted_at` (fires `restoring` / `restored`). |
 | `$post->forceDelete()` | Removes the row permanently. |
-| `Post::withTrashed(string $orderBy = '')` | `array` of all rows, including trashed. |
-| `Post::onlyTrashed(string $orderBy = '')` | `array` of trashed rows only. |
+| `Post::withTrashed()` | Starts a query over all rows, including trashed. |
+| `Post::onlyTrashed()` | Starts a query over the trashed rows only. |
 
-Trashed rows are excluded from `find()`, `all()`, `query()`, the static raw methods, relationships and `whereHas()`. The static `withTrashed()` and `onlyTrashed()` return arrays; to filter or paginate, use the query (database 1.13): `Post::query()->onlyTrashed()->where('author_id', '=', 7)->paginate(15)`. `Post::query()->…->delete()` also sets `deleted_at`; `->forceDelete()` removes the rows. Override `protected string $deletedAtColumn` to use another column.
+Trashed rows are excluded from `find()`, `all()`, every query, relationships and `whereHas()`. To see them: `Post::onlyTrashed()->where('author_id', 7)->paginate(15)`. `Post::query()->…->delete()` also sets `deleted_at`; `->forceDelete()` removes the rows. Override `protected string $deletedAtColumn` to use another column.
 
 ## Attribute casting
 
@@ -235,7 +234,7 @@ protected array $casts = ['status' => Status::class];
 
 $post->status === Status::Published;
 $post->status = 'draft';                                    // the value works too
-Post::query()->where('status', '=', Status::Draft)->get();
+Post::where('status', Status::Draft)->get();
 ```
 
 Assigning a value the enum does not have throws `\InvalidArgumentException`, so validate forms first (`in:draft,published`). Reading one from the database throws `\UnexpectedValueException`. `toArray()` and JSON give the value.
