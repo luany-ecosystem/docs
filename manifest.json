@@ -1,5 +1,5 @@
 {
-  "version": "1.x",
+  "version": "2.x",
   "locales": { "en": "English", "pt": "Português" },
   "sections": [
     { "id": "getting-started", "title": { "en": "Getting Started", "pt": "Primeiros passos" }, "pages": [

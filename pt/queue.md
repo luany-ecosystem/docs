@@ -60,7 +60,7 @@ class SendInvoice extends Job
 - `handle()` recebe serviços. Não é possível guardar uma ligação ou uma closure.
 - Num worker não há sessão: `auth()->user()` é `null`. Dê à tarefa o utilizador de que precisa.
 
-> **Warning** Uma tarefa pode correr mais do que uma vez: um worker pode parar depois de fazer o trabalho e antes de o dizer. Escreva `handle()` de modo a que repeti-lo não faça mal; por exemplo, verifique se a fatura já foi enviada.
+> **Aviso** Uma tarefa pode correr mais do que uma vez: um worker pode parar depois de fazer o trabalho e antes de o dizer. Escreva `handle()` de modo a que repeti-lo não faça mal; por exemplo, verifique se a fatura já foi enviada.
 
 ## Enviar para a fila
 
