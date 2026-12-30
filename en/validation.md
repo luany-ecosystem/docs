@@ -264,7 +264,7 @@ When **updating** a record, ignore its own row with the third parameter (and a f
 'code'  => 'required|unique:products,code,' . $product->uuid . ',uuid',
 ```
 
-The rules need a database connection. The Kernel wires them automatically to the container's `db` binding (a `PDO`), `connection` (an object with `getPdo()`) or `PDO::class` — the skeleton's `DatabaseServiceProvider` binds both `db` and `connection`. The connection is opened only when a rule runs.
+The rules need a database connection. The Kernel wires them automatically to the container's `db` binding (a `PDO`), `connection` (an object with `getPdo()`) or `PDO::class`. The connection is opened only when a rule runs.
 
 Without one, these rules throw a `LogicException` rather than passing silently. In other setups, register a verifier yourself:
 
@@ -334,4 +334,4 @@ Validator::extend(
 
 ## Form request classes
 
-`luany make:request StoreUserRequest` generates a class in `app/Http/Requests` that wraps the validator with `rules()`, `passes()`, `fails()`, `errors()` and `validated()`. See [Commands](cli.md).
+`luany make:request StoreUserRequest` generates a class in `app/Requests` that wraps the validator with `rules()`, `passes()`, `fails()`, `errors()` and `validated()`. See [Commands](cli.md).

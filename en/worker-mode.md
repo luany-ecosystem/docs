@@ -16,22 +16,7 @@ On the [public benchmark](https://github.com/luany-ecosystem/luany-benchmarks) (
 
 ## Turning it on
 
-The front controller of the skeleton and the starter (`public/index.php`, 1.16 and later) already has the worker branch:
-
-```php
-use Luany\Framework\Http\Worker;
-
-$app = require dirname(__DIR__) . '/bootstrap/app.php';
-
-if (class_exists(Worker::class) && Worker::active()) {
-    Worker::run($app);
-    return;
-}
-
-// … the classic path, unchanged
-```
-
-`Worker::active()` is true only when FrankenPHP runs the script as a worker, so the same file keeps working under php-fpm, Apache and `luany serve`. Projects created before 1.16 can copy this block.
+There is nothing to change: `public/index.php` calls `run()`, which boots once and answers one request after the other when FrankenPHP runs it as a worker. Under php-fpm, Apache and `luany serve` it answers one request, as always.
 
 ### In development
 

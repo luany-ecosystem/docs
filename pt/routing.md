@@ -107,7 +107,7 @@ Os valores são codificados para URL e prefixados com `APP_URL`; os parâmetros 
 Os grupos partilham um prefixo de URI e/ou middleware:
 
 ```php
-use App\Http\Middleware\AuthMiddleware;
+use App\Middleware\AuthMiddleware;
 
 Route::prefix('admin')->middleware(AuthMiddleware::class)->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard']);   // /admin/dashboard
@@ -244,6 +244,6 @@ O `route:cache` arranca a aplicação tal como um pedido (incluindo os service p
 
 - Um ficheiro de cache é usado até ser apagado: execute `route:cache` em cada deploy e `route:clear` sempre que as rotas mudarem. Não o crie em desenvolvimento.
 - Os resolvers de `Route::bind()` são closures e não vão para a cache. Quando usar a cache, registe-os no método `boot()` de um service provider em vez de num ficheiro de rotas.
-- Para mudar a localização, redefina `protected string $routeCacheFile` em `App\Http\Kernel` (relativo à raiz do projeto); defina-o como `''` para desativar a cache. O `route:cache` segue essa definição; o `route:clear` remove o `storage/cache/routes.php` predefinido.
+- Para mudar a localização, estenda o Kernel, redefina `protected string $routeCacheFile` e indique a classe em `Application::create(…, kernel: …)` (relativo à raiz do projeto); defina-o como `''` para desativar a cache. O `route:cache` segue essa definição; o `route:clear` remove o `storage/cache/routes.php` predefinido.
 
 Consulte [Deploy](deployment.md#rotas).

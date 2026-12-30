@@ -37,61 +37,46 @@ Sem mensagem, é usada uma razão padrão: `Bad Request`, `Unauthorized`, `Forbi
 
 ## O handler de exceções
 
-O `app/Exceptions/Handler.php` estende `Luany\Framework\Exceptions\Handler` e é associado no `bootstrap/app.php`, com o modo de debug obtido de `APP_DEBUG`:
-
-```php
-$app->singleton(
-    \Luany\Framework\Exceptions\Handler::class,
-    fn() => new App\Exceptions\Handler((bool) Env::get('APP_DEBUG', false))
-);
-```
+O `Luany\Framework\Exceptions\Handler` transforma as exceções em páginas e em registos no log. As páginas são as suas vistas, por isso a maioria das aplicações não precisa de um handler próprio.
 
 Para cada exceção, o Kernel chama `report()` e depois `render()` — ou [`renderJson()`](#apis-json) quando o pedido espera JSON.
 
 ### Apresentação
 
-O método `render()` base produz:
+Uma página de erro é uma vista. É usada a primeira que existir:
 
-| Status | Debug desligado | Debug ligado |
-| --- | --- | --- |
-| 4xx | `<h1>404 — Not Found</h1>` | Igual |
-| 5xx | `<h1>500 — Server Error</h1>` | Página de debug: classe da exceção, mensagem, ficheiro, linha, pedido e stack trace |
+1. `views/errors/{status}.lte`, como `403.lte` ou `419.lte` (formulário expirado);
+2. `views/errors/500.lte`, para qualquer outro 5xx;
+3. `views/errors/error.lte`, para qualquer status.
+
+O skeleton traz `404.lte`, `500.lte` e `error.lte`, que estendem o layout principal. Edite-as à vontade. Recebem duas variáveis:
+
+| Variável | Valor |
+| --- | --- |
+| `$status` | `403` |
+| `$message` | O texto dado ao `abort()`, ou a razão padrão. Num 5xx é sempre "Server Error", para que os detalhes internos nunca cheguem à página |
+
+Sem vista, a página é `<h1>404 — Not Found</h1>`. Com `APP_DEBUG=true`, um 5xx mostra a página de debug: classe da exceção, mensagem, ficheiro, linha, pedido e stack trace. Se a própria vista de erro falhar, é mostrada a página mínima e a falha fica no log.
 
 Os textos seguem o idioma do visitante (framework 1.23): com `APP_LOCALE=pt`, um 404 diz "Página não encontrada". Veja [Textos dos erros](localization.md#textos-dos-erros). As respostas JSON mantêm o texto em inglês.
 
-O Handler do skeleton apresenta as suas próprias vistas:
+### Um handler próprio
 
-| Status | Vista |
-| --- | --- |
-| 404 | `views/errors/404.lte` |
-| 5xx | `views/errors/500.lte` (a página de debug quando `APP_DEBUG=true`) |
-| Outros 4xx | Recorre ao handler base |
-
-Edite essas vistas à vontade — estendem o layout principal. Para adicionar páginas para outros status, procure a vista pelo código de status:
+Para responder a algumas exceções de outra forma, estenda a classe e indique-a em `bootstrap/app.php`: `Application::create(…, handler: App\Exceptions\Handler::class)`.
 
 ```php
-public function render(\Throwable $e): Response
+namespace App\Exceptions;
+
+class Handler extends \Luany\Framework\Exceptions\Handler
 {
-    $status = $this->statusCodeFor($e);
-
-    if ($status >= 500 && $this->debug) {
-        return parent::render($e);
+    public function render(\Throwable $e): Response
+    {
+        return $e instanceof PaymentDeclinedException
+            ? redirect('/checkout')
+            : parent::render($e);
     }
-
-    $view = is_file(app()->viewsPath("errors/{$status}.lte"))
-        ? "errors.{$status}"
-        : ($status >= 500 && is_file(app()->viewsPath('errors/500.lte')) ? 'errors.500' : null);
-
-    if ($view === null) {
-        return parent::render($e);
-    }
-
-    return Response::make(view($view, ['exception' => $e]), $status)
-        ->withHeaders($this->headersFor($e));
 }
 ```
-
-Depois crie `views/errors/403.lte`, `views/errors/419.lte` e assim por diante.
 
 | Método auxiliar | Devolve |
 | --- | --- |
@@ -126,8 +111,6 @@ protected array $dontReport = [
     \App\Exceptions\PaymentDeclinedException::class,
 ];
 ```
-
-> **Nota** Os projetos criados a partir de um skeleton anterior ao 1.4.2 declaram `protected array $dontReport = [];` em `app/Exceptions/Handler.php`, o que substitui a lista predefinida e regista no log cada 404 e cada `abort()` como erro. Apague essa linha.
 
 Sobreponha o `report()` para enviar as exceções para outro destino:
 

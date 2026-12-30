@@ -1,6 +1,6 @@
 # Models
 
-Models are Active Record classes: each class maps to a table and each instance to a row. They extend `Luany\Database\Model` and share the connection registered by the skeleton's `DatabaseServiceProvider` (see [Getting Started](database.md)).
+Models are Active Record classes: each class maps to a table and each instance to a row. They extend `Luany\Database\Model` and share the connection of the application (see [Getting Started](database.md)).
 
 ## Defining models
 

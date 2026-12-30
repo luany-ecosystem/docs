@@ -7,11 +7,11 @@ O middleware envolve o tratamento de um pedido: pode inspecionar ou alterar o pe
 Um middleware implementa `Luany\Core\Middleware\MiddlewareInterface`:
 
 ```bash
-luany make:middleware Auth     # app/Http/Middleware/AuthMiddleware.php
+luany make:middleware Auth     # app/Middleware/AuthMiddleware.php
 ```
 
 ```php
-namespace App\Http\Middleware;
+namespace App\Middleware;
 
 use Luany\Core\Http\Request;
 use Luany\Core\Http\Response;
@@ -51,24 +51,18 @@ public function __construct(private LoggerInterface $logger) {}
 
 ## Middleware global
 
-O middleware global é executado em todos os pedidos, antes do routing — incluindo pedidos que terminam num 404. Liste-o em `app/Http/Kernel.php`, pela ordem de execução:
+O middleware global é executado em todos os pedidos, antes do routing — incluindo pedidos que terminam num 404. Liste-o em `bootstrap/app.php`, pela ordem de execução:
 
 ```php
-namespace App\Http;
-
-use App\Http\Middleware\CsrfMiddleware;
-use Luany\Framework\Http\Kernel as BaseKernel;
-use Luany\Framework\Http\Middleware\LiveReloadMiddleware;
-use Luany\Framework\Http\Middleware\LocaleMiddleware;
-
-class Kernel extends BaseKernel
-{
-    protected array $middleware = [
+return Application::create(
+    basePath: dirname(__DIR__),
+    providers: [App\Providers\AppServiceProvider::class],
+    middleware: [
         LiveReloadMiddleware::class,   // primeiro, para ver o HTML final
         CsrfMiddleware::class,
         LocaleMiddleware::class,
-    ];
-}
+    ],
+);
 ```
 
 O skeleton regista o `LiveReloadMiddleware` (ativo apenas em pedidos locais com `APP_ENV=development`) e o [`CsrfMiddleware`](csrf.md).
@@ -113,25 +107,14 @@ Route::get('/api/data', [ApiController::class, 'data'])
 
 A ponte precisa de uma implementação PSR-7: `nyholm/psr7` e `guzzlehttp/psr7` são detetados automaticamente. Consulte [Interoperabilidade PSR](psr.md).
 
-Na lista global do Kernel, o middleware PSR-15 é aceite tal como o middleware do Luany — o Kernel envolve-o em `Luany\Core\Psr\Psr15Middleware` por si. Indique-o pelo nome da classe, ou acrescente uma instância no construtor (o PHP não permite `new` no valor por omissão de uma propriedade):
+Na lista global, o middleware PSR-15 é aceite tal como o middleware do Luany. Indique o nome da classe, ou uma instância quando recebe opções:
 
 ```php
-use Luany\Framework\Application;
-
-class Kernel extends BaseKernel
-{
-    protected array $middleware = [
-        CsrfMiddleware::class,
-        \Middlewares\ResponseTime::class,   // PSR-15, construído através do container
-    ];
-
-    public function __construct(Application $app)
-    {
-        parent::__construct($app);
-
-        $this->middleware[] = new \Middlewares\TrailingSlash(false);   // instância PSR-15 com opções
-    }
-}
+middleware: [
+    CsrfMiddleware::class,
+    \Middlewares\ResponseTime::class,              // construído através do container
+    new \Middlewares\TrailingSlash(false),       // uma instância com opções
+],
 ```
 
 As entradas PSR-15 precisam do `luany/core` 1.3 ou posterior. Uma entrada que não implemente nenhuma das interfaces faz falhar todos os pedidos com uma `RuntimeException` (um erro 500).
@@ -143,10 +126,10 @@ O `Luany\Core\Middleware\CorsMiddleware` responde aos pedidos `OPTIONS` de prefl
 Registe-o **globalmente**: um pedido de preflight não corresponde a nenhuma rota, por isso o middleware de rota nunca o veria.
 
 ```php
-protected array $middleware = [
+middleware: [
     \Luany\Core\Middleware\CorsMiddleware::class,
     CsrfMiddleware::class,
-];
+],
 ```
 
 Sem argumentos, permite todas as origens, sem credenciais. Para o configurar, associe-o no método `register()` de um provider — o Kernel constrói o middleware global através do container:
@@ -205,7 +188,7 @@ As respostas permitidas recebem os cabeçalhos `X-RateLimit-Limit` e `X-RateLimi
 A chave do contador é `{prefix}:{ip}`. Sobreponha `keyFor()` para limitar por utilizador ou por token de API, e defina as opções no construtor para que o middleware possa ser registado pelo nome da classe:
 
 ```php
-namespace App\Http\Middleware;
+namespace App\Middleware;
 
 use Luany\Core\Http\Request;
 use Luany\Core\Middleware\RateLimitMiddleware;

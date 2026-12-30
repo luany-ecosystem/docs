@@ -144,10 +144,10 @@ Todos os geradores validam os nomes antes de escreverem o que quer que seja. Os 
 |---|---|---|---|
 | `make:controller Post` | `app/Controllers/PostController.php` | `Controller` | Sim: `Admin/Post` |
 | `make:model Post` | `app/Models/Post.php` (tabela `posts`) | — | Não |
-| `make:middleware Auth` | `app/Http/Middleware/AuthMiddleware.php` | `Middleware` | Sim |
+| `make:middleware Auth` | `app/Middleware/AuthMiddleware.php` | `Middleware` | Sim |
 | `make:provider Mail` | `app/Providers/MailServiceProvider.php` | `ServiceProvider` | Não |
 | `make:policy Post` | `app/Policies/PostPolicy.php` | `Policy` | Sim |
-| `make:request StoreUser` | `app/Http/Requests/StoreUserRequest.php` | `Request` | Sim |
+| `make:request StoreUser` | `app/Requests/StoreUserRequest.php` | `Request` | Sim |
 | `make:test Feature/Home` | `tests/Feature/HomeTest.php` ([teste HTTP](testing.md) com a framework 1.18) | `Test` | Sim |
 | `make:seeder User` | `database/seeders/UserSeeder.php` | `Seeder` | Não |
 
@@ -233,7 +233,7 @@ Os valores são resolvidos por esta ordem:
 
 É a mesma precedência que a aplicação usa (o seu carregador de `.env` nunca sobrepõe variáveis existentes), pelo que a CLI comunica sempre com a mesma base de dados que a aplicação.
 
-> **Nota** As predefinições da CLI coincidem com as do `DatabaseServiceProvider` do skeleton (`sqlite`, ficheiro `database/database.sqlite`). Os projetos em MySQL ou PostgreSQL têm de definir `DB_CONNECTION` no `.env`, como a aplicação já exige. No SQLite, os comandos ativam `PRAGMA foreign_keys = ON`, tal como a aplicação, e o `db:seed` / `migrate*` entregam aos modelos a ligação da CLI, para que funcionem em seeders e migrations (ver [Seeders](seeding.md#usar-o-query-builder-e-os-modelos)).
+> **Nota** As predefinições da CLI coincidem com as do framework (`sqlite`, ficheiro `database/database.sqlite`). Os projetos em MySQL ou PostgreSQL têm de definir `DB_CONNECTION` no `.env`, como a aplicação já exige. No SQLite, os comandos ativam `PRAGMA foreign_keys = ON`, tal como a aplicação, e o `db:seed` / `migrate*` entregam aos modelos a ligação da CLI, para que funcionem em seeders e migrations (ver [Seeders](seeding.md#usar-o-query-builder-e-os-modelos)).
 
 Se o `.env` existir mas não puder ser lido, o comando para com uma indicação sobre permissões. Se não houver `.env` nem nenhuma variável `DB_*` no ambiente, pede-lhe que execute `luany key:generate`.
 

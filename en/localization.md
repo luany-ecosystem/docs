@@ -67,16 +67,16 @@ Locales outside `supported_locales` are rejected: `setLocale()` ignores them. Li
 
 ## Detecting the locale per request
 
-Add `LocaleMiddleware` to the global middleware in `app/Http/Kernel.php`:
+Add `LocaleMiddleware` to the global middleware in `bootstrap/app.php`:
 
 ```php
 use Luany\Framework\Http\Middleware\LocaleMiddleware;
 
-protected array $middleware = [
+middleware: [
     LiveReloadMiddleware::class,
     CsrfMiddleware::class,
     LocaleMiddleware::class,
-];
+],
 ```
 
 On each request it chooses the first supported locale from:

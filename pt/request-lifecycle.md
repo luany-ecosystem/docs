@@ -18,27 +18,20 @@ public/index.php
 Todos os pedidos entram pelo `public/index.php`:
 
 ```php
-$app = require dirname(__DIR__) . '/bootstrap/app.php';
-
-$kernel   = $app->make(Kernel::class);
-$kernel->boot();
-
-$request  = Request::fromGlobals();
-$response = $kernel->handle($request);
-$response->send();
-
-$kernel->terminate($request, $response);
+(require dirname(__DIR__) . '/bootstrap/app.php')->run();
 ```
+
+O `run()` arranca o Kernel, trata o pedido, envia a resposta e chama o `terminate()`: os passos abaixo.
 
 ## 2. Bootstrapping
 
-O `bootstrap/app.php` cria a aplicação e devolve-a:
+O `bootstrap/app.php` cria a aplicação com `Application::create()` e devolve-a:
 
 1. Carrega o autoloader do Composer.
 2. Cria `Luany\Framework\Application` — o [container de serviços](container.md). Este regista-se a si próprio, pelo que `app()` funciona a partir daqui.
 3. Carrega o `.env` com `Env::load()` e garante a existência de `APP_ENV` e `APP_URL` com `Env::required()`.
-4. Regista os service providers. `$app->register()` chama o método `register()` de cada provider **imediatamente**; o `boot()` é adiado.
-5. Associa `App\Http\Kernel` como Kernel HTTP e `App\Exceptions\Handler` como handler de erros.
+4. Regista a base de dados do `.env` e depois os seus service providers. Chama o método `register()` de cada provider **imediatamente**; o `boot()` é adiado.
+5. Guarda o middleware global para o Kernel.
 
 ## 3. Arranque do Kernel
 
@@ -87,7 +80,7 @@ Como as rotas são carregadas **antes** do arranque dos providers, o método `bo
 
 Em seguida, o `Kernel::handle()`:
 
-1. Passa o pedido pelo **middleware global** listado em `App\Http\Kernel::$middleware` (no skeleton: live reload e depois CSRF). O middleware global é executado em todos os pedidos, incluindo os que não correspondem a nenhuma rota.
+1. Passa o pedido pelo **middleware global** listado em `bootstrap/app.php` (no skeleton: live reload e depois CSRF). O middleware global é executado em todos os pedidos, incluindo os que não correspondem a nenhuma rota.
 2. Entrega-o ao **router**, que procura a primeira rota cujo URI e método correspondem. Um URI correspondente com o método errado lança um 405; sem correspondência, lança um 404.
 3. Resolve os parâmetros da rota (incluindo o [model binding](routing.md#model-binding-nas-rotas)) e converte os declarados `int` / `float` na ação — um número inválido dá um 404.
 4. Executa o **middleware de rota** (primeiro o do grupo, depois o da própria rota).

@@ -34,7 +34,7 @@ As diretivas próprias devolvem código que **não** é escapado; faça o escape
 
 ## CSRF
 
-O skeleton regista `App\Http\Middleware\CsrfMiddleware` globalmente. Todos os pedidos `POST`, `PUT`, `PATCH` e `DELETE` têm de levar o token da sessão no campo `_token` (`@csrf`) ou no cabeçalho `X-CSRF-TOKEN`; os tokens são comparados com `hash_equals()`. Uma discrepância devolve `419` (em JSON para clientes JSON).
+O `CsrfMiddleware` está no middleware global de todos os projetos novos. Todos os pedidos `POST`, `PUT`, `PATCH` e `DELETE` têm de levar o token da sessão no campo `_token` (`@csrf`) ou no cabeçalho `X-CSRF-TOKEN`; os tokens são comparados com `hash_equals()`. Uma discrepância devolve `419` (em JSON para clientes JSON).
 
 ```lte
 <form method="POST" action="/profile">
@@ -130,7 +130,7 @@ Route::post('/login', [AuthController::class, 'login'])
     ));
 ```
 
-Registe o `CorsMiddleware` globalmente, em `App\Http\Kernel`, e não num grupo de rotas: os browsers enviam primeiro um pedido `OPTIONS`, que não corresponde a nenhuma rota do grupo (ver [Middleware](middleware.md#cors)).
+Registe o `CorsMiddleware` globalmente, em `bootstrap/app.php`, e não num grupo de rotas: os browsers enviam primeiro um pedido `OPTIONS`, que não corresponde a nenhuma rota do grupo (ver [Middleware](middleware.md#cors)).
 
 O `CorsMiddleware` recusa a combinação insegura de `['*']` com `allowCredentials: true`. Os pedidos limitados recebem `429` com `Retry-After`.
 

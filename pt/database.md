@@ -34,14 +34,14 @@ DB_PASS=secret
 
 > **Nota** Desde a luany/cli 1.6, os comandos de base de dados do `luany` (`migrate*`, `db:seed`, `doctor`) usam o mesmo valor predefinido, `sqlite`. Os projetos em MySQL ou PostgreSQL têm de definir `DB_CONNECTION` no `.env`.
 
-O `App\Providers\DatabaseServiceProvider` do skeleton lê estes valores e regista:
+A aplicação liga-se sozinha: o `Application::create()`, em `bootstrap/app.php`, lê estes valores e regista:
 
 | Binding no container | Valor |
 | --- | --- |
 | `connection` | Um singleton `Luany\Database\Connection`, aberto de forma preguiçosa na primeira query. |
 | `db` | O `\PDO` em bruto (usado pelas migrations e pelas regras de [validação](validation.md) `unique` / `exists`). |
 
-No `boot()`, chama `Model::setConnection(fn () => $app->make('connection'))`, para que todos os [modelos](models.md) partilhem a ligação.
+Todos os [modelos](models.md) partilham a ligação. Para usar outra, [registe `connection` num provider](providers.md#exemplo-outra-ligação-à-base-de-dados).
 
 ## Criar uma ligação
 

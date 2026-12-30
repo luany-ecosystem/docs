@@ -16,22 +16,7 @@ No [benchmark público](https://github.com/luany-ecosystem/luany-benchmarks) (pe
 
 ## Ativar
 
-O front controller do skeleton e do starter (`public/index.php`, 1.16 ou posterior) já tem o ramo do worker:
-
-```php
-use Luany\Framework\Http\Worker;
-
-$app = require dirname(__DIR__) . '/bootstrap/app.php';
-
-if (class_exists(Worker::class) && Worker::active()) {
-    Worker::run($app);
-    return;
-}
-
-// … o caminho clássico, sem alterações
-```
-
-O `Worker::active()` só é verdadeiro quando o FrankenPHP corre o script como worker, por isso o mesmo ficheiro continua a funcionar com php-fpm, Apache e `luany serve`. Os projetos criados antes da 1.16 podem copiar este bloco.
+Não há nada a mudar: o `public/index.php` chama o `run()`, que arranca uma vez e responde a um pedido a seguir ao outro quando o FrankenPHP o corre como worker. Com php-fpm, Apache e `luany serve` responde a um só pedido, como sempre.
 
 ### Em desenvolvimento
 

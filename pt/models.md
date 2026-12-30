@@ -1,6 +1,6 @@
 # Modelos
 
-Os modelos são classes Active Record: cada classe corresponde a uma tabela e cada instância a uma linha. Estendem `Luany\Database\Model` e partilham a ligação registada pelo `DatabaseServiceProvider` do skeleton (ver [Introdução](database.md)).
+Os modelos são classes Active Record: cada classe corresponde a uma tabela e cada instância a uma linha. Estendem `Luany\Database\Model` e partilham a ligação da aplicação (ver [Introdução](database.md)).
 
 ## Definir modelos
 

@@ -76,13 +76,13 @@ Class names are built through the container, so their constructor dependencies a
 
 ## PSR-15 middleware in the Kernel
 
-The HTTP Kernel's global `$middleware` list accepts PSR-15 middleware too, as a class name or an instance, and wraps it the same way:
+The [global middleware](middleware.md#global-middleware) in `bootstrap/app.php` accepts PSR-15 middleware too, as a class name or an instance, and wraps it the same way:
 
 ```php
-protected array $middleware = [
+middleware: [
     CsrfMiddleware::class,
     \Middlewares\ResponseTime::class,
-];
+],
 ```
 
 It runs on every request, before routing. See [Middleware](middleware.md#psr-15-middleware).

@@ -34,7 +34,7 @@ Custom directives return code that is **not** escaped; escape inside the generat
 
 ## CSRF
 
-The skeleton registers `App\Http\Middleware\CsrfMiddleware` globally. Every `POST`, `PUT`, `PATCH` and `DELETE` request must carry the session token in the `_token` field (`@csrf`) or the `X-CSRF-TOKEN` header; tokens are compared with `hash_equals()`. A mismatch returns `419` (JSON for JSON clients).
+`CsrfMiddleware` is in the global middleware of every new project. Every `POST`, `PUT`, `PATCH` and `DELETE` request must carry the session token in the `_token` field (`@csrf`) or the `X-CSRF-TOKEN` header; tokens are compared with `hash_equals()`. A mismatch returns `419` (JSON for JSON clients).
 
 ```lte
 <form method="POST" action="/profile">
@@ -130,7 +130,7 @@ Route::post('/login', [AuthController::class, 'login'])
     ));
 ```
 
-Register `CorsMiddleware` globally, in `App\Http\Kernel`, not on a route group: browsers first send an `OPTIONS` request, which matches no route of the group (see [Middleware](middleware.md#cors)).
+Register `CorsMiddleware` globally, in `bootstrap/app.php`, not on a route group: browsers first send an `OPTIONS` request, which matches no route of the group (see [Middleware](middleware.md#cors)).
 
 `CorsMiddleware` refuses the unsafe combination of `['*']` with `allowCredentials: true`. Rate-limited requests receive `429` with `Retry-After`.
 

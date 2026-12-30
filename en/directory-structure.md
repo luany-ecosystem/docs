@@ -8,12 +8,9 @@ A new Luany project is deliberately small: nothing in it is demo code you have t
 my-app/
 ├── app/
 │   ├── Controllers/            HTTP controllers (Controller.php is the base class)
-│   ├── Exceptions/Handler.php  Error pages and reporting
-│   ├── Http/
-│   │   ├── Kernel.php          Global middleware
-│   │   └── Middleware/         Application middleware (CsrfMiddleware)
+│   ├── Middleware/             Your middleware
 │   ├── Models/                 Database models (User)
-│   └── Providers/              Service providers (App, Database)
+│   └── Providers/              Service providers
 ├── bootstrap/app.php           Creates and configures the application
 ├── config/app.php              Name, environment, URL, timezone, locale
 ├── database/
@@ -28,7 +25,7 @@ my-app/
 ├── tests/                      PHPUnit tests
 ├── views/                      LTE templates
 │   ├── components/flash.lte
-│   ├── errors/404.lte, 500.lte
+│   ├── errors/404.lte, 500.lte, error.lte
 │   ├── layouts/main.lte
 │   └── pages/home.lte
 ├── .env / .env.example
@@ -43,17 +40,15 @@ Application code lives here, autoloaded under the `App\` namespace (PSR-4).
 | Path | Contents |
 | --- | --- |
 | `app/Controllers` | `App\Controllers\…` — see [Controllers](controllers.md). `luany make:controller` writes here |
-| `app/Http/Kernel.php` | Extends the framework Kernel; lists the [global middleware](middleware.md#global-middleware) |
-| `app/Http/Middleware` | Your middleware; `luany make:middleware` writes here |
-| `app/Exceptions/Handler.php` | Renders error pages and reports exceptions — see [Error Handling](errors.md) |
+| `app/Middleware` | Your middleware; `luany make:middleware` writes here |
 | `app/Models` | [Models](models.md) |
-| `app/Providers` | [Service providers](providers.md). `DatabaseServiceProvider` opens the connection from `.env` |
+| `app/Providers` | [Service providers](providers.md) |
 
-Generators create further directories on demand, such as `app/Http/Requests` (`luany make:request`).
+Generators create further directories on demand, such as `app/Requests` (`luany make:request`).
 
 ## `bootstrap/app.php`
 
-Creates the `Application` container, loads `.env`, registers the service providers and binds the application's Kernel and error Handler. `public/index.php` and the tests both start from this file. See [Request Lifecycle](request-lifecycle.md).
+Creates the application, with its [service providers](providers.md) and [global middleware](middleware.md#global-middleware), from `.env`. `public/index.php` and the tests both start from this file. See [Request Lifecycle](request-lifecycle.md).
 
 ## `config`
 

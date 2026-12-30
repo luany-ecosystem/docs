@@ -37,61 +37,46 @@ Without a message, a standard reason is used: `Bad Request`, `Unauthorized`, `Fo
 
 ## The exception handler
 
-`app/Exceptions/Handler.php` extends `Luany\Framework\Exceptions\Handler` and is bound in `bootstrap/app.php`, with debug mode taken from `APP_DEBUG`:
-
-```php
-$app->singleton(
-    \Luany\Framework\Exceptions\Handler::class,
-    fn() => new App\Exceptions\Handler((bool) Env::get('APP_DEBUG', false))
-);
-```
+`Luany\Framework\Exceptions\Handler` turns exceptions into pages and log entries. Your views are its pages, so most applications need no handler of their own.
 
 For each exception the Kernel calls `report()`, then `render()` — or [`renderJson()`](#json-apis) when the request expects JSON.
 
 ### Rendering
 
-The base `render()` method produces:
+An error page is a view. The first one that exists is used:
 
-| Status | Debug off | Debug on |
-| --- | --- | --- |
-| 4xx | `<h1>404 — Not Found</h1>` | Same |
-| 5xx | `<h1>500 — Server Error</h1>` | Debug page: exception class, message, file, line, request and stack trace |
+1. `views/errors/{status}.lte`, such as `403.lte` or `419.lte` (expired form);
+2. `views/errors/500.lte`, for any other 5xx;
+3. `views/errors/error.lte`, for any status.
+
+The skeleton has `404.lte`, `500.lte` and `error.lte`, which extend the main layout. Edit them freely. They get two variables:
+
+| Variable | Value |
+| --- | --- |
+| `$status` | `403` |
+| `$message` | The text given to `abort()`, or the standard reason. For a 5xx it is always "Server Error", so internal details never reach the page |
+
+Without a view, the page is `<h1>404 — Not Found</h1>`. With `APP_DEBUG=true` a 5xx shows the debug page: exception class, message, file, line, request and stack trace. If an error view itself fails, the minimal page is shown and the failure is logged.
 
 The texts follow the language of the visitor (framework 1.23): with `APP_LOCALE=pt`, a 404 says "Página não encontrada". See [Error texts](localization.md#error-texts). JSON responses keep the English text.
 
-The skeleton's Handler renders your own views instead:
+### A handler of your own
 
-| Status | View |
-| --- | --- |
-| 404 | `views/errors/404.lte` |
-| 5xx | `views/errors/500.lte` (the debug page when `APP_DEBUG=true`) |
-| Other 4xx | Falls back to the base handler |
-
-Edit those views freely — they extend the main layout. To add pages for other statuses, look the view up by status code:
+To answer some exceptions in another way, extend the class and pass it in `bootstrap/app.php`: `Application::create(…, handler: App\Exceptions\Handler::class)`.
 
 ```php
-public function render(\Throwable $e): Response
+namespace App\Exceptions;
+
+class Handler extends \Luany\Framework\Exceptions\Handler
 {
-    $status = $this->statusCodeFor($e);
-
-    if ($status >= 500 && $this->debug) {
-        return parent::render($e);
+    public function render(\Throwable $e): Response
+    {
+        return $e instanceof PaymentDeclinedException
+            ? redirect('/checkout')
+            : parent::render($e);
     }
-
-    $view = is_file(app()->viewsPath("errors/{$status}.lte"))
-        ? "errors.{$status}"
-        : ($status >= 500 && is_file(app()->viewsPath('errors/500.lte')) ? 'errors.500' : null);
-
-    if ($view === null) {
-        return parent::render($e);
-    }
-
-    return Response::make(view($view, ['exception' => $e]), $status)
-        ->withHeaders($this->headersFor($e));
 }
 ```
-
-Then create `views/errors/403.lte`, `views/errors/419.lte` and so on.
 
 | Helper method | Returns |
 | --- | --- |
@@ -126,8 +111,6 @@ protected array $dontReport = [
     \App\Exceptions\PaymentDeclinedException::class,
 ];
 ```
-
-> **Note** Projects created from a skeleton older than 1.4.2 declare `protected array $dontReport = [];` in `app/Exceptions/Handler.php`, which replaces the default list and logs every 404 and `abort()` as an error. Delete that line.
 
 Override `report()` to send exceptions elsewhere:
 

@@ -18,27 +18,20 @@ public/index.php
 Every request enters through `public/index.php`:
 
 ```php
-$app = require dirname(__DIR__) . '/bootstrap/app.php';
-
-$kernel   = $app->make(Kernel::class);
-$kernel->boot();
-
-$request  = Request::fromGlobals();
-$response = $kernel->handle($request);
-$response->send();
-
-$kernel->terminate($request, $response);
+(require dirname(__DIR__) . '/bootstrap/app.php')->run();
 ```
+
+`run()` boots the Kernel, handles the request, sends the response and calls `terminate()`: the steps below.
 
 ## 2. Bootstrapping
 
-`bootstrap/app.php` creates the application and returns it:
+`bootstrap/app.php` creates the application with `Application::create()` and returns it:
 
 1. Loads Composer's autoloader.
 2. Creates `Luany\Framework\Application` — the [service container](container.md). It registers itself, so `app()` works from here on.
 3. Loads `.env` with `Env::load()` and asserts `APP_ENV` and `APP_URL` with `Env::required()`.
-4. Registers the service providers. `$app->register()` calls each provider's `register()` method **immediately**; `boot()` is deferred.
-5. Binds `App\Http\Kernel` as the HTTP Kernel and `App\Exceptions\Handler` as the error handler.
+4. Registers the database of `.env`, then your service providers. It calls each provider's `register()` method **immediately**; `boot()` is deferred.
+5. Keeps the global middleware for the Kernel.
 
 ## 3. Booting the Kernel
 
@@ -87,7 +80,7 @@ Because routes are loaded **before** providers boot, a provider's `boot()` metho
 
 `Kernel::handle()` then:
 
-1. Sends the request through the **global middleware** listed in `App\Http\Kernel::$middleware` (in the skeleton: live reload, then CSRF). Global middleware runs for every request, including ones that match no route.
+1. Sends the request through the **global middleware** listed in `bootstrap/app.php` (in the skeleton: live reload, then CSRF). Global middleware runs for every request, including ones that match no route.
 2. Passes it to the **router**, which finds the first route whose URI and method match. A matching URI with the wrong method throws a 405; no match throws a 404.
 3. Resolves route parameters (including [model bindings](routing.md#route-model-binding)) and converts those declared `int` / `float` in the action — an invalid number is a 404.
 4. Runs the **route middleware** (group middleware first, then the route's own).
