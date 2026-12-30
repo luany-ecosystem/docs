@@ -105,6 +105,8 @@ A new project gets the latest version of each package. To update an existing one
 composer update "luany/*"
 ```
 
+A project on 1.x needs a few changes: see [Upgrading to 2.0](upgrade.md).
+
 ## Running the application
 
 ```bash
