@@ -10,7 +10,19 @@ Luany can be written in Portuguese end to end — views, framework API, validati
 | CLI messages | `LUANY_DEV_LANGUAGE=pt` | luany/cli 1.11 |
 | CLI commands: `luany criar:controlador`… | always on | luany/cli 1.13 |
 | Generated code in Portuguese | `LUANY_SYNTAX=pt` (+ `luany/pt` for PHP) | luany/cli 1.13 |
-| PHP keywords: `se`, `paracada`, `retornar`… in `.lphp` files (experimental) | `composer require luany/lphp` — see [PHP in Portuguese](lphp.md) | luany/lphp 0.1, cli 1.14 |
+| PHP keywords: `se`, `paracada`, `retornar`… in `.lphp` files | `composer require luany/lphp` — see [PHP in Portuguese](lphp.md) | luany/lphp 1.0 |
+
+## Start a project
+
+```bash
+luany novo loja
+cd loja
+luany dev
+```
+
+`luany novo` asks which project to create. The default is the starter in Portuguese: sign-up, sign-in, password recovery and email verification, with the code, the pages, the emails and the error pages in Portuguese. Every layer of the table is on, except `.lphp`. Without questions: `luany novo loja --starter -n` (CLI 1.25).
+
+To add Portuguese to an existing project, turn on the layers you want.
 
 ## Views
 
@@ -82,6 +94,22 @@ Rota::recurso('produtos', ProdutoControlador::class);
 
 Helpers: `vista()`, `redirecionar()`, `validar()`, `rota()`, `sessao()`, `valorAnterior()`, `abortar()`, `traduzir()`, `registo()`.
 
+## Jobs, files, permissions and email
+
+Since luany/pt 1.3:
+
+```php
+despachar(new EnviarFatura($fatura));                                      // class EnviarFatura extends Tarefa
+agenda()->tarefa(new EnviarRelatorio())->diasUteis('08:00');               // bootstrap/schedule.php
+$caminho = armazenamento('public')->guardarEnviado('avatares', $dados['avatar']);
+autorizar('atualizar', $produto);                                          // ProdutoPolicy::atualizar()
+correio($email)->assunto('Bem-vindo')->enviar('emails.boas-vindas', ['nome' => $nome]);
+$utilizador = autenticacao()->utilizador();
+$total = lembrar('total', 600, fn () => Produto::contar());                // cache
+```
+
+See [Queue](queue.md), [Scheduler](scheduler.md), [File Storage](storage.md) and [Authorization](authorization.md), which show the examples in both languages.
+
 ## Validation rules
 
 Accepted in every project: `obrigatorio`, `texto`, `inteiro`, `entre`, `data`, `depois`… See [Validation](validation.md#portuguese-rule-names).
@@ -94,14 +122,14 @@ LUANY_DEV_LANGUAGE=pt
 
 ```text
 ✓  Vista criada: views/pages/sobre.lte
-✗  Utilização: luany make:controller <ControllerName>
+✗  Utilização: luany criar:controlador <Nome>
 ```
 
 Message codes (`LUANY-MAKE-003`) are the same in every language. `--json` and `--dry-run` work the same way — see [CLI](cli.md).
 
 ## Commands and generators
 
-Every command has a Portuguese name, always available: `criar:controlador`, `criar:modelo`, `criar:migracao`, `criar:vista`, `criar:requisicao`, `criar:funcionalidade`, `migrar`, `migrar:estado`, `migrar:reverter`, `migrar:recriar`, `bd:semear`, `rota:listar`, `vista:verificar`, `chave:gerar`, `cache:limpar`, `env:cifrar`, `diagnostico`, `sobre`, `atualizar`… `luany list` shows them all when `LUANY_DEV_LANGUAGE=pt`.
+Every command has a Portuguese name, always available: `criar:controlador`, `criar:modelo`, `criar:migracao`, `criar:vista`, `criar:requisicao`, `criar:funcionalidade`, `migrar`, `migrar:estado`, `migrar:reverter`, `migrar:recriar`, `bd:semear`, `rota:listar`, `vista:verificar`, `chave:gerar`, `cache:limpar`, `env:cifrar`, `diagnostico`, `sobre`, `atualizar`… `luany listar` shows them all when `LUANY_DEV_LANGUAGE=pt`.
 
 With `LUANY_SYNTAX=pt` the generators write Portuguese views; with `luany/pt` installed they write Portuguese PHP too. Field types can be Portuguese:
 
@@ -114,7 +142,9 @@ luany criar:funcionalidade Autor nome:texto bio:texto_longo? ativo:booleano pape
 | `app/Models/Autor.php` | `class Autor extends Modelo`, `$tabela = 'autores'`, `pertenceA(Papel::class)` |
 | `app/Controllers/AutorControlador.php` | `vista()`, `validar()` with `obrigatorio\|texto`, `Autor::criar()` |
 | `database/migrations/…_create_autores_table.php` | `Esquema::para($pdo)->criar(…, function (Tabela $t) { $t->texto('nome'); … })` |
-| `views/pages/autores/*.lte` | `@estende`, `@secao`, `@listar`… and Portuguese texts |
-| `routes/autores.php` | `Rota::recurso('autores', AutorControlador::class)` |
+| `views/pages/autores/` | `lista`, `ver`, `criar` and `editar`: `@estende`, `@secao`, `@listar`… and Portuguese texts |
+| `routes/autores.php` | `Rota::recurso('autores', …)` with `/autores/criar` and `/autores/{id}/editar` |
 
 Table names use the Portuguese plural (`autor` → `autores`, `papel` → `papeis`, `cancao` → `cancoes`).
+
+The other generators write Portuguese too (CLI 1.26): `criar:tarefa` a class with `executar()`, `criar:politica` the methods `ver`, `criar`, `atualizar` and `apagar`, and `criar:requisicao`, `criar:middleware`, `criar:seeder` and `criar:teste`.

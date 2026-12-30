@@ -102,6 +102,23 @@ Um campo `email` recebe um índice único e uma regra `unique`. Em `update()`, a
 
 As regras `unique` e `exists` consultam a base de dados através do presence verifier que o framework configura a partir do binding `db` — consulte [Validação](validation.md).
 
+## Em português
+
+Num projeto com `LUANY_SYNTAX=pt` e o luany/pt, o mesmo comando escreve o código, as vistas e os endereços em português:
+
+```bash
+luany criar:funcionalidade Livro titulo:texto preco:decimal 'resumo:texto_longo?'
+```
+
+| Endereço | Ação | Vista |
+|---|---|---|
+| `/livros` | `index` | `views/pages/livros/lista.lte` |
+| `/livros/{id}` | `show` | `views/pages/livros/ver.lte` |
+| `/livros/criar` | `create` | `views/pages/livros/criar.lte` |
+| `/livros/{id}/editar` | `edit` | `views/pages/livros/editar.lte` |
+
+O controlador é `LivroControlador`. Os endereços em português precisam do luany/pt 1.4 e da CLI 1.25; as funcionalidades que já existem não mudam. Veja [Programar em português](portuguese.md#comandos-e-geradores).
+
 ## Ficheiros gerados
 
 | Ficheiro | Conteúdo |

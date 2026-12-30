@@ -2,7 +2,7 @@
 
 `.lphp` files are PHP written with Portuguese keywords — `se`, `paracada`, `retornar`, `classe`. Each one is compiled into a plain `.php` file next to it, which is what PHP, Composer, your editor and the debugger use. This is layer L4 of [Programming in Portuguese](portuguese.md).
 
-> **Warning** Experimental (`luany/lphp` 0.x). It is a teaching and learning mode; the vocabulary may still grow.
+Stable since `luany/lphp` 1.0. Within 1.x no word is removed or changes its meaning. A new word comes only in a minor version, because it becomes reserved.
 
 ## The three rules
 
@@ -57,6 +57,33 @@ classe EncomendaControlador estende Controller
 
 The generated `.php` has exactly the same lines, so a PHP error, a PHPStan report or an Xdebug breakpoint at line 14 of the `.php` is line 14 of the `.lphp`.
 
+A migration, which is an anonymous class, is written the same way (luany/lphp 1.0):
+
+```php
+<?php
+
+usar Luany\Database\Migration\Migration;
+usar Luany\Pt\Esquema;
+usar Luany\Pt\Tabela;
+
+retornar novo classe estende Migration
+{
+    publico funcao up(\PDO $pdo): void
+    {
+        Esquema::para($pdo)->criar('livros', funcao (Tabela $t) {
+            $t->id();
+            $t->texto('titulo');
+            $t->marcasTempo();
+        });
+    }
+
+    publico funcao down(\PDO $pdo): void
+    {
+        Esquema::para($pdo)->apagarSeExistir('livros');
+    }
+};
+```
+
 ## Vocabulary
 
 | PHP | Portuguese | PHP | Portuguese |
@@ -85,11 +112,12 @@ Only keywords are replaced; strings, comments and heredocs are never touched. A 
 |---|---|---|
 | After `->`, `?->` or `::` | `$carrinho->novo()`, `Encomenda::novo()` | method `novo` |
 | Before `::` | `Classe::criar()` | class `Classe` |
-| After `como` | `paracada ($a como $novo)` | — |
+| After `como`, except `publico`, `protegido` and `privado` | `paracada ($a como $novo)` | — |
 | As a declared name | `funcao novo()`, `constante SE = 1` | names `novo`, `SE` |
+| As the case of an enum | `caso Novo;` | the case `Novo` |
 | As a named argument | `criar(novo: true)` | argument `novo` |
 
-The one exception is **`estatico::`**, which is `static::`. Inside a `.lphp`, the vocabulary words are reserved: do not use them as names of classes, functions or constants of your own.
+Two exceptions: **`estatico::`** is always `static::`, and `usar T { f como protegido; }` changes the visibility of the method, as in PHP. Inside a `.lphp`, the vocabulary words are reserved: do not use them as names of classes, functions or constants of your own.
 
 Compile errors use the words you wrote: `syntax error, unexpected token "retornar", expecting variable … on line 3`.
 

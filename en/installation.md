@@ -36,6 +36,8 @@ export PATH="$PATH:$HOME/.composer/vendor/bin"
 luany new my-app
 ```
 
+To write the application in Portuguese, use `luany novo my-app`: see [Programming in Portuguese](portuguese.md#start-a-project).
+
 `luany new` asks its questions **before** Composer runs, so you can walk away while dependencies install:
 
 ```
@@ -64,6 +66,7 @@ If the PDO extension for the chosen driver is missing, the command explains how 
 
 | Option | Description |
 | --- | --- |
+| `--starter` / `--no-starter` | Create the project in Portuguese with accounts (`luany/starter`), or the base project (CLI 1.25) |
 | `--database=sqlite\|mysql\|pgsql` | Choose the database without being asked |
 | `--git` / `--no-git` | Initialize (or skip) a git repository |
 | `--no-migrate` | Do not run the migrations for SQLite |
@@ -90,10 +93,10 @@ The skeleton's post-install script copies `.env.example` to `.env`, writes a fre
 
 ### Versions
 
-New projects start from skeleton 1.4.2 with `luany/framework` 1.4 and `luany/core` 1.4. To bring an existing project up to date:
+A new project gets the latest version of each package. To update an existing one:
 
 ```bash
-composer update luany/framework luany/core
+composer update "luany/*"
 ```
 
 Projects created before skeleton 1.4.2 should also add `/storage/sessions/` to `.gitignore` and delete the empty `$dontReport` override in `app/Exceptions/Handler.php` — see [Error Handling](errors.md#reporting).

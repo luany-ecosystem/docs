@@ -24,6 +24,8 @@ Run `luany` (or `luany list`) without arguments to see all commands:
 luany
 ```
 
+`luany --version` shows the installed version. A mistyped command gets a suggestion of the right one: `luany doctr` suggests `luany doctor`.
+
 ### Project detection
 
 Most commands must run inside a Luany project. The CLI walks up from the current directory until it finds a `composer.json` that requires `luany/framework` or `luany/core`, so you can run commands from any sub-directory.
@@ -80,7 +82,7 @@ Most commands must run inside a Luany project. The CLI walks up from the current
 | `about` | Show project and package versions |
 | `list` | List all available commands |
 
-`luany <command> --help` (or `-h`) shows what a command does and exits without running it — `luany migrate:fresh --help` never touches the database.
+`luany <command> --help` (or `-h`, or `luany help <command>`) shows what a command does and exits without running it — `luany migrate:fresh --help` never touches the database.
 
 ## Creating projects
 
@@ -90,14 +92,16 @@ luany new blog
 
 `luany new` runs `composer create-project luany/luany <name>` and then configures the project. In an interactive terminal it asks every question **before** Composer starts, so you can walk away while dependencies install:
 
-1. **Database** — a numbered menu: `sqlite` (default, nothing to install), `mysql` or `pgsql`. A driver whose PHP PDO extension is missing is marked `(PHP extension missing)`.
-2. **Credentials** (MySQL / PostgreSQL only) — host, port, database name, user and password, with defaults.
-3. **Git** — `Initialize a git repository? [Y/n]`, only when `git` is installed.
+1. **Project** — only with `luany novo`: the project in Portuguese with accounts (default), or the base project.
+2. **Database** — a numbered menu: `sqlite` (default, nothing to install), `mysql` or `pgsql`. A driver whose PHP PDO extension is missing is marked `(PHP extension missing)`.
+3. **Credentials** (MySQL / PostgreSQL only) — host, port, database name, user and password, with defaults.
+4. **Git** — `Initialize a git repository? [Y/n]`, only when `git` is installed.
 
 After Composer finishes, the CLI writes the `DB_*` settings to `.env`. With SQLite it also creates `database/database.sqlite` and runs the migrations, so the project is ready for `luany dev`.
 
 | Option | Description |
 |---|---|
+| `--starter` / `--no-starter` | Create the project in Portuguese with accounts (`luany/starter`), or the base project (CLI 1.25) |
 | `--database=sqlite\|mysql\|pgsql` | Choose the database without the prompt |
 | `--git` / `--no-git` | Initialize (or not) a git repository without the prompt |
 | `--no-migrate` | Do not run the migrations after creating a SQLite project |

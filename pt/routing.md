@@ -232,6 +232,14 @@ Rota::recurso('tags', TagController::class, ['exceto' => ['destroy']]);
 Rota::recursoApi('comments', CommentController::class);
 ```
 
+Para ter os endereços dos dois formulários em português (luany/pt 1.4). Os nomes das rotas não mudam:
+
+```php pt
+Rota::recurso('livros', LivroControlador::class, ['caminhos' => ['create' => 'criar', 'edit' => 'editar']]);
+
+rota('livros.create');   // /livros/criar
+```
+
 As rotas de recurso usam `{id}` como nome do parâmetro. Num recurso aninhado, indique o seu (core 1.6): `Route::resource('posts/{post}/comments', CommentController::class, ['parameter' => 'comment'])`.
 
 ## Rotas de vista

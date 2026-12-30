@@ -150,6 +150,20 @@ A regional locale falls back to its language, then to the fallback locale: with 
 
 Validation messages follow the same chain. The framework ships them in Portuguese (`pt`, with `pt_BR` overriding "ficheiro" → "arquivo"); any line can be overridden in your `lang/{locale}.php` with the same key, for example `'validation.required' => 'Preencha :field.'`.
 
+## Error texts
+
+The texts of the framework's own error pages are translated too (framework 1.23). Portuguese comes with the framework. Add or change any of them in `lang/{locale}.php`:
+
+```php
+// lang/fr.php
+return [
+    'http.404'  => 'Page introuvable',
+    'http.csrf' => 'Cette page a expiré. Actualisez-la et réessayez.',
+];
+```
+
+Keys: `http.400`, `http.401`, `http.403`, `http.404`, `http.405`, `http.422`, `http.429`, `http.500`, `http.error` (any other status), `http.csrf` (expired form), `http.link` (invalid link) and `http.action` (refused by a policy). A text you give to `abort()` is shown as you wrote it, and JSON responses stay in English.
+
 ## Dates
 
 `format_date()` writes a date in the current locale:

@@ -6,6 +6,10 @@ Enviar um email ou reduzir uma imagem demora. Uma fila faz esse trabalho fora do
 dispatch(new SendInvoice($invoice));
 ```
 
+```php pt
+despachar(new SendInvoice($invoice));
+```
+
 ## Preparação
 
 ```bash
@@ -56,6 +60,31 @@ class SendInvoice extends Job
 }
 ```
 
+```php pt
+namespace App\Jobs;
+
+use App\Models\Invoice;
+use Luany\Pt\Tarefa;
+
+class SendInvoice extends Tarefa
+{
+    public int $tries = 5;      // tentativas
+    public int $timeout = 30;   // segundos
+
+    public function __construct(private Invoice $invoice) {}
+
+    public function executar(): void
+    {
+        correio($this->invoice->email)->assunto('A sua fatura')->enviar('emails.invoice', ['invoice' => $this->invoice]);
+    }
+
+    public function falhou(\Throwable $erro): void
+    {
+        // já não será repetida
+    }
+}
+```
+
 - O construtor recebe o que a tarefa precisa de saber. Um modelo é guardado como a classe e o id, e lido de novo quando a tarefa corre. Um modelo dentro de outro objeto (um DTO, por exemplo) é guardado inteiro, com as colunas escondidas, e não é lido de novo: dê à tarefa o próprio modelo ou o id.
 - `handle()` recebe serviços. Não é possível guardar uma ligação ou uma closure.
 - Num worker não há sessão: `auth()->user()` é `null`. Dê à tarefa o utilizador de que precisa.
@@ -70,12 +99,22 @@ dispatch(new SendInvoice($invoice), delay: 600);       // daqui a 10 minutos
 dispatch(new SendInvoice($invoice), queue: 'emails');  // outra fila
 ```
 
+```php pt
+despachar(new SendInvoice($invoice));
+despachar(new SendInvoice($invoice), espera: 600);
+despachar(new SendInvoice($invoice), fila: 'emails');
+```
+
 Uma tarefa enviada dentro de uma [transação](database.md#transações) só existe se a transação for confirmada.
 
 Para enviar um email não precisa de uma classe:
 
 ```php
 app('mailer')->to($user->email)->subject('Bem-vindo')->queue('emails.welcome', ['name' => $user->name]);
+```
+
+```php pt
+correio($user->email)->assunto('Bem-vindo')->porNaFila('emails.welcome', ['name' => $user->name]);
 ```
 
 ## Correr o worker

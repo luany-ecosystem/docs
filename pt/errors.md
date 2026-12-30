@@ -57,6 +57,8 @@ O método `render()` base produz:
 | 4xx | `<h1>404 — Not Found</h1>` | Igual |
 | 5xx | `<h1>500 — Server Error</h1>` | Página de debug: classe da exceção, mensagem, ficheiro, linha, pedido e stack trace |
 
+Os textos seguem o idioma do visitante (framework 1.23): com `APP_LOCALE=pt`, um 404 diz "Página não encontrada". Veja [Textos dos erros](localization.md#textos-dos-erros). As respostas JSON mantêm o texto em inglês.
+
 O Handler do skeleton apresenta as suas próprias vistas:
 
 | Status | Vista |
@@ -64,6 +66,8 @@ O Handler do skeleton apresenta as suas próprias vistas:
 | 404 | `views/errors/404.lte` |
 | 5xx | `views/errors/500.lte` (a página de debug quando `APP_DEBUG=true`) |
 | Outros 4xx | Recorre ao handler base |
+
+O [starter em português](portuguese.md#começar-um-projeto) tem uma só vista para todos os erros, `views/errors/erro.lte`, com os textos em `lang/`. O seu middleware `PaginasDeErro` mostra também nessa vista um formulário expirado (419) e demasiados pedidos (429).
 
 Edite essas vistas à vontade — estendem o layout principal. Para adicionar páginas para outros status, procure a vista pelo código de status:
 
