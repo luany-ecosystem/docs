@@ -70,7 +70,6 @@ A maioria dos comandos tem de ser executada dentro de um projeto Luany. A CLI so
 | `optimize` | Caches de produção: env, config, rotas e lista de preload (`--allow-decrypted`) |
 | `optimize:clear` | Apaga as caches escritas pelo `optimize` |
 | `view:check` | Valida todas as vistas LTE sem as renderizar |
-| `compile` | Compila os ficheiros `.lphp` ([PHP em português](lphp.md)) para `.php`; `--check` para o CI |
 | `ai:context` | Escreve o `AGENTS.md` para assistentes de código — ver [IA e assistentes](ai.md) |
 | `key:generate` | Gera e define a `APP_KEY` no `.env` |
 | `cache:clear` | Limpa as vistas compiladas, as páginas e os valores em cache |
@@ -92,16 +91,14 @@ luany new blog
 
 `luany new` executa `composer create-project luany/luany <name>` e depois configura o projeto. Num terminal interativo, faz todas as perguntas **antes** de o Composer arrancar, para que possa ir tratar de outra coisa enquanto as dependências são instaladas:
 
-1. **Projeto** — só com `luany novo`: o projeto em português com contas (predefinido), ou o projeto base.
-2. **Base de dados** — um menu numerado: `sqlite` (predefinido, nada a instalar), `mysql` ou `pgsql`. Um driver cuja extensão PDO do PHP esteja em falta aparece marcado com `(PHP extension missing)`.
-3. **Credenciais** (apenas MySQL / PostgreSQL) — host, porta, nome da base de dados, utilizador e palavra-passe, com valores predefinidos.
-4. **Git** — `Initialize a git repository? [Y/n]`, apenas quando o `git` está instalado.
+1. **Base de dados** — um menu numerado: `sqlite` (predefinido, nada a instalar), `mysql` ou `pgsql`. Um driver cuja extensão PDO do PHP esteja em falta aparece marcado com `(PHP extension missing)`.
+2. **Credenciais** (apenas MySQL / PostgreSQL) — host, porta, nome da base de dados, utilizador e palavra-passe, com valores predefinidos.
+3. **Git** — `Initialize a git repository? [Y/n]`, apenas quando o `git` está instalado.
 
 Quando o Composer termina, a CLI escreve as definições `DB_*` no `.env`. Com SQLite, cria também `database/database.sqlite` e executa as migrations, deixando o projeto pronto para `luany dev`.
 
 | Opção | Descrição |
 |---|---|
-| `--starter` / `--no-starter` | Cria o projeto em português com contas (`luany/starter`), ou o projeto base (CLI 1.25) |
 | `--database=sqlite\|mysql\|pgsql` | Escolhe a base de dados sem perguntar |
 | `--git` / `--no-git` | Inicializa (ou não) um repositório git sem perguntar |
 | `--no-migrate` | Não executa as migrations depois de criar um projeto SQLite |
@@ -347,11 +344,11 @@ luany make:feature Post title:string --dry-run   # plano e diff de cada ficheiro
 luany route:list --json                          # resultado legível por máquinas
 ```
 
-O `--json` imprime um envelope, formato `luany.cli/1`:
+O `--json` imprime um envelope, formato `luany.cli/2`:
 
 ```json
 {
-  "schema": "luany.cli/1",
+  "schema": "luany.cli/2",
   "ok": true,
   "command": "make:model",
   "cli_version": "1.12.0",
@@ -377,12 +374,11 @@ Em caso de falha, `ok` é `false`, o código de saída é diferente de zero e `e
 | `migrate`, `migrate:rollback [--step=N]` | lista o que correria / seria revertido; a base de dados não é tocada | `migrations`, `count` |
 | `migrate:fresh [--seed]` | lista as migrações que voltaria a correr; com `--json` exige `--force` (`LUANY-MIGRATE-014`) | `dropped`, `migrations`, `count`, `seeders` |
 | `db:seed` | indica o seeder sem o correr | `seeders` |
-| `compile` | lista os `.lphp` a compilar | `compiled`, ou `stale` com `--check`; `hook` |
-| `ai:context` | diff do `AGENTS.md` / `CLAUDE.md` | `agents`, `claude`, `language`, `syntax`, `packages` |
+| `ai:context` | diff do `AGENTS.md` / `CLAUDE.md` | `agents`, `claude`, `packages` |
 
 Os outros comandos recusam as duas flags (`LUANY-CLI-002` / `LUANY-CLI-003`) em vez de correrem a sério.
 
-Cada mensagem tem um código estável (`LUANY-<ÁREA>-<NNN>`) que não muda entre versões nem línguas. Com `LUANY_DEV_LANGUAGE=pt` (no ambiente ou no `.env`) os textos ficam em português — veja [Programar em português](portuguese.md).
+Cada mensagem tem um código estável (`LUANY-<ÁREA>-<NNN>`) que não muda entre versões. Os textos são em inglês.
 
 ## Códigos de saída
 

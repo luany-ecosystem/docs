@@ -33,24 +33,12 @@ __('welcome.title', ['name' => 'Ana']);             // 'Welcome, Ana!'
 __('footer.copyright', ['year' => date('Y'), 'name' => 'Luany']);
 ```
 
-```php pt
-traduzir('nav.home');                                     // 'Home'
-traduzir('welcome.title', ['name' => 'Ana']);             // 'Welcome, Ana!'
-traduzir('footer.copyright', ['year' => date('Y'), 'name' => 'Luany']);
-```
-
 In LTE views:
 
 ```lte
 <html lang="{{ locale() }}">
 ...
 <a href="{{ route('home') }}">{{ __('nav.home') }}</a>
-```
-
-```lte pt
-<html lang="{{ locale() }}">
-...
-<a href="{{ rota('home') }}">{{ traduzir('nav.home') }}</a>
 ```
 
 Lookup order: the active locale, then the fallback locale, then the **key itself** — a missing translation shows `nav.home` rather than an empty string. Placeholders are written `:name` in the string and passed without the colon.
@@ -120,39 +108,19 @@ Route::get('/locale/{locale}', function (Request $request, string $locale) {
 })->name('locale');
 ```
 
-```php pt
-use Luany\Core\Http\Request;
-use Luany\Framework\Support\Url;
-use Luany\Pt\Rota;
-
-Rota::get('/locale/{locale}', function (Request $request, string $locale) {
-    if (!app('translator')->isSupported($locale)) {
-        abortar(404);
-    }
-
-    $back = Url::sameHostOrFallback($request->header('Referer'), $request->header('Host'));
-
-    return redirecionar($back)->cookie('app_locale', $locale, time() + 60 * 60 * 24 * 365, secure: $request->isSecure());
-})->nome('locale');
-```
-
 ```lte
 <a href="{{ route('locale', ['locale' => 'pt']) }}">Português</a>
-```
-
-```lte pt
-<a href="{{ rota('locale', ['locale' => 'pt']) }}">Português</a>
 ```
 
 ## Regional locales
 
 A regional locale falls back to its language, then to the fallback locale: with `APP_LOCALE=pt_AO`, a key is looked up in `lang/pt_AO.php`, then `lang/pt.php`, then `lang/en.php`. Put only what differs in the regional file.
 
-Validation messages follow the same chain. The framework ships them in Portuguese (`pt`, with `pt_BR` overriding "ficheiro" → "arquivo"); any line can be overridden in your `lang/{locale}.php` with the same key, for example `'validation.required' => 'Preencha :field.'`.
+Validation messages follow the same chain. They are in English until `lang/{locale}.php` has a line for them, for example `'validation.required' => 'Le champ :field est obligatoire.'`. The key is `validation.` and the name of the rule; `min`, `max` and `between` have one line per kind of value (`validation.max.string`, `.numeric`, `.array`, `.file`).
 
 ## Error texts
 
-The texts of the framework's own error pages are translated too (framework 1.23). Portuguese comes with the framework. Add or change any of them in `lang/{locale}.php`:
+The texts of the framework's own error pages can be translated too. Add any of them in `lang/{locale}.php`:
 
 ```php
 // lang/fr.php
@@ -169,25 +137,20 @@ Keys: `http.400`, `http.401`, `http.403`, `http.404`, `http.405`, `http.422`, `h
 `format_date()` writes a date in the current locale:
 
 ```lte
-{{ format_date($post->created_at) }}            {{-- 23/11/2026 --}}
-{{ format_date($post->created_at, 'long') }}    {{-- 23 de novembro de 2026 --}}
+{{ format_date($post->created_at) }}            {{-- 2026-11-23 --}}
+{{ format_date($post->created_at, 'long') }}    {{-- November 23, 2026 --}}
 ```
 
-```lte pt
-{{ data($post->created_at) }}            {{-- 23/11/2026 --}}
-{{ data($post->created_at, 'long') }}    {{-- 23 de novembro de 2026 --}}
-```
+| Style | English |
+|---|---|
+| `short` (default) | `2026-11-23` |
+| `medium` | `Nov 23, 2026` |
+| `long` | `November 23, 2026` |
+| `full` | `Monday, November 23, 2026` |
+| `time` | `14:05` |
+| `datetime` | `2026-11-23 14:05` |
 
-| Style | Portuguese | English |
-|---|---|---|
-| `short` (default) | `23/11/2026` | `2026-11-23` |
-| `medium` | `23 nov 2026` | `Nov 23, 2026` |
-| `long` | `23 de novembro de 2026` | `November 23, 2026` |
-| `full` | `segunda-feira, 23 de novembro de 2026` | `Monday, November 23, 2026` |
-| `time` | `14:05` | `14:05` |
-| `datetime` | `23/11/2026 14:05` | `2026-11-23 14:05` |
-
-Dates are shown in the app timezone (`APP_TIMEZONE`). Portuguese and English do not need the intl extension; other locales use it when it is installed.
+English is built in. Every other locale uses the `intl` extension, which writes each style as that language does; without it, dates are in English. Dates are shown in the app timezone (`APP_TIMEZONE`).
 
 ## Long-running servers
 

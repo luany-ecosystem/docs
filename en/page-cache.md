@@ -38,7 +38,7 @@ Route::get('/menu', [MenuController::class, 'show'])->cache(ttl: 600, tags: ['me
 - **`vary`** keeps one page for each value of a cookie or header the page uses (see [Pages that depend on the visitor](#pages-that-depend-on-the-visitor)).
 - **`tags`** are tags of your own, for data the database cannot see (see [Data the cache cannot see](#data-the-cache-cannot-see)).
 
-The settings survive `luany route:cache` and `luany optimize`. In Portuguese ([luany/pt](portuguese.md)): `Rota::get(...)->cache(3600)` or `->cache(ttl: 600, etiquetas: ['menu'], variar: ['cookie:moeda'])`.
+The settings survive `luany route:cache` and `luany optimize`.
 
 Middleware runs on every request, cached or not. The cache only replaces the route's action (the controller, its queries and the template).
 

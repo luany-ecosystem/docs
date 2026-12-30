@@ -7,11 +7,6 @@ storage()->put('reports/2026.csv', $csv);
 $csv = storage()->get('reports/2026.csv');
 ```
 
-```php pt
-armazenamento()->guardar('reports/2026.csv', $csv);
-$csv = armazenamento()->ler('reports/2026.csv');
-```
-
 ## Private and public files
 
 | Disk | Where | Who can open its files |
@@ -33,18 +28,6 @@ public function update(Request $request): Response
     User::find(auth()->id())->update(['avatar' => $path]);
 
     return redirect('/profile');
-}
-```
-
-```php pt
-public function update(Request $requisicao): Response
-{
-    $dados = validar($requisicao->files(), ['avatar' => 'obrigatorio|imagem|max:2048']);
-
-    $caminho = armazenamento('public')->guardarEnviado('avatars', $dados['avatar']);
-    User::find(autenticacao()->id())->update(['avatar' => $caminho]);
-
-    return redirecionar('/profile');
 }
 ```
 
@@ -70,10 +53,6 @@ public function show(int $id): Response
 }
 ```
 
-```php pt
-return armazenamento()->descarregar($invoice->path, "Fatura {$invoice->number}.pdf");
-```
-
 `download()` makes the browser save it. `response()` lets the browser show images, audio, video, PDF and plain text, and save the rest. Both answer 404 when the file does not exist. The file is sent in pieces, so its size does not matter, and a visitor can seek in a video or resume a download.
 
 For a link that works without signing in, such as in an email, use a temporary address:
@@ -81,11 +60,6 @@ For a link that works without signing in, such as in an email, use a temporary a
 ```php
 $url = storage()->temporaryUrl($invoice->path, 3600);                 // for one hour
 $url = storage()->temporaryUrl($invoice->path, 3600, 'Invoice.pdf');  // saved with this name
-```
-
-```php pt
-$url = armazenamento()->urlTemporario($invoice->path, 3600);
-$url = armazenamento()->urlTemporario($invoice->path, 3600, 'Fatura.pdf');
 ```
 
 Anyone with the address can open the file until it expires. It is signed with `APP_KEY`.
@@ -104,8 +78,6 @@ Anyone with the address can open the file until it expires. It is signed with `A
 | `url($path)` | The address of a public file. |
 | `temporaryUrl($path, $seconds, $download = null)` | A signed address that expires. |
 | `response($path)`, `download($path, $name = null)` | A response with the file. |
-
-In Portuguese (luany/pt 1.3): `guardar`, `guardarEnviado`, `ler`, `abrir` (stream), `existe`, `tamanho`, `ultimaAlteracao`, `ficheiros`, `copiar`, `mover`, `apagar`, `url`, `urlTemporario`, `resposta`, `descarregar`.
 
 Reading a file that does not exist throws `Luany\Framework\Storage\FileNotFound`; any other failure throws `StorageException`. A path with `..` is refused.
 

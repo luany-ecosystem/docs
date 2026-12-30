@@ -27,23 +27,6 @@ class Post extends Model
 }
 ```
 
-```php pt
-namespace App\Models;
-
-use Luany\Pt\Modelo;
-
-class Post extends Modelo
-{
-    protected string $tabela = 'posts';
-
-    protected ?bool $datasAutomaticas = true;
-
-    protected array $preenchiveis = ['title', 'body', 'published_at'];
-
-    protected array $ocultos = [];
-}
-```
-
 | Property | Default | Purpose |
 | --- | --- | --- |
 | `$table` | `''` | Table name. Always set it — it is not inferred from the class name. |
@@ -68,14 +51,6 @@ $post  = Post::findOrFail(1);           // Post, or ModelNotFoundException
 $posts = Post::all();                   // array<Post>
 $posts = Post::all('published_at DESC, id DESC');
 $total = Post::count();
-```
-
-```php pt
-$post  = Post::encontrar(1);                 // ?Post
-$post  = Post::encontrarOuFalhar(1);         // Post, or ModelNotFoundException
-$posts = Post::todos();                      // array<Post>
-$posts = Post::todos('published_at DESC, id DESC');
-$total = Post::contar();
 ```
 
 `all()` accepts only `column [ASC|DESC]` terms separated by commas; anything else throws `\InvalidArgumentException`.
@@ -125,12 +100,6 @@ $user   = User::firstWhere('email = ?', [$email]);                // ?User
 $total  = User::count('active = ?', [1]);
 ```
 
-```php pt
-$admins = User::onde('role = ? AND active = ?', ['admin', 1]);   // array<User>
-$user   = User::primeiroOnde('email = ?', [$email]);             // ?User
-$total  = User::contar('active = ?', [1]);
-```
-
 > **Warning** `User::where('active', '=', 1)` is a `TypeError` — the static method is not the fluent one. Use `User::query()->where('active', '=', 1)->get()`. Never interpolate input into the raw condition.
 
 ## Inserting and updating
@@ -146,19 +115,6 @@ $post->title = 'Final title';
 $post->save();                                                 // UPDATE of changed columns only
 
 $post->update(['title' => 'New title']);                       // fill() + save()
-```
-
-```php pt
-$post = Post::criar(['title' => 'Hello', 'body' => '...']);   // INSERT, returns the refreshed model
-
-$post = new Post();
-$post->title = 'Draft';
-$post->guardar();                                             // INSERT
-
-$post->title = 'Final title';
-$post->guardar();                                             // UPDATE of the changed columns only
-
-$post->atualizar(['title' => 'New title']);                   // preencher() + guardar()
 ```
 
 `save()` returns `false` when an event listener cancelled it. An unchanged model issues no `UPDATE`. `create()` throws `\InvalidArgumentException` when none of the given keys is fillable.
@@ -188,12 +144,6 @@ $tag  = Tag::firstOrCreate(['slug' => 'php'], ['name' => 'PHP']);   // saved
 $stat = Stat::updateOrCreate(['day' => $today], ['hits' => $hits]);
 ```
 
-```php pt
-$tag  = Tag::primeiroOuNovo(['slug' => 'php'], ['name' => 'PHP']);      // not saved when new
-$tag  = Tag::primeiroOuCriar(['slug' => 'php'], ['name' => 'PHP']);     // saved
-$stat = Stat::atualizarOuCriar(['day' => $today], ['hits' => $hits]);
-```
-
 Both arrays go through mass assignment, so their keys must be fillable.
 
 ### Reloading
@@ -216,10 +166,6 @@ The change happens in the database, so simultaneous requests do not lose each ot
 
 ```php
 $post->delete();   // false if not persisted or cancelled by a "deleting" listener
-```
-
-```php pt
-$post->apagar();   // false when not persisted or a "deleting" listener cancels it
 ```
 
 ### Soft deletes
@@ -250,17 +196,6 @@ Trashed rows are excluded from `find()`, `all()`, `query()`, the static raw meth
 
 ```php
 protected array $casts = [
-    'active'       => 'bool',
-    'qty'          => 'int',
-    'price'        => 'decimal:2',
-    'options'      => 'array',
-    'published_at' => 'datetime',
-    'birthday'     => 'date',
-];
-```
-
-```php pt
-protected array $conversoes = [
     'active'       => 'bool',
     'qty'          => 'int',
     'price'        => 'decimal:2',
@@ -357,11 +292,6 @@ class User extends Model
 ```php
 $user->toArray();   // casts applied, $hidden removed, $appends added
 $user->toJson();    // JSON_UNESCAPED_UNICODE by default
-```
-
-```php pt
-$user->paraArray();   // casts applied, $ocultos removed, $appends added
-$user->paraJson();    // JSON_UNESCAPED_UNICODE by default
 ```
 
 ## Dirty tracking

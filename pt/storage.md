@@ -7,11 +7,6 @@ storage()->put('reports/2026.csv', $csv);
 $csv = storage()->get('reports/2026.csv');
 ```
 
-```php pt
-armazenamento()->guardar('reports/2026.csv', $csv);
-$csv = armazenamento()->ler('reports/2026.csv');
-```
-
 ## Ficheiros privados e públicos
 
 | Disco | Onde | Quem pode abrir os ficheiros |
@@ -33,18 +28,6 @@ public function update(Request $request): Response
     User::find(auth()->id())->update(['avatar' => $path]);
 
     return redirect('/profile');
-}
-```
-
-```php pt
-public function update(Request $requisicao): Response
-{
-    $dados = validar($requisicao->files(), ['avatar' => 'obrigatorio|imagem|max:2048']);
-
-    $caminho = armazenamento('public')->guardarEnviado('avatars', $dados['avatar']);
-    User::find(autenticacao()->id())->update(['avatar' => $caminho]);
-
-    return redirecionar('/profile');
 }
 ```
 
@@ -70,10 +53,6 @@ public function show(int $id): Response
 }
 ```
 
-```php pt
-return armazenamento()->descarregar($invoice->path, "Fatura {$invoice->number}.pdf");
-```
-
 `download()` faz o browser guardá-lo. `response()` deixa o browser mostrar imagens, áudio, vídeo, PDF e texto simples, e guardar o resto. Ambos respondem 404 quando o ficheiro não existe. O ficheiro é enviado aos pedaços, por isso o tamanho não importa, e o visitante pode saltar num vídeo ou retomar uma descarga.
 
 Para uma ligação que funcione sem iniciar sessão, como num email, use um endereço temporário:
@@ -81,11 +60,6 @@ Para uma ligação que funcione sem iniciar sessão, como num email, use um ende
 ```php
 $url = storage()->temporaryUrl($invoice->path, 3600);                // durante uma hora
 $url = storage()->temporaryUrl($invoice->path, 3600, 'Fatura.pdf');  // guardado com este nome
-```
-
-```php pt
-$url = armazenamento()->urlTemporario($invoice->path, 3600);
-$url = armazenamento()->urlTemporario($invoice->path, 3600, 'Fatura.pdf');
 ```
 
 Quem tiver o endereço pode abrir o ficheiro até expirar. É assinado com a `APP_KEY`.
@@ -104,8 +78,6 @@ Quem tiver o endereço pode abrir o ficheiro até expirar. É assinado com a `AP
 | `url($path)` | O endereço de um ficheiro público. |
 | `temporaryUrl($path, $seconds, $download = null)` | Um endereço assinado que expira. |
 | `response($path)`, `download($path, $name = null)` | Uma resposta com o ficheiro. |
-
-Em português (luany/pt 1.3): `guardar`, `guardarEnviado`, `ler`, `abrir` (stream), `existe`, `tamanho`, `ultimaAlteracao`, `ficheiros`, `copiar`, `mover`, `apagar`, `url`, `urlTemporario`, `resposta`, `descarregar`.
 
 Ler um ficheiro que não existe lança `Luany\Framework\Storage\FileNotFound`; qualquer outra falha lança `StorageException`. Um caminho com `..` é recusado.
 

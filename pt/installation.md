@@ -36,8 +36,6 @@ export PATH="$PATH:$HOME/.composer/vendor/bin"
 luany new my-app
 ```
 
-Para escrever a aplicação em português, use `luany novo my-app`: veja [Programar em português](portuguese.md#começar-um-projeto).
-
 O `luany new` faz as perguntas **antes** de o Composer arrancar, por isso pode afastar-se enquanto as dependências são instaladas:
 
 ```
@@ -66,7 +64,6 @@ Se a extensão PDO do driver escolhido estiver em falta, o comando explica como 
 
 | Opção | Descrição |
 | --- | --- |
-| `--starter` / `--no-starter` | Cria o projeto em português com contas (`luany/starter`), ou o projeto base (CLI 1.25) |
 | `--database=sqlite\|mysql\|pgsql` | Escolhe a base de dados sem perguntar |
 | `--git` / `--no-git` | Inicializa (ou não) um repositório git |
 | `--no-migrate` | Não executa as migrations para SQLite |

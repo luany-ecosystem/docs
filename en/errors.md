@@ -67,8 +67,6 @@ The skeleton's Handler renders your own views instead:
 | 5xx | `views/errors/500.lte` (the debug page when `APP_DEBUG=true`) |
 | Other 4xx | Falls back to the base handler |
 
-The [starter in Portuguese](portuguese.md#start-a-project) has one view for every error, `views/errors/erro.lte`, with its texts in `lang/`. Its `PaginasDeErro` middleware also shows an expired form (419) and too many requests (429) in that view.
-
 Edit those views freely — they extend the main layout. To add pages for other statuses, look the view up by status code:
 
 ```php

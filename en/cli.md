@@ -70,7 +70,6 @@ Most commands must run inside a Luany project. The CLI walks up from the current
 | `optimize` | Production caches: env, config, routes and a preload list (`--allow-decrypted`) |
 | `optimize:clear` | Delete the caches written by `optimize` |
 | `view:check` | Validate all LTE views without rendering |
-| `compile` | Compile the `.lphp` files ([PHP in Portuguese](lphp.md)) into `.php`; `--check` for CI |
 | `ai:context` | Write `AGENTS.md` for coding assistants — see [AI Assistants](ai.md) |
 | `key:generate` | Generate and set `APP_KEY` in `.env` |
 | `cache:clear` | Clear compiled views, cached pages and cached values |
@@ -92,16 +91,14 @@ luany new blog
 
 `luany new` runs `composer create-project luany/luany <name>` and then configures the project. In an interactive terminal it asks every question **before** Composer starts, so you can walk away while dependencies install:
 
-1. **Project** — only with `luany novo`: the project in Portuguese with accounts (default), or the base project.
-2. **Database** — a numbered menu: `sqlite` (default, nothing to install), `mysql` or `pgsql`. A driver whose PHP PDO extension is missing is marked `(PHP extension missing)`.
-3. **Credentials** (MySQL / PostgreSQL only) — host, port, database name, user and password, with defaults.
-4. **Git** — `Initialize a git repository? [Y/n]`, only when `git` is installed.
+1. **Database** — a numbered menu: `sqlite` (default, nothing to install), `mysql` or `pgsql`. A driver whose PHP PDO extension is missing is marked `(PHP extension missing)`.
+2. **Credentials** (MySQL / PostgreSQL only) — host, port, database name, user and password, with defaults.
+3. **Git** — `Initialize a git repository? [Y/n]`, only when `git` is installed.
 
 After Composer finishes, the CLI writes the `DB_*` settings to `.env`. With SQLite it also creates `database/database.sqlite` and runs the migrations, so the project is ready for `luany dev`.
 
 | Option | Description |
 |---|---|
-| `--starter` / `--no-starter` | Create the project in Portuguese with accounts (`luany/starter`), or the base project (CLI 1.25) |
 | `--database=sqlite\|mysql\|pgsql` | Choose the database without the prompt |
 | `--git` / `--no-git` | Initialize (or not) a git repository without the prompt |
 | `--no-migrate` | Do not run the migrations after creating a SQLite project |
@@ -347,11 +344,11 @@ luany make:feature Post title:string --dry-run   # plan and diff of every file, 
 luany route:list --json                          # machine-readable result
 ```
 
-`--json` prints one envelope, format `luany.cli/1`:
+`--json` prints one envelope, format `luany.cli/2`:
 
 ```json
 {
-  "schema": "luany.cli/1",
+  "schema": "luany.cli/2",
   "ok": true,
   "command": "make:model",
   "cli_version": "1.12.0",
@@ -377,12 +374,11 @@ On failure `ok` is `false`, the exit code is non-zero and `error` holds `code`, 
 | `migrate`, `migrate:rollback [--step=N]` | lists what would run / be rolled back; the database is not touched | `migrations`, `count` |
 | `migrate:fresh [--seed]` | lists the migrations it would re-run; with `--json` it needs `--force` (`LUANY-MIGRATE-014`) | `dropped`, `migrations`, `count`, `seeders` |
 | `db:seed` | names the seeder without running it | `seeders` |
-| `compile` | lists the `.lphp` files to compile | `compiled`, or `stale` with `--check`; `hook` |
-| `ai:context` | diff of `AGENTS.md` / `CLAUDE.md` | `agents`, `claude`, `language`, `syntax`, `packages` |
+| `ai:context` | diff of `AGENTS.md` / `CLAUDE.md` | `agents`, `claude`, `packages` |
 
 Other commands refuse both flags (`LUANY-CLI-002` / `LUANY-CLI-003`) instead of running for real.
 
-Every message has a stable code (`LUANY-<AREA>-<NNN>`) that never changes between versions or languages. With `LUANY_DEV_LANGUAGE=pt` (environment or `.env`) the texts are in Portuguese — see [Programming in Portuguese](portuguese.md).
+Every message has a stable code (`LUANY-<AREA>-<NNN>`) that never changes between versions.
 
 ## Exit codes
 
