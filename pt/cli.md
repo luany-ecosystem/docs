@@ -24,6 +24,8 @@ Execute `luany` (ou `luany list`) sem argumentos para ver todos os comandos:
 luany
 ```
 
+`luany --version` mostra a versão instalada. Um comando mal escrito recebe a sugestão do certo: `luany diagnostco` sugere `luany diagnostico`.
+
 ### Deteção do projeto
 
 A maioria dos comandos tem de ser executada dentro de um projeto Luany. A CLI sobe a partir da pasta atual até encontrar um `composer.json` que exija `luany/framework` ou `luany/core`, pelo que pode executar os comandos a partir de qualquer subpasta.
@@ -80,7 +82,7 @@ A maioria dos comandos tem de ser executada dentro de um projeto Luany. A CLI so
 | `about` | Mostra as versões do projeto e dos pacotes |
 | `list` | Lista todos os comandos disponíveis |
 
-`luany <comando> --help` (ou `-h`) mostra o que o comando faz e sai sem o executar — `luany migrate:fresh --help` nunca toca na base de dados.
+`luany <comando> --help` (ou `-h`, ou `luany ajuda <comando>`) mostra o que o comando faz e sai sem o executar — `luany migrate:fresh --help` nunca toca na base de dados.
 
 ## Criar projetos
 
@@ -90,14 +92,16 @@ luany new blog
 
 `luany new` executa `composer create-project luany/luany <name>` e depois configura o projeto. Num terminal interativo, faz todas as perguntas **antes** de o Composer arrancar, para que possa ir tratar de outra coisa enquanto as dependências são instaladas:
 
-1. **Base de dados** — um menu numerado: `sqlite` (predefinido, nada a instalar), `mysql` ou `pgsql`. Um driver cuja extensão PDO do PHP esteja em falta aparece marcado com `(PHP extension missing)`.
-2. **Credenciais** (apenas MySQL / PostgreSQL) — host, porta, nome da base de dados, utilizador e palavra-passe, com valores predefinidos.
-3. **Git** — `Initialize a git repository? [Y/n]`, apenas quando o `git` está instalado.
+1. **Projeto** — só com `luany novo`: o projeto em português com contas (predefinido), ou o projeto base.
+2. **Base de dados** — um menu numerado: `sqlite` (predefinido, nada a instalar), `mysql` ou `pgsql`. Um driver cuja extensão PDO do PHP esteja em falta aparece marcado com `(PHP extension missing)`.
+3. **Credenciais** (apenas MySQL / PostgreSQL) — host, porta, nome da base de dados, utilizador e palavra-passe, com valores predefinidos.
+4. **Git** — `Initialize a git repository? [Y/n]`, apenas quando o `git` está instalado.
 
 Quando o Composer termina, a CLI escreve as definições `DB_*` no `.env`. Com SQLite, cria também `database/database.sqlite` e executa as migrations, deixando o projeto pronto para `luany dev`.
 
 | Opção | Descrição |
 |---|---|
+| `--starter` / `--no-starter` | Cria o projeto em português com contas (`luany/starter`), ou o projeto base (CLI 1.25) |
 | `--database=sqlite\|mysql\|pgsql` | Escolhe a base de dados sem perguntar |
 | `--git` / `--no-git` | Inicializa (ou não) um repositório git sem perguntar |
 | `--no-migrate` | Não executa as migrations depois de criar um projeto SQLite |

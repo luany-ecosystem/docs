@@ -2,7 +2,7 @@
 
 Os ficheiros `.lphp` são PHP escrito com palavras-chave em português — `se`, `paracada`, `retornar`, `classe`. Cada um é compilado para um `.php` normal ao lado, que é o que o PHP, o Composer, o editor e o depurador usam. É a camada L4 de [Programar em português](portuguese.md).
 
-> **Warning** Experimental (`luany/lphp` 0.x). É um modo de ensino e aprendizagem; o vocabulário ainda pode crescer.
+Estável desde o `luany/lphp` 1.0. Na versão 1.x, nenhuma palavra é retirada nem muda de significado. Uma palavra nova só entra numa versão menor, porque passa a ser reservada.
 
 ## As três regras
 
@@ -57,6 +57,33 @@ classe EncomendaControlador estende Controller
 
 O `.php` gerado tem exatamente as mesmas linhas: um erro do PHP, um aviso do PHPStan ou um breakpoint do Xdebug na linha 14 do `.php` é a linha 14 do `.lphp`.
 
+Uma migration, que é uma classe anónima, escreve-se da mesma forma (luany/lphp 1.0):
+
+```php
+<?php
+
+usar Luany\Database\Migration\Migration;
+usar Luany\Pt\Esquema;
+usar Luany\Pt\Tabela;
+
+retornar novo classe estende Migration
+{
+    publico funcao up(\PDO $pdo): void
+    {
+        Esquema::para($pdo)->criar('livros', funcao (Tabela $t) {
+            $t->id();
+            $t->texto('titulo');
+            $t->marcasTempo();
+        });
+    }
+
+    publico funcao down(\PDO $pdo): void
+    {
+        Esquema::para($pdo)->apagarSeExistir('livros');
+    }
+};
+```
+
 ## Vocabulário
 
 | PHP | Português | PHP | Português |
@@ -87,6 +114,7 @@ Só as palavras-chave são substituídas; strings, comentários e heredocs nunca
 | Antes de `::` | `Classe::criar()` | a classe `Classe` |
 | Depois de `como` | `paracada ($a como $novo)` | — |
 | Como nome declarado | `funcao novo()`, `constante SE = 1` | os nomes `novo`, `SE` |
+| Como caso de um enum | `caso Novo;` | o caso `Novo` |
 | Como argumento nomeado | `criar(novo: true)` | o argumento `novo` |
 
 A única exceção é **`estatico::`**, que é `static::`. Dentro de um `.lphp`, as palavras do vocabulário são reservadas: não as use como nomes das suas classes, funções ou constantes.

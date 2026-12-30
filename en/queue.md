@@ -6,6 +6,10 @@ Sending an email or resizing an image takes time. A queue does it outside the re
 dispatch(new SendInvoice($invoice));
 ```
 
+```php pt
+despachar(new SendInvoice($invoice));
+```
+
 ## Setup
 
 ```bash
@@ -56,6 +60,31 @@ class SendInvoice extends Job
 }
 ```
 
+```php pt
+namespace App\Jobs;
+
+use App\Models\Invoice;
+use Luany\Pt\Tarefa;
+
+class SendInvoice extends Tarefa
+{
+    public int $tries = 5;      // tentativas
+    public int $timeout = 30;   // segundos
+
+    public function __construct(private Invoice $invoice) {}
+
+    public function executar(): void
+    {
+        correio($this->invoice->email)->assunto('A sua fatura')->enviar('emails.invoice', ['invoice' => $this->invoice]);
+    }
+
+    public function falhou(\Throwable $erro): void
+    {
+        // já não será repetida
+    }
+}
+```
+
 - The constructor receives what the job needs to know. A model is stored as its class and id, and read again when the job runs. A model inside another object (a DTO, for example) is stored whole, hidden columns included, and is not read again: give the job the model itself or its id.
 - `handle()` receives services. A connection or a closure cannot be stored.
 - There is no session in a worker: `auth()->user()` is `null`. Give the job the user it needs.
@@ -70,12 +99,22 @@ dispatch(new SendInvoice($invoice), delay: 600);       // in 10 minutes
 dispatch(new SendInvoice($invoice), queue: 'emails');  // another queue
 ```
 
+```php pt
+despachar(new SendInvoice($invoice));
+despachar(new SendInvoice($invoice), espera: 600);
+despachar(new SendInvoice($invoice), fila: 'emails');
+```
+
 A job dispatched inside a [transaction](database.md#transactions) exists only if the transaction is committed.
 
 To send one email you do not need a class:
 
 ```php
 app('mailer')->to($user->email)->subject('Welcome')->queue('emails.welcome', ['name' => $user->name]);
+```
+
+```php pt
+correio($user->email)->assunto('Bem-vindo')->porNaFila('emails.welcome', ['name' => $user->name]);
 ```
 
 ## Running the worker

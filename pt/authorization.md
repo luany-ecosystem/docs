@@ -7,6 +7,13 @@ authorize('update', $post);          // responde 403 quando o utilizador não po
 if (can('update', $post)) { … }      // true ou false
 ```
 
+```php pt
+autorizar('atualizar', $post);        // 403 quando não pode
+if (pode('atualizar', $post)) { … }
+```
+
+O nome da ação é o nome do método, em qualquer das línguas: `autorizar('atualizar', $post)` pergunta a `PostPolicy::atualizar()`. Use o mesmo nos dois sítios.
+
 ## Regras sobre um modelo
 
 Coloque-as numa policy: uma classe com um método para cada ação. `can('update', $post)` com um `App\Models\Post` pergunta a `App\Policies\PostPolicy::update()`; não é preciso registar nada.
@@ -32,6 +39,31 @@ class PostPolicy
     public function view(?User $user, Post $post): bool   // ?User: os visitantes também podem perguntar
     {
         return $post->published || $post->user_id === $user?->id;
+    }
+}
+```
+
+```php pt
+namespace App\Policies;
+
+use App\Models\Post;
+use App\Models\User;
+
+class PostPolicy
+{
+    public function criar(User $utilizador): bool
+    {
+        return $utilizador->email_verified_at !== null;
+    }
+
+    public function atualizar(User $utilizador, Post $post): bool
+    {
+        return $post->user_id === $utilizador->id;
+    }
+
+    public function ver(?User $utilizador, Post $post): bool
+    {
+        return $post->published || $post->user_id === $utilizador?->id;
     }
 }
 ```
@@ -72,6 +104,10 @@ Defina-as no método `boot()` de um [service provider](providers.md):
 gate()->define('see-reports', fn (User $user) => $user->role === 'manager');
 ```
 
+```php pt
+permissoes()->definir('ver-relatorios', fn (User $u) => $u->role === 'manager');
+```
+
 ```php
 can('see-reports');
 ```
@@ -80,6 +116,10 @@ Para os administradores poderem fazer tudo:
 
 ```php
 gate()->before(fn (User $user) => $user->role === 'admin' ? true : null);
+```
+
+```php pt
+permissoes()->antes(fn (User $u) => $u->role === 'admin' ? true : null);
 ```
 
 `true` permite, `false` recusa e `null` deixa a decisão à regra.

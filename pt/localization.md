@@ -150,6 +150,20 @@ Um locale regional recorre à sua língua e depois ao locale de recurso: com `AP
 
 As mensagens de validação seguem a mesma cadeia. O framework traz-nas em português (`pt`, com o `pt_BR` a trocar "ficheiro" por "arquivo"); qualquer linha pode ser sobreposta no seu `lang/{locale}.php` com a mesma chave, por exemplo `'validation.required' => 'Preencha :field.'`.
 
+## Textos dos erros
+
+Os textos das páginas de erro do próprio framework também são traduzidos (framework 1.23). O português vem com o framework. Acrescente ou mude qualquer um em `lang/{locale}.php`:
+
+```php
+// lang/fr.php
+return [
+    'http.404'  => 'Page introuvable',
+    'http.csrf' => 'Cette page a expiré. Actualisez-la et réessayez.',
+];
+```
+
+Chaves: `http.400`, `http.401`, `http.403`, `http.404`, `http.405`, `http.422`, `http.429`, `http.500`, `http.error` (qualquer outro código), `http.csrf` (formulário expirado), `http.link` (link inválido) e `http.action` (recusado por uma política). Um texto dado a `abort()` aparece como o escreveu, e as respostas JSON ficam em inglês.
+
 ## Datas
 
 O `format_date()` escreve uma data no locale atual:

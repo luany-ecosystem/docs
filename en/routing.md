@@ -232,6 +232,14 @@ Rota::recurso('tags', TagController::class, ['exceto' => ['destroy']]);
 Rota::recursoApi('comments', CommentController::class);
 ```
 
+To have the addresses of the two forms in Portuguese (luany/pt 1.4). The names of the routes do not change:
+
+```php pt
+Rota::recurso('livros', LivroControlador::class, ['caminhos' => ['create' => 'criar', 'edit' => 'editar']]);
+
+rota('livros.create');   // /livros/criar
+```
+
 Resource routes use `{id}` as the parameter name. For a nested resource, name its own (core 1.6): `Route::resource('posts/{post}/comments', CommentController::class, ['parameter' => 'comment'])`.
 
 ## View routes

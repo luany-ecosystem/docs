@@ -89,7 +89,7 @@
         "en": "Write the whole application in Portuguese: the PHP API, the LTE directives, validation rules, translations and dates.",
         "pt": "Escreva a aplicação inteira em português: a API PHP, as diretivas LTE, as regras de validação, as traduções e as datas."
       },
-      "steps": ["portuguese", "lte-portuguese", "validation", "localization"] },
+      "steps": ["portuguese", "lte-portuguese", "validation", "localization", "lphp"] },
     { "id": "production",
       "title": {"en": "Ready for production", "pt": "Pronto para produção"},
       "desc": {
