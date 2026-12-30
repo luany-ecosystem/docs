@@ -91,14 +91,16 @@ luany new blog
 
 `luany new` runs `composer create-project luany/luany <name>` and then configures the project. In an interactive terminal it asks every question **before** Composer starts, so you can walk away while dependencies install:
 
-1. **Database** — a numbered menu: `sqlite` (default, nothing to install), `mysql` or `pgsql`. A driver whose PHP PDO extension is missing is marked `(PHP extension missing)`.
-2. **Credentials** (MySQL / PostgreSQL only) — host, port, database name, user and password, with defaults.
-3. **Git** — `Initialize a git repository? [Y/n]`, only when `git` is installed.
+1. **Project** — `empty` (default) or `starter`, with accounts: `luany/starter`.
+2. **Database** — a numbered menu: `sqlite` (default, nothing to install), `mysql` or `pgsql`. A driver whose PHP PDO extension is missing is marked `(PHP extension missing)`.
+3. **Credentials** (MySQL / PostgreSQL only) — host, port, database name, user and password, with defaults.
+4. **Git** — `Initialize a git repository? [Y/n]`, only when `git` is installed.
 
 After Composer finishes, the CLI writes the `DB_*` settings to `.env`. With SQLite it also creates `database/database.sqlite` and runs the migrations, so the project is ready for `luany dev`.
 
 | Option | Description |
 |---|---|
+| `--starter` / `--no-starter` | A project with accounts, or an empty one, without the prompt |
 | `--database=sqlite\|mysql\|pgsql` | Choose the database without the prompt |
 | `--git` / `--no-git` | Initialize (or not) a git repository without the prompt |
 | `--no-migrate` | Do not run the migrations after creating a SQLite project |

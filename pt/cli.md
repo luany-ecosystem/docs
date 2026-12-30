@@ -91,14 +91,16 @@ luany new blog
 
 `luany new` executa `composer create-project luany/luany <name>` e depois configura o projeto. Num terminal interativo, faz todas as perguntas **antes** de o Composer arrancar, para que possa ir tratar de outra coisa enquanto as dependências são instaladas:
 
-1. **Base de dados** — um menu numerado: `sqlite` (predefinido, nada a instalar), `mysql` ou `pgsql`. Um driver cuja extensão PDO do PHP esteja em falta aparece marcado com `(PHP extension missing)`.
-2. **Credenciais** (apenas MySQL / PostgreSQL) — host, porta, nome da base de dados, utilizador e palavra-passe, com valores predefinidos.
-3. **Git** — `Initialize a git repository? [Y/n]`, apenas quando o `git` está instalado.
+1. **Projeto** — `empty` (predefinido) ou `starter`, com contas: `luany/starter`.
+2. **Base de dados** — um menu numerado: `sqlite` (predefinido, nada a instalar), `mysql` ou `pgsql`. Um driver cuja extensão PDO do PHP esteja em falta aparece marcado com `(PHP extension missing)`.
+3. **Credenciais** (apenas MySQL / PostgreSQL) — host, porta, nome da base de dados, utilizador e palavra-passe, com valores predefinidos.
+4. **Git** — `Initialize a git repository? [Y/n]`, apenas quando o `git` está instalado.
 
 Quando o Composer termina, a CLI escreve as definições `DB_*` no `.env`. Com SQLite, cria também `database/database.sqlite` e executa as migrations, deixando o projeto pronto para `luany dev`.
 
 | Opção | Descrição |
 |---|---|
+| `--starter` / `--no-starter` | Um projeto com contas, ou vazio, sem a pergunta |
 | `--database=sqlite\|mysql\|pgsql` | Escolhe a base de dados sem perguntar |
 | `--git` / `--no-git` | Inicializa (ou não) um repositório git sem perguntar |
 | `--no-migrate` | Não executa as migrations depois de criar um projeto SQLite |

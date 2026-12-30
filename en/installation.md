@@ -39,6 +39,10 @@ luany new my-app
 `luany new` asks its questions **before** Composer runs, so you can walk away while dependencies install:
 
 ```
+  Project
+   ›  1  empty      one page, ready for your code
+      2  starter    with registration, log in, password reset and email confirmation
+  Choose 1-2 or a name [empty]:
   Database
    ›  1  sqlite     file-based, nothing to install (recommended to start)
       2  mysql      MySQL / MariaDB server
@@ -60,10 +64,15 @@ The command then runs `composer create-project luany/luany my-app` and configure
 
 If the PDO extension for the chosen driver is missing, the command explains how to install it (apt, dnf, php.ini) and skips the migrations.
 
+### With accounts
+
+`luany new my-app --starter` creates the project from `luany/starter`: the skeleton plus registration, log in, password reset, email confirmation, a dashboard and the tests of all of it. The code is in your project, for you to change. In development the emails go to `storage/logs`. See [Authentication](authentication.md).
+
 ### Options
 
 | Option | Description |
 | --- | --- |
+| `--starter` / `--no-starter` | A project with accounts, or an empty one |
 | `--database=sqlite\|mysql\|pgsql` | Choose the database without being asked |
 | `--git` / `--no-git` | Initialize (or skip) a git repository |
 | `--no-migrate` | Do not run the migrations for SQLite |
