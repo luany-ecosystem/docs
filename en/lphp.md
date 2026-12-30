@@ -112,12 +112,12 @@ Only keywords are replaced; strings, comments and heredocs are never touched. A 
 |---|---|---|
 | After `->`, `?->` or `::` | `$carrinho->novo()`, `Encomenda::novo()` | method `novo` |
 | Before `::` | `Classe::criar()` | class `Classe` |
-| After `como` | `paracada ($a como $novo)` | — |
+| After `como`, except `publico`, `protegido` and `privado` | `paracada ($a como $novo)` | — |
 | As a declared name | `funcao novo()`, `constante SE = 1` | names `novo`, `SE` |
 | As the case of an enum | `caso Novo;` | the case `Novo` |
 | As a named argument | `criar(novo: true)` | argument `novo` |
 
-The one exception is **`estatico::`**, which is `static::`. Inside a `.lphp`, the vocabulary words are reserved: do not use them as names of classes, functions or constants of your own.
+Two exceptions: **`estatico::`** is always `static::`, and `usar T { f como protegido; }` changes the visibility of the method, as in PHP. Inside a `.lphp`, the vocabulary words are reserved: do not use them as names of classes, functions or constants of your own.
 
 Compile errors use the words you wrote: `syntax error, unexpected token "retornar", expecting variable … on line 3`.
 

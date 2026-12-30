@@ -112,12 +112,12 @@ Só as palavras-chave são substituídas; strings, comentários e heredocs nunca
 |---|---|---|
 | Depois de `->`, `?->` ou `::` | `$carrinho->novo()`, `Encomenda::novo()` | o método `novo` |
 | Antes de `::` | `Classe::criar()` | a classe `Classe` |
-| Depois de `como` | `paracada ($a como $novo)` | — |
+| Depois de `como`, exceto `publico`, `protegido` e `privado` | `paracada ($a como $novo)` | — |
 | Como nome declarado | `funcao novo()`, `constante SE = 1` | os nomes `novo`, `SE` |
 | Como caso de um enum | `caso Novo;` | o caso `Novo` |
 | Como argumento nomeado | `criar(novo: true)` | o argumento `novo` |
 
-A única exceção é **`estatico::`**, que é `static::`. Dentro de um `.lphp`, as palavras do vocabulário são reservadas: não as use como nomes das suas classes, funções ou constantes.
+Duas exceções: **`estatico::`** é sempre `static::`, e `usar T { f como protegido; }` muda a visibilidade do método, como em PHP. Dentro de um `.lphp`, as palavras do vocabulário são reservadas: não as use como nomes das suas classes, funções ou constantes.
 
 Os erros de compilação usam as palavras que escreveu: `syntax error, unexpected token "retornar", expecting variable … on line 3`.
 
