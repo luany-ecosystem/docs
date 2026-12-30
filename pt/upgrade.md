@@ -108,7 +108,11 @@ return Application::create(
 **Veja os quatro ficheiros antes de os apagar.** Se alterou algum, guarde o que acrescentou:
 
 - Endereços sem proteção CSRF: `new CsrfMiddleware(except: ['/webhooks/*'])` na lista.
-- Um Handler com código seu: mantenha a classe e indique-a, `handler: App\Exceptions\Handler::class`. O mesmo para um Kernel, com `kernel:`.
+- Middleware que acrescentou ao Kernel, como uma verificação de login: ponha-os na lista `middleware:`, pela mesma ordem. Depois pode apagar a classe.
+- Um Handler com código seu: mantenha a classe e indique-a, `handler: App\Exceptions\Handler::class`.
+- Um Kernel que altera mais do que a lista: mantenha a classe e indique-a, `kernel: App\Http\Kernel::class`, **sem `middleware:`**. Na classe, use o `CsrfMiddleware` do framework, ou mantenha o seu ficheiro.
+
+> **Warning** `middleware:` substitui a lista do Kernel. Se passar os dois, os middleware que só estão no Kernel deixam de correr, sem nenhum erro: uma página protegida por login ficaria aberta a toda a gente.
 
 **Os middleware e os form requests** passam para `app/Middleware/` e `app/Requests/`, onde o `luany make:middleware` e o `luany make:request` agora escrevem. Mova os ficheiros e depois troque `App\Http\Middleware` por `App\Middleware` e `App\Http\Requests` por `App\Requests` em todo o lado. As classes que ficarem em `app/Http/` continuam a funcionar.
 

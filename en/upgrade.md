@@ -108,7 +108,11 @@ return Application::create(
 **Check the four files before you delete them.** If you changed one, keep what you added:
 
 - Addresses without CSRF protection: `new CsrfMiddleware(except: ['/webhooks/*'])` in the list.
-- A Handler with code of your own: keep the class and pass it, `handler: App\Exceptions\Handler::class`. The same for a Kernel, with `kernel:`.
+- Middleware that you added to the Kernel, such as a login check: put them in the `middleware:` list, in the same order. Then you can delete the class.
+- A Handler with code of your own: keep the class and pass it, `handler: App\Exceptions\Handler::class`.
+- A Kernel that changes something besides the list: keep the class and pass it, `kernel: App\Http\Kernel::class`, **without `middleware:`**. In the class, use the `CsrfMiddleware` of the framework, or keep the file of yours.
+
+> **Warning** `middleware:` replaces the list of the Kernel. If you pass both, the middleware that are only in the Kernel stop running, without any error: a page behind a login check would open to everyone.
 
 **Middleware and form requests** move to `app/Middleware/` and `app/Requests/`, where `luany make:middleware` and `luany make:request` now write. Move the files, then change `App\Http\Middleware` to `App\Middleware` and `App\Http\Requests` to `App\Requests` everywhere. Classes left in `app/Http/` keep working.
 
