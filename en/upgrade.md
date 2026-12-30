@@ -2,7 +2,7 @@
 
 How to move a project from Luany 1.x to 2.0. The database, the views, the routes and the configuration keep working. What changes is how a model starts a query, and the project files that the framework now replaces.
 
-> **Warning** A project written in Portuguese stays on 1.x: `luany/pt`, `luany/lphp`, `luany/starter` 1.x, or views with `@se` and `@paracada`. Keep `luany/cli` on 1.x too: `composer global require "luany/cli:^1.26"`.
+> **Warning** A project written in Portuguese stays on 1.x: `luany/pt`, `luany/lphp`, `luany/starter` 1.x, or views with `@se` and `@paracada`. Keep `luany/cli` on 1.x too: `composer global require "luany/cli:^1.26"`. In VS Code, stay on version 1.4.0 of the extension and turn off its **Auto Update**: 2.0 has no colours for `@se` nor `.lphp`.
 
 ## Before you start
 
