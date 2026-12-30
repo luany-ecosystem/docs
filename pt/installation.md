@@ -105,6 +105,8 @@ Um projeto novo recebe a última versão de cada pacote. Para atualizar um exist
 composer update "luany/*"
 ```
 
+Um projeto na 1.x precisa de algumas alterações: veja [Atualizar para a 2.0](upgrade.md).
+
 ## Executar a aplicação
 
 ```bash

@@ -6,7 +6,8 @@
       { "slug": "installation",        "title": { "en": "Installation",        "pt": "Instalação" } },
       { "slug": "configuration",       "title": { "en": "Configuration",       "pt": "Configuração" } },
       { "slug": "directory-structure", "title": { "en": "Directory Structure", "pt": "Estrutura de diretórios" } },
-      { "slug": "request-lifecycle",   "title": { "en": "Request Lifecycle",   "pt": "Ciclo de vida do pedido" } }
+      { "slug": "request-lifecycle",   "title": { "en": "Request Lifecycle",   "pt": "Ciclo de vida do pedido" } },
+      { "slug": "upgrade",             "title": { "en": "Upgrading to 2.0",    "pt": "Atualizar para a 2.0" } }
     ]},
     { "id": "basics", "title": { "en": "The Basics", "pt": "Fundamentos" }, "pages": [
       { "slug": "routing",         "title": { "en": "Routing",               "pt": "Rotas" } },

@@ -5,7 +5,7 @@ in English and Portuguese. Read it at **[docs.luany.dev](https://docs.luany.dev)
 
 | Section | Pages |
 | --- | --- |
-| **Getting Started** | [Installation](en/installation.md), [Configuration](en/configuration.md), [Directory Structure](en/directory-structure.md), [Request Lifecycle](en/request-lifecycle.md) |
+| **Getting Started** | [Installation](en/installation.md), [Configuration](en/configuration.md), [Directory Structure](en/directory-structure.md), [Request Lifecycle](en/request-lifecycle.md), [Upgrading to 2.0](en/upgrade.md) |
 | **The Basics** | [Routing](en/routing.md), [Middleware](en/middleware.md), [Controllers](en/controllers.md), [Requests & Responses](en/requests.md), [Validation](en/validation.md), [CSRF Protection](en/csrf.md), [Session & Flash](en/session.md), [Error Handling](en/errors.md), [Logging](en/logging.md), [Localization](en/localization.md), [Helpers](en/helpers.md) |
 | **Views (LTE)** | [Template Syntax](en/lte-syntax.md), [Layouts & Components](en/lte-layouts.md), [Directives Reference](en/lte-directives.md), [Assets & Stacks](en/lte-assets.md), [Custom Directives](en/lte-custom.md), [Template Errors](en/lte-errors.md) |
 | **Database** | [Getting Started](en/database.md), [Query Builder](en/query-builder.md), [Models](en/models.md), [Relationships](en/relationships.md), [Migrations & Schema](en/migrations.md), [Seeding](en/seeding.md), [Pagination](en/pagination.md) |
