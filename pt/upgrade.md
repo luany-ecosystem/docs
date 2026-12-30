@@ -2,7 +2,7 @@
 
 Como passar um projeto do Luany 1.x para a 2.0. A base de dados, as vistas, as rotas e a configuração continuam a funcionar. O que muda é a forma de um modelo iniciar uma query, e os ficheiros do projeto que o framework agora substitui.
 
-> **Warning** Um projeto escrito em português fica na 1.x: `luany/pt`, `luany/lphp`, `luany/starter` 1.x, ou vistas com `@se` e `@paracada`. Mantenha também o `luany/cli` na 1.x: `composer global require "luany/cli:^1.26"`.
+> **Aviso** Um projeto escrito em português fica na 1.x: `luany/pt`, `luany/lphp`, `luany/starter` 1.x, ou vistas com `@se` e `@paracada`. Mantenha também o `luany/cli` na 1.x: `composer global require "luany/cli:^1.26"`.
 
 ## Antes de começar
 
@@ -61,7 +61,7 @@ grep -rnE "::(where|firstWhere|count|withTrashed|onlyTrashed)\(" app routes data
 
 As formas antigas com SQL lançam uma exceção que diz o que escrever.
 
-> **Warning** `if (Post::onlyTrashed())` e `empty(Post::withTrashed())` não lançam exceção. Uma query é um objeto, por isso a primeira passa a ser sempre verdadeira e a segunda sempre falsa. Escreva `Post::onlyTrashed()->exists()`.
+> **Aviso** `if (Post::onlyTrashed())` e `empty(Post::withTrashed())` não lançam exceção. Uma query é um objeto, por isso a primeira passa a ser sempre verdadeira e a segunda sempre falsa. Escreva `Post::onlyTrashed()->exists()`.
 
 ## 3. Mudar para a nova estrutura
 
@@ -112,7 +112,7 @@ return Application::create(
 - Um Handler com código seu: mantenha a classe e indique-a, `handler: App\Exceptions\Handler::class`.
 - Um Kernel que altera mais do que a lista: mantenha a classe e indique-a, `kernel: App\Http\Kernel::class`, **sem `middleware:`**. Na classe, use o `CsrfMiddleware` do framework, ou mantenha o seu ficheiro.
 
-> **Warning** `middleware:` substitui a lista do Kernel. Se passar os dois, os middleware que só estão no Kernel deixam de correr, sem nenhum erro: uma página protegida por login ficaria aberta a toda a gente.
+> **Aviso** `middleware:` substitui a lista do Kernel. Se passar os dois, os middleware que só estão no Kernel deixam de correr, sem nenhum erro: uma página protegida por login ficaria aberta a toda a gente.
 
 **Os middleware e os form requests** passam para `app/Middleware/` e `app/Requests/`, onde o `luany make:middleware` e o `luany make:request` agora escrevem. Mova os ficheiros e depois troque `App\Http\Middleware` por `App\Middleware` e `App\Http\Requests` por `App\Requests` em todo o lado. As classes que ficarem em `app/Http/` continuam a funcionar.
 
