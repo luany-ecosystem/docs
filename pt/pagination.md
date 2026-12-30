@@ -123,7 +123,7 @@ Com muitas páginas, renderize uma janela em torno da página atual em vez de to
 `toArray()` serializa a página e os seus metadados. Com queries de modelo, converta primeiro os modelos:
 
 ```php
-$posts = Post::query()->orderByDesc('id')->paginate(20, $page);
+$posts = Post::orderByDesc('id')->paginate(20, $page);
 
 return Response::json([
     ...$posts->toArray(),

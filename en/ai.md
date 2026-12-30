@@ -12,7 +12,7 @@ It covers:
 |---|---|
 | Project | Installed `luany/*` versions, database driver |
 | Structure | What goes in `app/Controllers`, `app/Models`, `routes/`, `views/`… |
-| Conventions | Routes, controllers, validation, models (`$table` is required, `Model::where()` takes raw SQL), LTE, `@csrf` |
+| Conventions | Routes, controllers, validation, models (`$table` is required, `Model::where('active', 1)->get()`), LTE, `@csrf` |
 | Commands | Generate with `luany make:*` and `--dry-run` first; `view:check`, `route:list`, the tests |
 | Never | Read `.env` values, run `migrate:fresh` without asking, edit `vendor/` |
 

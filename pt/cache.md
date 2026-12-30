@@ -13,7 +13,7 @@ A primeira chamada executa a função e guarda o resultado. Durante a hora segui
 Com `watch: true`, o valor também é esquecido quando mudam os dados de que foi calculado:
 
 ```php
-$total = cache()->remember('orders.total', 3600, fn () => Order::query()->where('paid', 1)->count(), watch: true);
+$total = cache()->remember('orders.total', 3600, fn () => Order::where('paid', 1)->count(), watch: true);
 ```
 
 Não há nada para esquecer à mão. O framework vê que linhas e tabelas a função leu, e uma escrita numa delas através da aplicação esquece o valor, em todos os processos. As regras são as da [cache de páginas](page-cache.md#como-as-páginas-são-esquecidas).

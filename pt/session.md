@@ -126,7 +126,7 @@ public function login(Request $request): Response
     $data = validate($request->body(), ['email' => 'required|email', 'password' => 'required']);
 
     // Pressupõe uma coluna "password" com hash na tabela users.
-    $user = User::firstWhere('email = ?', [$data['email']]);
+    $user = User::firstWhere('email', $data['email']);
     if (!$user || !password_verify($data['password'], $user->password)) {
         flash('error', 'Invalid credentials.');
         return redirect('/login');

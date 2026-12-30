@@ -13,7 +13,7 @@ The first call runs the function and stores the result. For the next hour, every
 With `watch: true`, the value is also forgotten when the data it was calculated from changes:
 
 ```php
-$total = cache()->remember('orders.total', 3600, fn () => Order::query()->where('paid', 1)->count(), watch: true);
+$total = cache()->remember('orders.total', 3600, fn () => Order::where('paid', 1)->count(), watch: true);
 ```
 
 There is nothing to forget by hand. The framework sees which rows and tables the function read, and a write to one of them through the application forgets the value, in every process. The rules are those of the [page cache](page-cache.md#how-pages-are-forgotten).

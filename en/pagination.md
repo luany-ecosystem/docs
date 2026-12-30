@@ -123,7 +123,7 @@ For many pages, render a window around the current page instead of every number,
 `toArray()` serialises the page and its metadata. With model queries, convert the models first:
 
 ```php
-$posts = Post::query()->orderByDesc('id')->paginate(20, $page);
+$posts = Post::orderByDesc('id')->paginate(20, $page);
 
 return Response::json([
     ...$posts->toArray(),

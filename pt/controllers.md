@@ -21,7 +21,7 @@ class PostController extends Controller
 {
     public function index(Request $request): string
     {
-        $posts = Post::query()->orderByDesc('id')->paginate(15, (int) $request->query('page', 1));
+        $posts = Post::orderByDesc('id')->paginate(15, (int) $request->query('page', 1));
 
         return view('pages.posts.index', compact('posts'));
     }

@@ -21,7 +21,7 @@ $user->posts;   // array<Post> — consultado uma vez e depois guardado em cache
 
 > **Nota** Os métodos de relação têm de ser `public`, não podem ter argumentos obrigatórios e devem declarar como tipo de retorno uma relação (ou nenhum tipo). Os métodos auxiliares (`hasMany()`, `belongsTo()`, …) são `protected` em `Model`.
 
-Os objetos de relação são descritores, não query builders: `$user->posts()->where(…)` não existe. Filtre com [eager loading com restrições](#restringir-o-eager-loading) ou com uma query de modelo (`Post::query()->where('user_id', '=', $user->id)`).
+Os objetos de relação são descritores, não query builders: `$user->posts()->where(…)` não existe. Filtre com [eager loading com restrições](#restringir-o-eager-loading) ou com uma query de modelo (`Post::where('user_id', $user->id)`).
 
 ## Convenções de chaves
 
@@ -284,25 +284,25 @@ Filtre os modelos-pai pelas suas linhas relacionadas (uma subquery `EXISTS` / `C
 
 ```php
 // Utilizadores com pelo menos um post
-User::query()->has('posts')->get();
+User::has('posts')->get();
 
 // Utilizadores com pelo menos 3 posts
-User::query()->has('posts', '>=', 3)->get();
+User::has('posts', '>=', 3)->get();
 
 // Utilizadores com um post publicado com 100 ou mais visualizações
-User::query()->whereHas('posts', fn (ModelQuery $q) => $q
+User::whereHas('posts', fn (ModelQuery $q) => $q
     ->where('published', '=', 1)
     ->where('views', '>=', 100))->get();
 
 // Aninhado
-User::query()->whereHas('posts.comments', fn (ModelQuery $q) => $q->where('flagged', '=', 1))->get();
+User::whereHas('posts.comments', fn (ModelQuery $q) => $q->where('flagged', '=', 1))->get();
 
 // Sem
-User::query()->doesntHave('posts')->get();
-User::query()->whereDoesntHave('roles', fn (ModelQuery $q) => $q->where('name', '=', 'admin'))->get();
+User::doesntHave('posts')->get();
+User::whereDoesntHave('roles', fn (ModelQuery $q) => $q->where('name', '=', 'admin'))->get();
 
 // OU
-User::query()->where('vip', '=', 1)->orWhereHas('orders')->get();
+User::where('vip', 1)->orWhereHas('orders')->get();
 ```
 
 | Método | Assinatura |

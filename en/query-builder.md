@@ -23,7 +23,7 @@ $count = $db->table('users')->count();                      // int
 $any   = $db->table('users')->where('active', '=', 1)->exists(); // bool
 ```
 
-> **Note** There is no `find()` or `pluck()` on the query builder. Use `where('id', '=', $id)->first()`, or a model query (`User::query()->pluck('name')`).
+> **Note** There is no `find()` or `pluck()` on the query builder. Use `where('id', '=', $id)->first()`, or a model query (`User::pluck('name')`).
 
 ### Selecting columns
 

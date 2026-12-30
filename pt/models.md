@@ -59,21 +59,20 @@ $total = Post::count();
 
 ### Queries de modelo
 
-`Model::query()` inicia uma `ModelQuery`: todos os métodos do [query builder](query-builder.md), mas devolvendo modelos hidratados.
+O `where()` inicia uma `ModelQuery`: todos os métodos do [query builder](query-builder.md), mas devolvendo modelos hidratados. Os outros métodos de leitura também, como `whereIn()`, `orderBy()`, `with()` ou `paginate()`.
 
 ```php
-$posts = Post::query()
-    ->where('published', '=', 1)
+$posts = Post::where('published', 1)
     ->where('views', '>', 100)
     ->orderByDesc('published_at')
     ->limit(10)
     ->get();                              // array<Post>
 
-$latest = Post::query()->orderByDesc('id')->first();          // ?Post
-$post   = Post::query()->where('slug', '=', $slug)->firstOrFail();
-$titles = Post::query()->pluck('title');                      // ['Hello', …]
-$byId   = Post::query()->pluck('title', 'id');                // [1 => 'Hello', …]
-$views  = Post::query()->where('published', '=', 1)->sum('views');
+$latest = Post::orderByDesc('id')->first();          // ?Post
+$post   = Post::where('slug', $slug)->firstOrFail();
+$titles = Post::pluck('title');                      // ['Hello', …]
+$byId   = Post::pluck('title', 'id');                // [1 => 'Hello', …]
+$views  = Post::where('published', 1)->sum('views');
 ```
 
 | Método da `ModelQuery` | Devolve |
@@ -88,19 +87,19 @@ $views  = Post::query()->where('published', '=', 1)->sum('views');
 | `toBase()` | O `QueryBuilder` subjacente (linhas em bruto) |
 | `count()`, `exists()`, `sum()`, `toSql()`, … | Encaminhados para o query builder |
 
-O `update([...])` e o `delete()` em massa numa query de modelo são executados diretamente sobre a tabela: ignoram casts, timestamps e eventos.
+A query é executada ao chamar um método desta tabela, ou num `foreach`: `foreach (Post::where('published', 1) as $post)`.
 
-### Condições SQL estáticas
+O `update([...])` e o `delete()` em massa precisam primeiro de `where()` ou `Post::query()`. São executados diretamente sobre a tabela: ignoram casts, timestamps e eventos.
 
-`Model::where()`, `firstWhere()` e `count()` recebem uma condição em **SQL bruto** com bindings e são executados de imediato:
+### Condições em SQL
+
+O `Post::whereRaw()` começa uma query com uma condição em SQL. Os valores vão nos bindings:
 
 ```php
-$admins = User::where('role = ? AND active = ?', ['admin', 1]);   // array<User>
-$user   = User::firstWhere('email = ?', [$email]);                // ?User
-$total  = User::count('active = ?', [1]);
+$admins = User::whereRaw('role = ? AND LOWER(name) LIKE ?', ['admin', 'ana%'])->get();
 ```
 
-> **Aviso** `User::where('active', '=', 1)` dá um `TypeError` — o método estático não é o fluente. Use `User::query()->where('active', '=', 1)->get()`. Nunca interpole input na condição em bruto.
+> **Aviso** O SQL é usado tal como está. Nunca ponha nele dados do utilizador.
 
 ## Inserir e atualizar
 
@@ -187,10 +186,10 @@ class Post extends Model
 | `$post->trashed()` | `true` quando foi eliminado com soft delete. |
 | `$post->restore()` | Limpa `deleted_at` (dispara `restoring` / `restored`). |
 | `$post->forceDelete()` | Remove a linha definitivamente. |
-| `Post::withTrashed(string $orderBy = '')` | `array` com todas as linhas, incluindo as eliminadas. |
-| `Post::onlyTrashed(string $orderBy = '')` | `array` apenas com as linhas eliminadas. |
+| `Post::withTrashed()` | Inicia uma query sobre todas as linhas, incluindo as eliminadas. |
+| `Post::onlyTrashed()` | Inicia uma query apenas sobre as linhas eliminadas. |
 
-As linhas eliminadas são excluídas de `find()`, `all()`, `query()`, dos métodos estáticos em SQL bruto, das relações e de `whereHas()`. Os métodos estáticos `withTrashed()` e `onlyTrashed()` devolvem arrays; para filtrar ou paginar, use a query (database 1.13): `Post::query()->onlyTrashed()->where('author_id', '=', 7)->paginate(15)`. `Post::query()->…->delete()` também preenche `deleted_at`; `->forceDelete()` remove as linhas. Redefina `protected string $deletedAtColumn` para usar outra coluna.
+As linhas eliminadas são excluídas de `find()`, `all()`, de todas as queries, das relações e de `whereHas()`. Para as ver: `Post::onlyTrashed()->where('author_id', 7)->paginate(15)`. `Post::query()->…->delete()` também preenche `deleted_at`; `->forceDelete()` remove as linhas. Redefina `protected string $deletedAtColumn` para usar outra coluna.
 
 ## Casts de atributos
 
@@ -235,7 +234,7 @@ protected array $casts = ['status' => Status::class];
 
 $post->status === Status::Published;
 $post->status = 'draft';                                    // o valor também serve
-Post::query()->where('status', '=', Status::Draft)->get();
+Post::where('status', Status::Draft)->get();
 ```
 
 Atribuir um valor que o enum não tem lança `\InvalidArgumentException`, por isso valide primeiro os formulários (`in:draft,published`). Ler um da base de dados lança `\UnexpectedValueException`. `toArray()` e o JSON dão o valor.
