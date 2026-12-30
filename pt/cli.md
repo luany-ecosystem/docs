@@ -24,7 +24,7 @@ Execute `luany` (ou `luany list`) sem argumentos para ver todos os comandos:
 luany
 ```
 
-`luany --version` mostra a versão instalada. Um comando mal escrito recebe a sugestão do certo: `luany diagnostco` sugere `luany diagnostico`.
+`luany --version` mostra a versão instalada. Um comando mal escrito recebe a sugestão do certo: `luany doctr` sugere `luany doctor`.
 
 ### Deteção do projeto
 
@@ -81,7 +81,7 @@ A maioria dos comandos tem de ser executada dentro de um projeto Luany. A CLI so
 | `about` | Mostra as versões do projeto e dos pacotes |
 | `list` | Lista todos os comandos disponíveis |
 
-`luany <comando> --help` (ou `-h`, ou `luany ajuda <comando>`) mostra o que o comando faz e sai sem o executar — `luany migrate:fresh --help` nunca toca na base de dados.
+`luany <comando> --help` (ou `-h`, ou `luany help <comando>`) mostra o que o comando faz e sai sem o executar — `luany migrate:fresh --help` nunca toca na base de dados.
 
 ## Criar projetos
 

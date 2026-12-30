@@ -7,7 +7,7 @@ authorize('update', $post);          // responde 403 quando o utilizador não po
 if (can('update', $post)) { … }      // true ou false
 ```
 
-O nome da ação é o nome do método, em qualquer das línguas: `autorizar('atualizar', $post)` pergunta a `PostPolicy::atualizar()`. Use o mesmo nos dois sítios.
+O nome da ação é o nome do método: `authorize('publish', $post)` pergunta a `PostPolicy::publish()`.
 
 ## Regras sobre um modelo
 

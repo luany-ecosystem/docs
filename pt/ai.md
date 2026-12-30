@@ -14,15 +14,15 @@ Tem estas secções:
 | Estrutura | O que vai em `app/Controllers`, `app/Models`, `routes/`, `views/`… |
 | Convenções | Rotas, controladores, validação, modelos (`$table` obrigatório, `Model::where()` recebe SQL), LTE, `@csrf` |
 | Comandos | Gerar com `luany make:*` e `--dry-run` primeiro; `view:check`, `route:list`, os testes |
-| Nunca | Ler valores do `.env`, correr `migrar:recriar` sem perguntar, editar `vendor/` |
+| Nunca | Ler valores do `.env`, correr `migrate:fresh` sem perguntar, editar `vendor/` |
 
 Nunca contém um valor do `.env`, exceto o driver da base de dados (`DB_CONNECTION`).
 
 ## Mantê-lo atualizado
 
 ```bash
-luany ia:contexto            # ou: luany ai:context
-luany ia:contexto --dry-run  # mostra o diff, não escreve nada
+luany ai:context
+luany ai:context --dry-run  # mostra o diff, não escreve nada
 ```
 
 Corra-o outra vez depois de atualizar o Luany. Num projeto existente, cria os dois ficheiros.

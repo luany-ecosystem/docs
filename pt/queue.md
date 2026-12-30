@@ -9,8 +9,8 @@ dispatch(new SendInvoice($invoice));
 ## Preparação
 
 ```bash
-luany fila:tabela     # cria a migração das tabelas
-luany migrar
+luany queue:table    # cria a migração das tabelas
+luany migrate
 ```
 
 No `.env`:
@@ -81,8 +81,8 @@ app('mailer')->to($user->email)->subject('Bem-vindo')->queue('emails.welcome', [
 ## Correr o worker
 
 ```bash
-luany fila:trabalhar
-luany fila:trabalhar --queue=high,default    # "high" primeiro
+luany queue:work
+luany queue:work --queue=high,default    # "high" primeiro
 ```
 
 | Opção | |
@@ -114,7 +114,7 @@ TimeoutStopSec=90
 WantedBy=multi-user.target
 ```
 
-Um worker mantém o código com que arrancou. Depois de cada deploy corra `luany fila:reiniciar`: cada worker acaba a sua tarefa e para, e o systemd arranca-o com o código novo. Os workers sabem-no através da [cache](cache.md), por isso têm de a partilhar com o comando.
+Um worker mantém o código com que arrancou. Depois de cada deploy corra `luany queue:restart`: cada worker acaba a sua tarefa e para, e o systemd arranca-o com o código novo. Os workers sabem-no através da [cache](cache.md), por isso têm de a partilhar com o comando.
 
 Num alojamento onde nada pode ficar a correr, deixe o cron fazê-lo a cada minuto: `luany queue:work --stop-when-empty --max-time=55`.
 
@@ -123,9 +123,9 @@ Num alojamento onde nada pode ficar a correr, deixe o cron fazê-lo a cada minut
 É repetida ao fim de 10 segundos, 1 minuto, 6 minutos, e assim por diante, até 1 hora. Mude isso com `backoff(int $attempt): int` na tarefa. Depois da última tentativa vai para a tabela `failed_jobs`, e `failed()` é chamado. Todos os erros ficam também no log.
 
 ```bash
-luany fila:falhadas          # listar
-luany fila:repetir <id>      # ou: todos
-luany fila:esquecer <id>     # ou: todos
+luany queue:failed          # listar
+luany queue:retry <id>      # ou: all
+luany queue:forget <id>     # ou: all
 ```
 
 ## Nos testes

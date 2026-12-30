@@ -7,7 +7,7 @@ authorize('update', $post);          // answers 403 when the user may not
 if (can('update', $post)) { … }      // true or false
 ```
 
-The name of the action is the name of the method, in either language: `autorizar('atualizar', $post)` asks `PostPolicy::atualizar()`. Use the same one in both places.
+The name of the action is the name of the method: `authorize('publish', $post)` asks `PostPolicy::publish()`.
 
 ## Rules about a model
 

@@ -19,7 +19,7 @@ Cada tarefa tem um nome. Acrescente uma linha ao crontab do servidor (`crontab -
 * * * * * cd /var/www/myapp && php vendor/bin/luany schedule:run >> /dev/null 2>&1
 ```
 
-Em desenvolvimento, `luany agenda:trabalhar` faz o mesmo sem cron. `luany agenda:listar` mostra cada tarefa e a próxima vez que corre.
+Em desenvolvimento, `luany schedule:work` faz o mesmo sem cron. `luany schedule:list` mostra cada tarefa e a próxima vez que corre.
 
 ## Quando
 
